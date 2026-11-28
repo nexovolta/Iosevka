@@ -12,6 +12,7 @@ glyph-block Letter-Shared : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : TurnMarks LeaningAnchorMap
+	glyph-block-import Mark-Above : MeasureGlyphBounds MeasureGlyphBoundsInY
 	glyph-block-import Letter-Accent-Builder : TransformGlyphCompositionSequence
 
 	# for certain Latin Ext-D and G letters
@@ -62,7 +63,23 @@ glyph-block Letter-Shared : begin
 				: then : Dotless.set currentGlyph gns.0
 				: else : CvDecompose.set currentGlyph gns
 
-	glyph-block-export CreateCommaCaronComposition
+	define [IsWideSideComma name] : begin
+		local variant : if (name === 'commaTR' || name === 'commaBR') para.variantSelector.diacriticComma name
+		return : [variant.includes 'bottomCut'] || [variant.includes 'corner']
+
+	define [SideCommaSeparation base mark] : begin
+		local markBounds nothing
+		local bounds nothing
+		local g : new-glyph : glyph-proc
+			include mark
+			set markBounds : include : MeasureGlyphBounds
+		if (!markBounds) : throw : new Error 'Cannot measure side comma'
+		set g : new-glyph : glyph-proc
+			include base
+			set bounds : include : MeasureGlyphBoundsInY markBounds.yMin markBounds.yMax
+		return : if bounds [Math.max (0.25 * DotRadius) (bounds.xMax - markBounds.xMin + [AdviceStroke 12])] (0.25 * DotRadius)
+
+	glyph-block-export CreateCommaCaronComposition CreateSideCommaComposition
 	define [CreateCommaCaronComposition dst u sourceGid offset]
 		derive-multi-part-glyphs dst u {sourceGid 'commaTR'} : function [gns gr] : glyph-proc
 			local {base comma} gns
@@ -70,7 +87,29 @@ glyph-block Letter-Shared : begin
 			define commaOffset : fallback offset : (Width / 2) * ((baseGlyph.advanceWidth / Width * 2) ** (2/3))
 			include : refer-glyph comma
 			include : ApparentTranslate commaOffset 0
+			if [IsWideSideComma comma] : begin
+				local shift : SideCommaSeparation baseGlyph currentGlyph
+				include : ApparentTranslate shift 0
 			include [refer-glyph base] AS_BASE ALSO_METRICS
+
+	define [CreateSideCommaComposition dst u sourceGid]
+		derive-multi-part-glyphs dst u {sourceGid 'commaBR'} : function [gns gr] : glyph-proc
+			local {base comma} gns
+			local baseGlyph : query-glyph base
+			local commaGlyph : query-glyph comma
+			local shift 0
+			if [IsWideSideComma comma] : begin
+				local positioned : new-glyph : glyph-proc
+					include baseGlyph AS_BASE ALSO_METRICS
+					currentGlyph.clearGeometry
+					include commaGlyph
+				set shift : SideCommaSeparation baseGlyph positioned
+			local adjusted : new-glyph : glyph-proc
+				include commaGlyph AS_BASE ALSO_METRICS
+				currentGlyph.applyTransform [ApparentTranslate shift 0] false
+			include baseGlyph AS_BASE ALSO_METRICS
+			include adjusted
+			if (!gr) : CvDecompose.set currentGlyph gns
 
 	glyph-block-export CreateDependentComposite
 	define [CreateDependentComposite gidDst unicode gidPart1 gidPart2Map] : begin
