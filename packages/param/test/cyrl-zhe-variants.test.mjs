@@ -105,8 +105,8 @@ test("Zhe serif placements and derived forms build without detached contours", a
 			const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toContours();
 			assert.ok(contours.length, `${serifs} ${slope} ${weight} ${name}: empty`);
 			assert.ok(contours.flat().every(point => Number.isFinite(point.x) && Number.isFinite(point.y)), `${serifs} ${slope} ${weight} ${name}: nonfinite`);
-			if (/^cyrl\/(?:Zhe|zhe)\.(?!BGR\.)/.test(name))
-				assert.equal(contours.length, name.startsWith("cyrl/zhe.cursive") && !name.startsWith("cyrl/zhe.cursiveConnected") ? 3 : 1, `${serifs} ${slope} ${weight} ${name}: detached contour or unexpected hole`);
+			if (/^cyrl\/(?:Zhe|zhe)(?:Descender)?\.(?!BGR\.)/.test(name))
+				assert.equal(contours.length, /^cyrl\/zhe(?:Descender)?\.cursive(?!Connected)/.test(name) ? 3 : 1, `${serifs} ${slope} ${weight} ${name}: detached contour or unexpected hole`);
 		}
 	}
 });
@@ -254,9 +254,115 @@ test("Zhe variants and their derived forms build at extreme weights", async () =
 			const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toContours();
 			assert.ok(contours.length, `${slope} ${weight} ${name}: empty`);
 			assert.ok(contours.flat().every(point => Number.isFinite(point.x) && Number.isFinite(point.y)), `${slope} ${weight} ${name}: nonfinite`);
-			if (/^cyrl\/(?:Zhe|zhe)\.(?:straight|straightInverse|curly|curlyInverse|symmetricTouching|symmetricConnected|cursiveConnected|cursive|roundedTop|roundedBottom|rounded)$/.test(name)) {
-				assert.equal(contours.length, name === "cyrl/zhe.cursive" ? 3 : 1, `${serifs} ${slope} ${weight} ${name}`);
+			if (/^cyrl\/(?:Zhe|zhe)(?:Descender)?\.(?:straight|straightInverse|curly|curlyInverse|symmetricTouching|symmetricConnected|cursiveConnected|cursive|roundedTop|roundedBottom|rounded)$/.test(name)) {
+				assert.equal(contours.length, /^cyrl\/zhe(?:Descender)?\.cursive$/.test(name) ? 3 : 1, `${serifs} ${slope} ${weight} ${name}`);
 			}
+		}
+	}
+});
+
+test("Zhe descenders follow their leg terminals and replace legacy slab serifs", async () => {
+	await Geometry.Init();
+	const makePara = await getParametersT({ paramsDir });
+	const suffixes = [...bodies.map(([, suffix]) => suffix), "cursive"];
+	const fullSerifs = body => ({
+		roundedTop: "BottomLeftAndBottomRightSerifed",
+		roundedBottom: "TopLeftAndTopRightSerifed",
+		rounded: "Serifless",
+		cursiveConnected: "Serifless",
+		cursive: "Serifless",
+	}[body] || "FullSerifed");
+	const rightEdgeAt = (glyph, y) => {
+		const hits = [];
+		const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+		for (const contour of contours) for (const arc of contour) {
+			let p = glyph.gizmo.unapply(arc.eval(0));
+			for (let i = 1; i <= 64; i++) {
+				const q = glyph.gizmo.unapply(arc.eval(i / 64));
+				if ((p.y <= y && q.y > y) || (p.y > y && q.y <= y))
+					hits.push(p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y));
+				p = q;
+			}
+		}
+		assert.ok(hits.length, `missing outline at y=${y}`);
+		return Math.max(...hits);
+	};
+	for (const serifs of ["sans", "slab"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 400, 900]) {
+		const para = makePara({
+			shape: { serifs, spacing: "normal", weight, width: 500, slope, slopeAngle: slope === "italic" ? 9.4 : 0 },
+			menu: { family: "Zhe descender alignment", version: "34.9.0", width: 5, slope, weight: 400 },
+			featureControl: { noCvSs: true, noLigation: true },
+		});
+		const names = new Set();
+		for (const body of suffixes) for (const lower of [false, true]) {
+			if (body === "cursive" && !lower) continue;
+			const stem = lower ? "cyrl/zhe" : "cyrl/Zhe";
+			for (const ending of ["", "Serifless", fullSerifs(body)]) {
+				names.add(`${stem}.${body}${ending}`);
+				names.add(`${stem}Descender.${body}${ending}`);
+			}
+		}
+		const { glyphStore } = buildGlyphs(para, {
+			blockIsNeeded: id => id === "Letter-Cyrillic-Zhe",
+			glyphIsNeeded: id => names.has(id),
+		});
+		for (const lower of [false, true]) for (const explicit of [false, true]) {
+			const stem = lower ? "cyrl/zhe" : "cyrl/Zhe";
+			const ending = explicit ? "Serifless" : "";
+			const baseEnding = explicit || serifs === "slab" ? "Serifless" : "";
+			const referenceBase = glyphStore.queryByNameEnsured(`${stem}.straight${baseEnding}`);
+			const referenceDesc = glyphStore.queryByNameEnsured(`${stem}Descender.straight${ending}`);
+			const expected = rightEdgeAt(referenceDesc, -0.5) - rightEdgeAt(referenceBase, 0.5);
+			const top = Math.max(...referenceBase.geometry.toBezArcs().flatMap(c =>
+				c.flatMap(a => [referenceBase.gizmo.unapply(a.a).y, referenceBase.gizmo.unapply(a.d).y])));
+			for (const [body, y] of [["roundedTop", 0.5], ["roundedBottom", top - 0.5]]) {
+				const rounded = glyphStore.queryByNameEnsured(`${stem}.${body}${baseEnding}`);
+				const protrusion = rightEdgeAt(rounded, y) - rightEdgeAt(referenceBase, y);
+				assert.ok(Math.abs(protrusion) < 3, `${serifs} ${slope} ${weight} ${stem}.${body}: terminal protrusion ${protrusion}`);
+			}
+			for (const body of suffixes) {
+				if (body === "cursive" && !lower) continue;
+				const base = glyphStore.queryByNameEnsured(`${stem}.${body}${baseEnding}`);
+				const desc = glyphStore.queryByNameEnsured(`${stem}Descender.${body}${ending}`);
+				const offset = rightEdgeAt(desc, -0.5) - rightEdgeAt(base, 0.5);
+				assert.ok(Math.abs(offset - expected) < 3, `${serifs} ${slope} ${weight} ${stem}.${body}${ending}: descender offset ${offset} vs ${expected}`);
+			}
+		}
+		if (serifs === "slab") for (const body of suffixes) for (const lower of [false, true]) {
+			if (body === "cursive" && !lower) continue;
+			const stem = lower ? "cyrl/zheDescender" : "cyrl/ZheDescender";
+			const legacy = glyphStore.queryByNameEnsured(`${stem}.${body}`);
+			const explicit = glyphStore.queryByNameEnsured(`${stem}.${body}${fullSerifs(body)}`);
+			const contours = new Geometry.BooleanGeometry(TypoGeom.Boolean.ClipType.Xor, [legacy.geometry, explicit.geometry]).toBezArcs();
+			assert.equal(contours.length, 0, `${slope} ${weight} ${stem}.${body}: legacy serif collides with descender`);
+		}
+	}
+});
+
+test("capital cursive-connected Zhe serifs align with the leg terminals", async () => {
+	await Geometry.Init();
+	const makePara = await getParametersT({ paramsDir });
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 400, 900]) {
+		const para = makePara({
+			shape: { serifs: "sans", spacing: "normal", weight, width: 500, slope, slopeAngle: slope === "italic" ? 9.4 : 0 },
+			menu: { family: "Zhe cursive serif alignment", version: "34.9.0", width: 5, slope, weight: 400 },
+			featureControl: { noCvSs: true, noLigation: true },
+		});
+		const names = ["cyrl/Zhe.cursiveConnectedSerifless", ...placements.map(([, ending]) => `cyrl/Zhe.cursiveConnected${ending}`)];
+		const { glyphStore } = buildGlyphs(para, {
+			blockIsNeeded: id => id === "Letter-Cyrillic-Zhe",
+			glyphIsNeeded: id => names.includes(id),
+		});
+		const base = glyphStore.queryByNameEnsured(names[0]);
+		const baseYs = base.geometry.toBezArcs().flatMap(c => c.flatMap(a => [base.gizmo.unapply(a.a).y, base.gizmo.unapply(a.d).y]));
+		for (const [index, name] of names.slice(1).entries()) {
+			const glyph = glyphStore.queryByNameEnsured(name);
+			const added = new Geometry.BooleanGeometry(TypoGeom.Boolean.ClipType.Difference, [glyph.geometry, base.geometry]).toBezArcs();
+			const ys = added.flatMap(c => c.flatMap(a => [glyph.gizmo.unapply(a.a).y, glyph.gizmo.unapply(a.d).y]));
+			assert.ok(ys.length, `${slope} ${weight} ${name}: missing serif`);
+			const actual = index < 2 ? Math.max(...ys) : Math.min(...ys);
+			const expected = index < 2 ? Math.max(...baseYs) : Math.min(...baseYs);
+			assert.ok(Math.abs(actual - expected) < 1, `${slope} ${weight} ${name}: serif height ${actual} vs ${expected}`);
 		}
 	}
 });
