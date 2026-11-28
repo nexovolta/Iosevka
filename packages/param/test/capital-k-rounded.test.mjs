@@ -25,6 +25,20 @@ test("Latin K straight-inverse variants retain their glyph selectors and ranks",
 	}
 });
 
+test("lowercase cursive K exposes no top or connected-form serifs", () => {
+	const primes = parse(Toml.parse(readFileSync(new URL("../../../params/variants.toml", import.meta.url), "utf8"))).primes;
+	const variants = primes.get("k").variants;
+	assert.equal(variants.get("rounded-connected").selector.k, "cursiveConnectedSerifless");
+	assert.equal(variants.get("rounded-connected").rank, 91);
+	assert.equal(variants.has("rounded-connected-top-left-serifed"), false);
+	assert.equal(variants.get("cursive-bottom-right-serifed").rank, 111);
+	assert.equal(variants.get("diagonal-tailed-cursive-serifless").rank, 115);
+	for (const [name] of variants) {
+		if (/^cursive-/.test(name)) assert.ok(["cursive-serifless", "cursive-bottom-right-serifed"].includes(name), name);
+		if (/^diagonal-tailed-cursive-/.test(name)) assert.equal(name, "diagonal-tailed-cursive-serifless");
+	}
+});
+
 test("capital K and Cyrillic ka expose independent rounded and inverse forms", async () => {
 	const data = Toml.parse(readFileSync(new URL("../../../params/variants.toml", import.meta.url), "utf8"));
 	const parsed = parse(data);

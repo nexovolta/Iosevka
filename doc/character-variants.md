@@ -5012,7 +5012,7 @@ Regenerate these regular-weight SVG previews and this list with
 <td colspan="6"> </td>
 </tr>
 <tr>
-<td rowspan="30"><code>cv37</code></td>
+<td rowspan="26"><code>cv37</code></td>
 <td><img src="../images/cv-k-straight-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-straight-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-straight-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-straight-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-straight-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-straight-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5215,12 +5215,12 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-straight-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-straight-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-straight-inverse-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-straight-inverse-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-straight-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-straight-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-cursive-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-diagonal-tailed-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-diagonal-tailed-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>85</td>
@@ -5230,69 +5230,15 @@ Regenerate these regular-weight SVG previews and this list with
 <td>89</td>
 <td>90</td>
 <td>91</td>
-<td>92</td>
-<td>93</td>
-<td>94</td>
-<td>95</td>
-<td>96</td>
-</tr>
-<tr>
-<td><img src="../images/cv-k-rounded-connected-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-connected-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-</tr>
-<tr>
-<td>97</td>
-<td>98</td>
-<td>99</td>
-<td>100</td>
-<td>101</td>
-<td>102</td>
-<td>103</td>
-<td>104</td>
-<td>105</td>
-<td>106</td>
-<td>107</td>
-<td>108</td>
-</tr>
-<tr>
-<td><img src="../images/cv-k-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-cursive-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-cursive-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-cursive-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-cursive-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-cursive-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-diagonal-tailed-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-diagonal-tailed-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-diagonal-tailed-cursive-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-diagonal-tailed-cursive-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-</tr>
-<tr>
 <td>109</td>
-<td>110</td>
 <td>111</td>
-<td>112</td>
-<td>113</td>
-<td>114</td>
 <td>115</td>
-<td>116</td>
 <td>117</td>
 <td>118</td>
-<td>119</td>
-<td>120</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-rounded-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5303,10 +5249,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-rounded-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>119</td>
+<td>120</td>
 <td>121</td>
 <td>122</td>
 <td>123</td>
@@ -5317,10 +5263,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td>128</td>
 <td>129</td>
 <td>130</td>
-<td>131</td>
-<td>132</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-rounded-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5331,10 +5277,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-rounded-bottom-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>131</td>
+<td>132</td>
 <td>133</td>
 <td>134</td>
 <td>135</td>
@@ -5345,10 +5291,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td>140</td>
 <td>141</td>
 <td>142</td>
-<td>143</td>
-<td>144</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-rounded-bottom-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-bottom-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5359,10 +5305,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>143</td>
+<td>144</td>
 <td>145</td>
 <td>146</td>
 <td>147</td>
@@ -5373,10 +5319,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td>152</td>
 <td>153</td>
 <td>154</td>
-<td>155</td>
-<td>156</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-curly-inverse-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5387,10 +5333,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>155</td>
+<td>156</td>
 <td>157</td>
 <td>158</td>
 <td>159</td>
@@ -5401,18 +5347,20 @@ Regenerate these regular-weight SVG previews and this list with
 <td>164</td>
 <td>165</td>
 <td>166</td>
-<td>167</td>
-<td>168</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="10"> </td>
+<td colspan="8"> </td>
 </tr>
 <tr>
+<td>167</td>
+<td>168</td>
 <td>169</td>
 <td>170</td>
-<td colspan="10"> </td>
+<td colspan="8"> </td>
 </tr>
 <tr>
 <td rowspan="20"><code>cv39</code></td>
@@ -11071,7 +11019,7 @@ Regenerate these regular-weight SVG previews and this list with
 <td colspan="7"> </td>
 </tr>
 <tr>
-<td rowspan="2"><code>VXCY</code></td>
+<td rowspan="22"><code>VXCY</code></td>
 <td><img src="../images/cv-cyrl-capital-zhe-straight.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-zhe-curly.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -11082,35 +11030,8 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-cyrl-capital-zhe-curly-inverse.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-zhe-rounded-bottom.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-bottom.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-zhe-rounded.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="2"> </td>
-</tr>
-<tr>
-<td>1</td>
-<td>2</td>
-<td>3</td>
-<td>4</td>
-<td>5</td>
-<td>6</td>
-<td>7</td>
-<td>8</td>
-<td>9</td>
-<td>10</td>
-<td colspan="2"> </td>
-</tr>
-<tr>
-<td rowspan="2"><code>VXCZ</code></td>
-<td><img src="../images/cv-cyrl-zhe-straight.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-curly.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-symmetric-touching.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-symmetric-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-straight-inverse.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-rounded-top.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-top.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-cursive-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-curly-inverse.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-rounded-bottom.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-bottom.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-rounded.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-cyrl-zhe-cursive.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="1"> </td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>1</td>
@@ -11124,7 +11045,576 @@ Regenerate these regular-weight SVG previews and this list with
 <td>9</td>
 <td>10</td>
 <td>11</td>
+<td>12</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>13</td>
+<td>14</td>
+<td>15</td>
+<td>16</td>
+<td>17</td>
+<td>18</td>
+<td>19</td>
+<td>20</td>
+<td>21</td>
+<td>22</td>
+<td>23</td>
+<td>24</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>25</td>
+<td>26</td>
+<td>27</td>
+<td>28</td>
+<td>29</td>
+<td>30</td>
+<td>31</td>
+<td>32</td>
+<td>33</td>
+<td>34</td>
+<td>35</td>
+<td>36</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>37</td>
+<td>38</td>
+<td>39</td>
+<td>40</td>
+<td>41</td>
+<td>42</td>
+<td>43</td>
+<td>44</td>
+<td>45</td>
+<td>46</td>
+<td>47</td>
+<td>48</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-touching-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>49</td>
+<td>50</td>
+<td>51</td>
+<td>52</td>
+<td>53</td>
+<td>54</td>
+<td>55</td>
+<td>56</td>
+<td>57</td>
+<td>58</td>
+<td>59</td>
+<td>60</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>61</td>
+<td>62</td>
+<td>63</td>
+<td>64</td>
+<td>65</td>
+<td>66</td>
+<td>67</td>
+<td>68</td>
+<td>69</td>
+<td>70</td>
+<td>71</td>
+<td>72</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-symmetric-connected-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>73</td>
+<td>74</td>
+<td>75</td>
+<td>76</td>
+<td>77</td>
+<td>78</td>
+<td>79</td>
+<td>80</td>
+<td>81</td>
+<td>82</td>
+<td>83</td>
+<td>84</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-straight-inverse-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-straight-inverse-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-top-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-top-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-top-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-top-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-top-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-top-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-top-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-top-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>85</td>
+<td>86</td>
+<td>87</td>
+<td>88</td>
+<td>89</td>
+<td>90</td>
+<td>91</td>
+<td>92</td>
+<td>93</td>
+<td>94</td>
+<td>95</td>
+<td>96</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>97</td>
+<td>98</td>
+<td>99</td>
+<td>100</td>
+<td>101</td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>105</td>
+<td>106</td>
+<td>107</td>
+<td>108</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-cursive-connected-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-cursive-connected-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>109</td>
+<td>110</td>
+<td>111</td>
+<td>112</td>
+<td>113</td>
+<td>114</td>
+<td>115</td>
+<td>116</td>
+<td>117</td>
+<td>118</td>
+<td>119</td>
+<td>120</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-curly-inverse-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-curly-inverse-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-bottom-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-zhe-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-zhe-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td colspan="1"> </td>
+</tr>
+<tr>
+<td>121</td>
+<td>122</td>
+<td>123</td>
+<td>124</td>
+<td>125</td>
+<td>126</td>
+<td>127</td>
+<td>128</td>
+<td>129</td>
+<td>130</td>
+<td>131</td>
+<td colspan="1"> </td>
+</tr>
+<tr>
+<td rowspan="22"><code>VXCZ</code></td>
+<td><img src="../images/cv-cyrl-zhe-straight.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-top.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-top.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-cursive-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-bottom.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-bottom.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-cursive.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+<td>11</td>
+<td>12</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-straight-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>13</td>
+<td>14</td>
+<td>15</td>
+<td>16</td>
+<td>17</td>
+<td>18</td>
+<td>19</td>
+<td>20</td>
+<td>21</td>
+<td>22</td>
+<td>23</td>
+<td>24</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-straight-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>25</td>
+<td>26</td>
+<td>27</td>
+<td>28</td>
+<td>29</td>
+<td>30</td>
+<td>31</td>
+<td>32</td>
+<td>33</td>
+<td>34</td>
+<td>35</td>
+<td>36</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-curly-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>37</td>
+<td>38</td>
+<td>39</td>
+<td>40</td>
+<td>41</td>
+<td>42</td>
+<td>43</td>
+<td>44</td>
+<td>45</td>
+<td>46</td>
+<td>47</td>
+<td>48</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-touching-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-touching-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>49</td>
+<td>50</td>
+<td>51</td>
+<td>52</td>
+<td>53</td>
+<td>54</td>
+<td>55</td>
+<td>56</td>
+<td>57</td>
+<td>58</td>
+<td>59</td>
+<td>60</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>61</td>
+<td>62</td>
+<td>63</td>
+<td>64</td>
+<td>65</td>
+<td>66</td>
+<td>67</td>
+<td>68</td>
+<td>69</td>
+<td>70</td>
+<td>71</td>
+<td>72</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-symmetric-connected-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-symmetric-connected-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>73</td>
+<td>74</td>
+<td>75</td>
+<td>76</td>
+<td>77</td>
+<td>78</td>
+<td>79</td>
+<td>80</td>
+<td>81</td>
+<td>82</td>
+<td>83</td>
+<td>84</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-straight-inverse-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-straight-inverse-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-top-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-top-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-top-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-top-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-top-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-top-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-top-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-top-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-cursive-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>85</td>
+<td>86</td>
+<td>87</td>
+<td>88</td>
+<td>89</td>
+<td>90</td>
+<td>91</td>
+<td>92</td>
+<td>93</td>
+<td>94</td>
+<td>95</td>
+<td>96</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-top-right-and-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-top-right-and-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-top-right-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-top-right-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>97</td>
+<td>98</td>
+<td>99</td>
+<td>100</td>
+<td>101</td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>105</td>
+<td>106</td>
+<td>107</td>
+<td>108</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-left-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-and-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-top-right-and-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-curly-inverse-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-curly-inverse-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-bottom-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-bottom-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-bottom-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-bottom-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-bottom-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-bottom-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-bottom-top-left-and-top-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-bottom-top-left-and-top-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-cursive-bottom-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive-bottom-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-zhe-cursive-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>109</td>
+<td>110</td>
+<td>111</td>
+<td>112</td>
+<td>113</td>
+<td>114</td>
+<td>115</td>
+<td>116</td>
+<td>117</td>
+<td>118</td>
+<td>119</td>
+<td>120</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-zhe-cursive-bottom-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-zhe-cursive-bottom-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td colspan="11"> </td>
+</tr>
+<tr>
+<td>121</td>
+<td colspan="11"> </td>
 </tr>
 <tr>
 <td rowspan="8"><code>VXCW</code></td>

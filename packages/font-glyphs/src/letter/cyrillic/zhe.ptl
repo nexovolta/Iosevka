@@ -1,6 +1,7 @@
 $$include '../../meta/macros.ptl'
 
-import [mix linreg clamp fallback] from '@iosevka/util'
+import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
+import [maskBits] from '@iosevka/util/mask-bit'
 
 glyph-module
 
@@ -34,32 +35,55 @@ glyph-block Letter-Cyrillic-Zhe : begin
 	glyph-block-import Letter-Cyrillic-Zhe-Shared : ZheCursiveLegs
 	glyph-block-import Letter-Latin-K : KLegs
 
-	glyph-block-export Zhe
+	glyph-block-export Zhe ZheExtraConfig
 	define Zhe : namespace
 		define [ZheSw df] : df.adviceStroke 3.3
 		define [ZheSw2 df] : df.adviceStroke 4.0
 		define [ZheSw3 df] : df.adviceStroke 3.7
 		define [Overshoot fSlab df] : if fSlab 0 : O * 3 * df.adws
 
-		define [CenterBar fSlab df bot top midTop] : glyph-proc
+		export : define [AllowedSerifMask Legs mode fLower] : begin
+			if (Legs === RoundedLegs && [maskBits mode 3]) : return false
+			if (Legs === RoundedBottomLegs && [maskBits mode 12]) : return false
+			if (Legs === FullyRoundedLegs && mode) : return false
+			if (fLower && Legs === CursiveLegs && mode) : return false
+			if (fLower && Legs === CursiveLoopLegs && [maskBits mode 3]) : return false
+			return true
+
+		define [CenterBar df bot midTop] : glyph-proc
 			define fine : ZheSw df
 			include : VBar.m df.middle bot midTop fine
-			if fSlab : begin
-				local fBGR : midTop > top
-				if (!para.isItalic && (df.width > 7 * para.refJut)) : begin
-					include : HSerif.mb df.middle bot Jut
-					if (!fBGR) : include : HSerif.mt df.middle midTop Jut
-				if fBGR : include : HSerif.lt (df.middle - [HSwToV : 0.5 * fine]) midTop SideJut
 
-		define [LegSerifs fSlab fHalf df bot top] : glyph-proc
+		define [LegSerifs Legs fSlab fHalf df bot top] : glyph-proc
 			define fine : ZheSw df
 			define fineK 0.1
 			if fSlab : begin
-				if (!fHalf) : begin
-					include : HSerif.lt (df.leftSB + fine * fineK) top SideJut fine
-					include : HSerif.lb (df.leftSB + fine * fineK) bot SideJut fine
-				include : HSerif.rt (df.rightSB - fine * fineK) top SideJut fine
-				include : HSerif.rb (df.rightSB - fine * fineK) bot SideJut fine
+				if (Legs !== RoundedLegs && Legs !== FullyRoundedLegs) : begin
+					if (!fHalf) : include : HSerif.lt (df.leftSB + fine * fineK) top SideJut fine
+					include : HSerif.rt (df.rightSB - fine * fineK) top SideJut fine
+				if (Legs !== RoundedBottomLegs && Legs !== FullyRoundedLegs) : begin
+					if (!fHalf) : include : HSerif.lb (df.leftSB + fine * fineK) bot SideJut fine
+					include : HSerif.rb (df.rightSB - fine * fineK) bot SideJut fine
+
+		define [SelectedSerif mode Legs fHalf df bot top] : glyph-proc
+			define fine : ZheSw df
+			local left : df.leftSB + 0.1 * fine
+			local right : df.rightSB - 0.1 * fine
+			local yTop top
+			local yBot bot
+			if (Legs === CursiveLegs) : begin
+				set yTop : top - fine
+				set yBot : bot + fine
+				set left : df.leftSB + [Overshoot false df]
+				set right : df.rightSB - [Overshoot false df]
+			if (Legs === CursiveLoopLegs) : begin
+				local dim : KLegs.CursiveDimen (df.middle - [HSwToV : 0.75 * fine] - Width / 32) df.rightSB top fine 0 0
+				set right : dim.kshRight - dim.ox
+				set left : df.width - right
+			if (!fHalf && [maskBits mode 1]) : include : HSerif.lt left yTop SideJut fine
+			if [maskBits mode 2] : include : HSerif.rt right yTop SideJut fine
+			if (!fHalf && [maskBits mode 4]) : include : HSerif.lb left yBot SideJut fine
+			if [maskBits mode 8] : include : HSerif.rb right yBot SideJut fine
 
 		export : define [Descender fSlab df] : begin
 			define sw : ZheSw df
@@ -159,26 +183,25 @@ glyph-block Letter-Cyrillic-Zhe : begin
 			define fine : ZheSw df
 			define overshoot : Overshoot fSlab df
 			define yJoin : mix bot top 0.5
-			define swH : HSwToV fine
-			define attachX : df.middle - [HSwToV : 0.5 * fine]
+			define halfInk : HSwToV : 0.5 * fine
 			define rightOuter : df.rightSB - overshoot
 			define leftOuter : df.leftSB + overshoot
-			define xRight : rightOuter - swH
-			define xLeft : leftOuter + swH
-			define prefArc : Math.min [if ((top - bot) > [mix XH CAP 0.5]) ArchDepthA SmallArchDepthA] ((xRight - attachX) * 0.7)
-			define arcDepth : Math.max fine : Math.min prefArc (top - yJoin - [Math.max (0.125 * fine) TINY])
+			define xRight : rightOuter - halfInk
+			define xLeft : leftOuter + halfInk
+			define prefArc : Math.min [if ((top - bot) > [mix XH CAP 0.5]) ArchDepthA SmallArchDepthA] ((xRight - df.middle) * 0.7)
+			define arcDepth : Math.max TINY : Math.min prefArc (top - yJoin - TINY)
 			local rightHalf : intersection [MaskRight df.middle] [MaskLeft rightOuter] [MaskBelow top] [MaskAbove (yJoin - fine)]
 				dispiro
-					widths.rhs fine
-					flat attachX yJoin [heading Rightward]
+					widths.center fine
+					flat df.middle yJoin [heading Rightward]
 					curl (xRight - arcDepth) yJoin [heading Rightward]
 					archv
 					flat xRight (yJoin + arcDepth) [heading Upward]
 					curl xRight top [heading Upward]
 			local leftHalf : intersection [MaskLeft df.middle] [MaskRight leftOuter] [MaskBelow top] [MaskAbove (yJoin - fine)]
 				dispiro
-					widths.lhs fine
-					flat attachX yJoin [heading Leftward]
+					widths.center fine
+					flat df.middle yJoin [heading Leftward]
 					curl (xLeft + arcDepth) yJoin [heading Leftward]
 					archv
 					flat xLeft (yJoin + arcDepth) [heading Upward]
@@ -254,21 +277,27 @@ glyph-block Letter-Cyrillic-Zhe : begin
 				remove-holes : new-glyph : glyph-proc
 					include : intersection [MaskBelow split] fullShape
 
-		export : define [Shape Legs fSlab fMidSlab df bot top midTop] : glyph-proc
+		export : define [Shape Legs fSlab fMidSlab df bot top midTop _serifMode] : glyph-proc
+			local serifMode : fallback _serifMode (-1)
 			local assembled : union
-				CenterBar fMidSlab df bot top midTop
-				Legs fSlab false df bot top
-				LegSerifs fSlab false df bot top
+				CenterBar df bot midTop
+				Legs [if ((serifMode >= 0) && (Legs === CursiveLegs || Legs === CursiveLoopLegs)) false fSlab] false df bot top
+				if (serifMode >= 0)
+					SelectedSerif serifMode Legs false df bot top
+					LegSerifs Legs fSlab false df bot top
 			if (Legs === RoundedLegs || Legs === RoundedBottomLegs || Legs === FullyRoundedLegs)
 			: then : include : remove-holes : new-glyph : glyph-proc
 				include assembled
 			: else : include assembled
 
-		export : define [HalfShape Legs fSlab fMidSlab df bot top midTop] : glyph-proc
+		export : define [HalfShape Legs fSlab fMidSlab df bot top midTop _serifMode] : glyph-proc
+			local serifMode : fallback _serifMode (-1)
 			local assembled : union
-				CenterBar fMidSlab df bot top midTop
-				Legs fSlab true df bot top
-				LegSerifs fSlab true df bot top
+				CenterBar df bot midTop
+				Legs [if ((serifMode >= 0) && (Legs === CursiveLegs || Legs === CursiveLoopLegs)) false fSlab] true df bot top
+				if (serifMode >= 0)
+					SelectedSerif serifMode Legs true df bot top
+					LegSerifs Legs fSlab true df bot top
 			if (Legs === RoundedLegs || Legs === RoundedBottomLegs || Legs === FullyRoundedLegs)
 			: then : include : remove-holes : new-glyph : glyph-proc
 				include assembled
@@ -286,6 +315,37 @@ glyph-block Letter-Cyrillic-Zhe : begin
 		rounded {Zhe.FullyRoundedLegs SLAB SLAB}
 		cursiveConnected {Zhe.CursiveLegs false SLAB}
 		cursive {Zhe.CursiveLoopLegs false SLAB}
+
+	define ZheExtraConfig : SuffixCfg.weave
+		object # body
+			straight Zhe.StraightLegs
+			straightInverse Zhe.InverseStraightLegs
+			curly Zhe.CurlyLegs
+			curlyInverse Zhe.InverseCurlyLegs
+			symmetricTouching Zhe.TouchingLegs
+			symmetricConnected Zhe.ConnectingLegs
+			cursiveConnected Zhe.CursiveLegs
+			cursive Zhe.CursiveLoopLegs
+			roundedTop Zhe.RoundedLegs
+			roundedBottom Zhe.RoundedBottomLegs
+			rounded Zhe.FullyRoundedLegs
+		object # placement
+			serifless 0
+			topLeftSerifed 1
+			topRightSerifed 2
+			topLeftAndTopRightSerifed 3
+			bottomLeftSerifed 4
+			topLeftAndBottomLeftSerifed 5
+			topRightAndBottomLeftSerifed 6
+			topLeftAndTopRightAndBottomLeftSerifed 7
+			bottomRightSerifed 8
+			topLeftAndBottomRightSerifed 9
+			topRightAndBottomRightSerifed 10
+			topLeftAndTopRightAndBottomRightSerifed 11
+			bottomLeftAndBottomRightSerifed 12
+			topLeftAndBottomLeftAndBottomRightSerifed 13
+			topRightAndBottomLeftAndBottomRightSerifed 14
+			fullSerifed 15
 
 	foreach {suffix {legShape fSlab fMidSlab}} [Object.entries ZheConfig] : do
 		if (suffix !== 'cursive') : begin
@@ -313,6 +373,40 @@ glyph-block Letter-Cyrillic-Zhe : begin
 			local df : include : DivFrame para.advanceScaleM 3
 			include : df.markSet.b
 			include : Zhe.Shape legShape fSlab fMidSlab df 0 XH Ascender
+
+	foreach {suffix {legShape serifMode}} [Object.entries ZheExtraConfig] : do
+		if (legShape !== Zhe.CursiveLoopLegs && [Zhe.AllowedSerifMask legShape serifMode false]) : begin
+			create-glyph "cyrl/Zhe.\(suffix)" : glyph-proc
+				local df : include : DivFrame para.advanceScaleMM 3
+				include : df.markSet.capital
+				include : Zhe.Shape legShape true false df 0 CAP CAP serifMode
+			create-glyph "cyrl/ZheDescender.\(suffix)" : glyph-proc
+				local df : DivFrame para.advanceScaleMM 3
+				if [maskBits serifMode 8]
+				: then : begin
+					include df
+					include : df.markSet.capital
+					include : Zhe.Shape legShape true false df 0 CAP CAP (serifMode - 8)
+				: else : include [refer-glyph "cyrl/Zhe.\(suffix)"] AS_BASE ALSO_METRICS
+				include : Zhe.Descender true df
+		if [Zhe.AllowedSerifMask legShape serifMode true] : begin
+			create-glyph "cyrl/zhe.\(suffix)" : glyph-proc
+				local df : include : DivFrame para.advanceScaleM 3
+				include : df.markSet.e
+				include : Zhe.Shape legShape true false df 0 XH XH serifMode
+			create-glyph "cyrl/zheDescender.\(suffix)" : glyph-proc
+				local df : DivFrame para.advanceScaleM 3
+				if [maskBits serifMode 8]
+				: then : begin
+					include df
+					include : df.markSet.e
+					include : Zhe.Shape legShape true false df 0 XH XH (serifMode - 8)
+				: else : include [refer-glyph "cyrl/zhe.\(suffix)"] AS_BASE ALSO_METRICS
+				include : Zhe.Descender true df
+			create-glyph "cyrl/zhe.BGR.\(suffix)" : glyph-proc
+				local df : include : DivFrame para.advanceScaleM 3
+				include : df.markSet.b
+				include : Zhe.Shape legShape true false df 0 XH Ascender serifMode
 
 	select-variant 'cyrl/Zhe' 0x416
 	select-variant 'cyrl/ZheDescender' 0x496 (follow -- 'cyrl/Zhe')
