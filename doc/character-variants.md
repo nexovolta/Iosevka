@@ -14083,7 +14083,7 @@ Regenerate these regular-weight SVG previews and this list with
 <td colspan="6"> </td>
 </tr>
 <tr>
-<td rowspan="14"><code>VXCM</code></td>
+<td rowspan="18"><code>VXCM</code></td>
 <td><img src="../images/cv-cyrl-te-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-te-motion-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-motion-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-te-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -14259,7 +14259,11 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-cyrl-te-cursive-earless-rounded-single-arch-short-leg-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-earless-rounded-single-arch-short-leg-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-te-cursive-earless-rounded-single-arch-short-leg-tailed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-earless-rounded-single-arch-short-leg-tailed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-te-cursive-earless-rounded-single-arch-short-leg-tailed-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-earless-rounded-single-arch-short-leg-tailed-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="5"> </td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-tailed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-tailed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>73</td>
@@ -14269,7 +14273,47 @@ Regenerate these regular-weight SVG previews and this list with
 <td>77</td>
 <td>78</td>
 <td>79</td>
-<td colspan="5"> </td>
+<td>80</td>
+<td>81</td>
+<td>82</td>
+<td>83</td>
+<td>84</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-tailed-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-tailed-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-tailed-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-tailed-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-tailed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-tailed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-tailed-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-tailed-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-tailed-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-short-leg-tailed-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-tailed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-tailed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-short-leg-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-short-leg-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>85</td>
+<td>86</td>
+<td>87</td>
+<td>88</td>
+<td>89</td>
+<td>90</td>
+<td>91</td>
+<td>92</td>
+<td>93</td>
+<td>94</td>
+<td>95</td>
+<td>96</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-short-leg-tailed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-te-cursive-single-arch-top-cut-short-leg-tailed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td colspan="11"> </td>
+</tr>
+<tr>
+<td>97</td>
+<td colspan="11"> </td>
 </tr>
 <tr>
 <td rowspan="4"><code>VXCK</code></td>

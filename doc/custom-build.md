@@ -327,6 +327,10 @@ they no longer follow `capital-y` automatically.
 For Greek lowercase kappa, `lower-kappa = 'rounded-serifless'` selects rounded
 arms; the rounded body also supports the existing kappa serif choices.
 
+For Cyrillic lowercase te, `cyrl-te = 'cursive-single-arch-serifless'` selects
+the toothed single-arch shape, with the same cut, leg, tail, and serif options as
+the Latin `m` single-arch variants.
+
 For Greek lowercase digamma, `lower-digamma` supports `flat-top` (the default),
 `flat-top-bend`, `flat-top-upturn`, `toothless-rounded`, and `toothless-corner`.
 All five include a middle bar. The former `straight` choice is now named

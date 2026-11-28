@@ -12,6 +12,23 @@ import { parse } from "../src/variant.mjs";
 
 const paramsDir = fileURLToPath(new URL("../../../params", import.meta.url));
 
+test("Cyrillic te exposes the same toothed single-arch choices as m", () => {
+	const primes = parse(Toml.parse(readFileSync(new URL("../../../params/variants.toml", import.meta.url), "utf8"))).primes;
+	const m = primes.get("m").variants;
+	const te = primes.get("cyrl-te").variants;
+	const mChoices = [...m.keys()].filter(key => key.startsWith("single-arch-"));
+	const teChoices = [...te.keys()].filter(key => key.startsWith("cursive-single-arch-"));
+	assert.equal(teChoices.length, mChoices.length);
+	for (const key of mChoices) {
+		const variant = te.get(`cursive-${key}`);
+		assert.ok(variant, key);
+		assert.equal(variant.selector["cyrl/te.upright"], `cursive${m.get(key).selector.m[0].toUpperCase()}${m.get(key).selector.m.slice(1)}`);
+		assert.equal(variant.selector["cyrl/te/reduced.upright"], variant.selector["cyrl/te.upright"]);
+		assert.equal(variant.selector["cyrl/te.italic"], m.get(key).selector.m);
+		assert.equal(variant.selector["cyrl/te.italic/descBase"], m.get(key).selector["m/descBase"]);
+	}
+});
+
 test("single-arch m exposes the renamed selectors and variants", async () => {
 	const data = Toml.parse(readFileSync(new URL("../../../params/variants.toml", import.meta.url), "utf8"));
 	const variants = parse(data).primes.get("m").variants;
