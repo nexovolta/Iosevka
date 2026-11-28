@@ -91,6 +91,15 @@ test("capital K and Cyrillic ka expose independent rounded and inverse forms", a
 			assert.ok(variant.selector.k.startsWith(suffix));
 		}
 	}
+	for (const [group, selector, body] of [
+		["k", "k", "rounded-top"],
+		["lower-kappa", "grek/kappa", "rounded-top"],
+		["lower-kappa", "grek/kappa", "rounded-bottom"],
+	]) for (const serif of ["serifless", "top-left-serifed", "top-right-inner-serifed", "serifed"]) {
+		const variant = parsed.primes.get(group).variants.get(`${body}-${serif}`);
+		assert.ok(variant, `${group} ${body}-${serif}`);
+		assert.ok(variant.selector[selector].startsWith(body === "rounded-top" ? "roundedTop" : "roundedBottom"));
+	}
 
 	await Geometry.Init();
 	const makePara = await getParametersT({ paramsDir });

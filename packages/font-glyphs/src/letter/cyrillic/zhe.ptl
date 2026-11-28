@@ -43,9 +43,6 @@ glyph-block Letter-Cyrillic-Zhe : begin
 		define [Overshoot fSlab df] : if fSlab 0 : O * 3 * df.adws
 
 		export : define [AllowedSerifMask Legs mode fLower] : begin
-			if (Legs === RoundedLegs && [maskBits mode 3]) : return false
-			if (Legs === RoundedBottomLegs && [maskBits mode 12]) : return false
-			if (Legs === FullyRoundedLegs && mode) : return false
 			if (fLower && Legs === CursiveLegs && mode) : return false
 			if (fLower && Legs === CursiveLoopLegs && [maskBits mode 3]) : return false
 			return true
@@ -58,12 +55,10 @@ glyph-block Letter-Cyrillic-Zhe : begin
 			define fine : ZheSw df
 			define fineK 0.1
 			if fSlab : begin
-				if (Legs !== RoundedLegs && Legs !== FullyRoundedLegs) : begin
-					if (!fHalf) : include : HSerif.lt (df.leftSB + fine * fineK) top SideJut fine
-					include : HSerif.rt (df.rightSB - fine * fineK) top SideJut fine
-				if (Legs !== RoundedBottomLegs && Legs !== FullyRoundedLegs) : begin
-					if (!fHalf) : include : HSerif.lb (df.leftSB + fine * fineK) bot SideJut fine
-					if (!omitBottomRight) : include : HSerif.rb (df.rightSB - fine * fineK) bot SideJut fine
+				if (!fHalf) : include : HSerif.lt (df.leftSB + fine * fineK) top SideJut fine
+				include : HSerif.rt (df.rightSB - fine * fineK) top SideJut fine
+				if (!fHalf) : include : HSerif.lb (df.leftSB + fine * fineK) bot SideJut fine
+				if (!omitBottomRight) : include : HSerif.rb (df.rightSB - fine * fineK) bot SideJut fine
 
 		define [SelectedSerif mode Legs fHalf df bot top] : glyph-proc
 			define fine : ZheSw df

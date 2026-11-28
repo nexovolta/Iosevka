@@ -430,7 +430,7 @@ glyph-block Letter-Latin-K : begin
 						Rect yJoin 0 (-VERY-FAR) VERY-FAR
 						ExtLineLhsToRhs xLeftTop yJoin xRightBottom 0 stroke 0.2
 				new-glyph : glyph-proc
-					local roundedTr : (!fHookRight) && [HasRtOuter slabLegs]
+					local roundedTr : (!fHookRight) && ([HasRtInner slabLegs] || [HasRtOuter slabLegs])
 					include : KLegSlabs
 						mode -- [maskOffBits slabLegs : if (fHookRight || roundedTr) [bitOr SLAB-TR-L SLAB-TR-R] 0]
 						top -- top
@@ -445,7 +445,9 @@ glyph-block Letter-Latin-K : begin
 						local stemInk : HSwToV stroke
 						if [HasFullRtSerif slabLegs]
 						: then : include : HSerif.mt (xArc + stemInk / 2) top Jut stroke
-						: else : include : HSerif.rt (xArc + stemInk) top SideJut stroke
+						: else : begin
+							if [HasRtInner slabLegs] : include : HSerif.lt xArc top SideJut stroke
+							if [HasRtOuter slabLegs] : include : HSerif.rt (xArc + stemInk) top SideJut stroke
 
 		export : define [RoundedBottom fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
 			local ox : KOvershootX slabLegs true top stroke

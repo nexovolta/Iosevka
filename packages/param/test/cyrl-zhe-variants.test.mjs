@@ -37,9 +37,6 @@ function serifVariant(mask) {
 	];
 }
 function allowedSerifs(group, body) {
-	if (body === "rounded") return 0;
-	if (body === "rounded-top") return 12;
-	if (body === "rounded-bottom") return 3;
 	if (group === "cyrl-zhe" && body === "cursive-connected") return 0;
 	if (group === "cyrl-zhe" && body === "cursive") return 12;
 	return 15;
