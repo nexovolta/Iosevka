@@ -7,29 +7,30 @@ glyph-module
 
 glyph-block Letter-Greek-Sampi : begin
 	glyph-block-import CommonShapes
+	glyph-block-import Common-Derivatives
+	glyph-block-import Letter-Latin-Upper-A : ASerifs
+	glyph-block-import Letter-Latin-Upper-Lambda-Delta : LambdaConfig LambdaShape LambdaMask
 
-	create-glyph 'grek/Sampi' 0x3E0 : glyph-proc
-		include : MarkSet.capital
-		define sw : AdviceStroke 3
-		define fine : AdviceStroke 4.25
-		define rightStrokeShift : HSwToV : 0.45 * sw
-		define leftStrokeShift : HSwToV : 0.45 * fine
-		define [LeftSideMask] : spiro-outline
-			corner (RightSB - [HSwToV HalfStroke] + O) 0
-			corner Middle CAP
-			corner ((-2) * Width) CAP
-			corner ((-2) * Width) 0
-		include : intersection
-			MaskBelow CAP
-			MaskAbove 0
-			ExtLineCenter (RightSB - rightStrokeShift) 0 Middle CAP sw 2
-		include : intersection [LeftSideMask] : union
-			ExtLineCenter (SB + leftStrokeShift) 0 Middle CAP fine 2
-			ExtLineCenter [mix SB RightSB 0.45] 0 ([mix SB RightSB 0.95] - leftStrokeShift) CAP fine 2
+	foreach {suffix {{fStraightBar fSquareBottom} slabKind}} [Object.entries LambdaConfig] : do
+		create-glyph "grek/Sampi.\(suffix)" : glyph-proc
+			include : MarkSet.capital
+			local df : DivFrame 1
+			local sw : AdviceStroke 3
+			local fine : AdviceStroke 4.25
+			local innerBottom : mix SB RightSB 0.45
+			local innerTop : [mix SB RightSB 0.95] - [HSwToV : 0.45 * fine]
+			include : LambdaShape df fStraightBar 0 CAP sw fSquareBottom
+			# Keep the base serifs clear of the inner stroke.
+			include : difference [ASerifs df CAP sw slabKind fSquareBottom] : intersection
+				MaskBelow [Math.min (CAP / 2) (2 * sw)]
+				ExtLineCenter innerBottom 0 innerTop CAP (fine + 0.5 * sw) 2
+			if fSquareBottom : include : intersection
+				LambdaMask df fStraightBar CAP sw fSquareBottom
+				HBar.t 0 df.width CAP (0.25 * sw)
+			include : intersection [LambdaMask df fStraightBar CAP sw fSquareBottom]
+				ExtLineCenter innerBottom 0 innerTop CAP fine 2
 
-		if SLAB : include : difference
-			HSerif.mb (RightSB - [HSwToV : 0.5 * sw]) 0 Jut
-			LeftSideMask
+	select-variant 'grek/Sampi' 0x3E0 (follow -- 'grek/Lambda')
 
 	create-glyph 'grek/sampi' 0x3E1 : glyph-proc
 		include : MarkSet.p

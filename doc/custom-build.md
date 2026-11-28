@@ -267,6 +267,8 @@ The `capital-b` join also controls the phonotypic (`PTMN`) forms of ꞚꞛꞜꞝ
 without changing their ordinary forms. `lower-beta` offers `broken-rising` and
 `broken-falling` choices for β and ꞵ, as well as flat-bottom versions.
 The crossbars of Ꟈꟈ follow the `capital-h` crossbar direction.
+Greek heta (Ͱͱ) follows the left half-H shapes controlled by `capital-h`;
+capital sampi (Ϡ) follows `capital-lambda`.
 
 The `cyrl-capital-yeri` and `cyrl-yeri` designs also combine a bowl
 (`flat`, `rounded`, `open`, `broken-rising`, or `broken-falling`), a bottom
