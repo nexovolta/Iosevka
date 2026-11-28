@@ -1768,7 +1768,7 @@ Regenerate these regular-weight SVG previews and this list with
 <td>60</td>
 </tr>
 <tr>
-<td rowspan="26"><code>cv36</code></td>
+<td rowspan="28"><code>cv36</code></td>
 <td><img src="../images/cv-capital-k-straight-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-straight-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-capital-k-straight-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-straight-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-capital-k-straight-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-straight-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -2115,7 +2115,8 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-capital-k-curly-inverse-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-curly-inverse-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-capital-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-capital-k-rounded-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-rounded-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="2"> </td>
+<td><img src="../images/cv-capital-k-rounded-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-rounded-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-capital-k-rounded-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-rounded-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>145</td>
@@ -2128,7 +2129,16 @@ Regenerate these regular-weight SVG previews and this list with
 <td>152</td>
 <td>153</td>
 <td>154</td>
-<td colspan="2"> </td>
+<td>155</td>
+<td>156</td>
+</tr>
+<tr>
+<td><img src="../images/cv-capital-k-rounded-connected-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-capital-k-rounded-connected-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td colspan="11"> </td>
+</tr>
+<tr>
+<td>157</td>
+<td colspan="11"> </td>
 </tr>
 <tr>
 <td rowspan="2"><code>cv38</code></td>
@@ -5217,10 +5227,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-straight-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-straight-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-cursive-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-cursive-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-diagonal-tailed-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-diagonal-tailed-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-cursive-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-cursive-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>85</td>
@@ -5231,12 +5241,17 @@ Regenerate these regular-weight SVG previews and this list with
 <td>90</td>
 <td>91</td>
 <td>109</td>
+<td>110</td>
 <td>111</td>
-<td>115</td>
-<td>117</td>
-<td>118</td>
+<td>112</td>
+<td>113</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-cursive-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-cursive-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-diagonal-tailed-cursive-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-diagonal-tailed-cursive-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-diagonal-tailed-cursive-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-diagonal-tailed-cursive-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5244,13 +5259,13 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-rounded-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>114</td>
+<td>115</td>
+<td>116</td>
+<td>117</td>
+<td>118</td>
 <td>119</td>
 <td>120</td>
 <td>121</td>
@@ -5258,13 +5273,13 @@ Regenerate these regular-weight SVG previews and this list with
 <td>123</td>
 <td>124</td>
 <td>125</td>
-<td>126</td>
-<td>127</td>
-<td>128</td>
-<td>129</td>
-<td>130</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-rounded-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5272,13 +5287,13 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-rounded-bottom-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>126</td>
+<td>127</td>
+<td>128</td>
+<td>129</td>
+<td>130</td>
 <td>131</td>
 <td>132</td>
 <td>133</td>
@@ -5286,13 +5301,13 @@ Regenerate these regular-weight SVG previews and this list with
 <td>135</td>
 <td>136</td>
 <td>137</td>
-<td>138</td>
-<td>139</td>
-<td>140</td>
-<td>141</td>
-<td>142</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-rounded-bottom-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-bottom-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-bottom-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-bottom-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-bottom-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5300,13 +5315,13 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-rounded-bottom-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-rounded-bottom-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>138</td>
+<td>139</td>
+<td>140</td>
+<td>141</td>
+<td>142</td>
 <td>143</td>
 <td>144</td>
 <td>145</td>
@@ -5314,13 +5329,13 @@ Regenerate these regular-weight SVG previews and this list with
 <td>147</td>
 <td>148</td>
 <td>149</td>
-<td>150</td>
-<td>151</td>
-<td>152</td>
-<td>153</td>
-<td>154</td>
 </tr>
 <tr>
+<td><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-bottom-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-bottom-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -5328,13 +5343,13 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-k-curly-inverse-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-k-curly-inverse-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
+<td>150</td>
+<td>151</td>
+<td>152</td>
+<td>153</td>
+<td>154</td>
 <td>155</td>
 <td>156</td>
 <td>157</td>
@@ -5342,25 +5357,34 @@ Regenerate these regular-weight SVG previews and this list with
 <td>159</td>
 <td>160</td>
 <td>161</td>
+</tr>
+<tr>
+<td><img src="../images/cv-k-curly-inverse-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-k-rounded-connected-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-rounded-connected-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
 <td>162</td>
 <td>163</td>
 <td>164</td>
 <td>165</td>
 <td>166</td>
-</tr>
-<tr>
-<td><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-k-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="8"> </td>
-</tr>
-<tr>
 <td>167</td>
 <td>168</td>
 <td>169</td>
 <td>170</td>
-<td colspan="8"> </td>
+<td>171</td>
+<td>172</td>
+<td>173</td>
 </tr>
 <tr>
 <td rowspan="20"><code>cv39</code></td>
@@ -8993,7 +9017,7 @@ Regenerate these regular-weight SVG previews and this list with
 <td>120</td>
 </tr>
 <tr>
-<td rowspan="22"><code>cv96</code></td>
+<td rowspan="20"><code>cv96</code></td>
 <td><img src="../images/cv-lower-kappa-straight-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-straight-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-straight-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-straight-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-straight-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-straight-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -9198,10 +9222,10 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-lower-kappa-inverse-connected-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-inverse-connected-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-rounded-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-rounded-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-connected-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>85</td>
@@ -9212,43 +9236,12 @@ Regenerate these regular-weight SVG previews and this list with
 <td>90</td>
 <td>91</td>
 <td>92</td>
-<td>93</td>
-<td>94</td>
-<td>95</td>
-<td>96</td>
-</tr>
-<tr>
-<td><img src="../images/cv-lower-kappa-rounded-connected-tri-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-tri-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-full-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-full-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-connected-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-</tr>
-<tr>
-<td>97</td>
 <td>98</td>
-<td>99</td>
-<td>100</td>
-<td>101</td>
-<td>102</td>
-<td>103</td>
-<td>104</td>
-<td>105</td>
-<td>106</td>
-<td>107</td>
-<td>108</td>
+<td>109</td>
+<td>110</td>
+<td>111</td>
 </tr>
 <tr>
-<td><img src="../images/cv-lower-kappa-rounded-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-rounded-top-left-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-rounded-top-right-outer-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-outer-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-rounded-bilateral-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-bilateral-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -9258,11 +9251,11 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-lower-kappa-rounded-bilateral-top-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-bilateral-top-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-rounded-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-inner-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-inner-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
-<td>109</td>
-<td>110</td>
-<td>111</td>
 <td>112</td>
 <td>113</td>
 <td>114</td>
@@ -9272,24 +9265,21 @@ Regenerate these regular-weight SVG previews and this list with
 <td>118</td>
 <td>119</td>
 <td>120</td>
-</tr>
-<tr>
-<td><img src="../images/cv-lower-kappa-rounded-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="6"> </td>
-</tr>
-<tr>
 <td>121</td>
 <td>122</td>
 <td>123</td>
+</tr>
+<tr>
+<td><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-inner-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-lower-kappa-rounded-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td colspan="9"> </td>
+</tr>
+<tr>
 <td>124</td>
 <td>125</td>
 <td>126</td>
-<td colspan="6"> </td>
+<td colspan="9"> </td>
 </tr>
 <tr>
 <td rowspan="2"><code>cv97</code></td>
@@ -11917,7 +11907,7 @@ Regenerate these regular-weight SVG previews and this list with
 <td>84</td>
 </tr>
 <tr>
-<td rowspan="26"><code>VXCF</code></td>
+<td rowspan="28"><code>VXCF</code></td>
 <td><img src="../images/cv-cyrl-capital-ka-straight-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-straight-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-ka-straight-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-straight-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-ka-straight-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-straight-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -12264,7 +12254,8 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-cyrl-capital-ka-curly-inverse-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-curly-inverse-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-ka-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-capital-ka-rounded-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-rounded-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="2"> </td>
+<td><img src="../images/cv-cyrl-capital-ka-rounded-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-rounded-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-capital-ka-rounded-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-rounded-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>145</td>
@@ -12277,10 +12268,19 @@ Regenerate these regular-weight SVG previews and this list with
 <td>152</td>
 <td>153</td>
 <td>154</td>
-<td colspan="2"> </td>
+<td>155</td>
+<td>156</td>
 </tr>
 <tr>
-<td rowspan="26"><code>VXCG</code></td>
+<td><img src="../images/cv-cyrl-capital-ka-rounded-connected-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-capital-ka-rounded-connected-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td colspan="11"> </td>
+</tr>
+<tr>
+<td>157</td>
+<td colspan="11"> </td>
+</tr>
+<tr>
+<td rowspan="28"><code>VXCG</code></td>
 <td><img src="../images/cv-cyrl-ka-straight-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-straight-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-ka-straight-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-straight-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-ka-straight-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-straight-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
@@ -12627,7 +12627,8 @@ Regenerate these regular-weight SVG previews and this list with
 <td><img src="../images/cv-cyrl-ka-curly-inverse-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-curly-inverse-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-ka-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-curly-inverse-top-left-and-top-right-middle-and-bottom-right-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 <td><img src="../images/cv-cyrl-ka-rounded-connected.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-rounded-connected.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td colspan="2"> </td>
+<td><img src="../images/cv-cyrl-ka-rounded-connected-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-rounded-connected-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-cyrl-ka-rounded-connected-top-left-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-rounded-connected-top-left-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>145</td>
@@ -12640,7 +12641,16 @@ Regenerate these regular-weight SVG previews and this list with
 <td>152</td>
 <td>153</td>
 <td>154</td>
-<td colspan="2"> </td>
+<td>155</td>
+<td>156</td>
+</tr>
+<tr>
+<td><img src="../images/cv-cyrl-ka-rounded-connected-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-cyrl-ka-rounded-connected-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td colspan="11"> </td>
+</tr>
+<tr>
+<td>157</td>
+<td colspan="11"> </td>
 </tr>
 <tr>
 <td rowspan="4"><code>VXBT</code></td>

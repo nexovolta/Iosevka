@@ -613,6 +613,17 @@ glyph-block Letter-Latin-K : begin
 			set-base-anchor 'legOverlay' [mix left right 0.7] (top * 0.25)
 			if (!fHookRight) : set-base-anchor 'armOverlay' [mix left right 0.7] (top * 0.75)
 
+		export : define [CursiveConnectedHook fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+			# Keep the connected upper arm and the descending hooked lower leg.
+			include : intersection [MaskAbove (top / 2)] : new-glyph : glyph-proc
+				include : CursiveConnected fHookRight left right stroke top slabLT 0 null
+			include : intersection [MaskBelow (top / 2)] : new-glyph : glyph-proc
+				include : [Symmetric [AdviceStroke 6] Descender] fHookRight left right stroke top slabLT 0 attachment
+			include : ExtendBelowBaseAnchors Descender
+			set-base-anchor 'overlay' [mix left right 0.5] (top / 2)
+			set-base-anchor 'strike' [mix left right 0.5] (top / 2)
+			if (!fHookRight) : set-base-anchor 'armOverlay' [mix left right 0.7] (top * 0.75)
+
 		export : define [CursiveDimen left right top stroke slabLT slabLegs] : begin
 			define kshLeft : left + [KBalance slabLegs true]
 			define kshRight : right + [KBalanceRight slabLegs true]
@@ -732,6 +743,7 @@ glyph-block Letter-Latin-K : begin
 			rounded KLegs.Rounded
 			curlyInverse KLegs.CurlyInverse
 			cursiveConnected KLegs.CursiveConnected
+			cursiveConnectedKH KLegs.CursiveConnectedHook
 			symmetricConnectedKH [KLegs.Symmetric [AdviceStroke 6] Descender]
 			symmetricConnectedVB [KLegs.Symmetric CyrlVbGap]
 		function [body] : object # serifs
