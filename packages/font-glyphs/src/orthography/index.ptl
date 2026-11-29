@@ -7,7 +7,7 @@ glyph-module
 glyph-block Orthography : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
-	glyph-block-import Mark-Above : FitInkAdvance
+	glyph-block-import Mark-Above : FitInkAdvance MeasureGlyphBoundsInY
 	glyph-block-import Letter-Shared : CreateAccentedComposition
 
 	########## Latin letters
@@ -25,6 +25,20 @@ glyph-block Orthography : begin
 	CreateAccentedComposition 'iPigtail' 0x1DF70 'dotlessiPigtail' 'tittleAbove'
 	CreateAccentedComposition 'EzhCaron' 0x01EE 'Ezh' 'caronAbove'
 	CreateAccentedComposition 'EzhCaron.phonotypic' null 'Ezh.phonotypic' 'caronAbove'
+	define [IotaBar src gr] : glyph-proc
+		include [refer-glyph src] AS_BASE ALSO_METRICS
+		local overlay : currentGlyph.gizmo.unapply currentGlyph.baseAnchors.overlay
+		local bounds : include : MeasureGlyphBoundsInY (overlay.y - 0.08 * XH) (overlay.y + 0.08 * XH)
+		if (!bounds) : throw : new Error "Cannot locate iota stem for \(src)"
+		local x : (bounds.xMin + bounds.xMax) / 2
+		local halfBar : Math.max (0.60 * LongJut) (0.85 * (bounds.xMax - bounds.xMin))
+		currentGlyph.clearGeometry
+		include : union
+			refer-glyph src
+			HOverlayBar (x - halfBar) (x + halfBar) overlay.y
+
+	derive-glyphs 'latn/iotaBar' 0x1D7C 'latn/iota' IotaBar
+	derive-glyphs 'latn/iotaBar.phonotypic' null 'latn/iota.phonotypic' IotaBar
 	CreateAccentedComposition 'uni1DF4A' 0x1DF4A 'M' 'hStrike/adwsM'
 	CreateAccentedComposition 'uni1DF4D' 0x1DF4D 'N' 'hStrike'
 
@@ -72,6 +86,7 @@ glyph-block Orthography : begin
 	link-gr LocalizedForm.PTMN 'turnAScript' 'turnAScript.phonotypic'
 	link-gr LocalizedForm.PTMN 'turnaScript' 'turnaScript.phonotypic'
 	link-gr LocalizedForm.PTMN 'latn/iota' 'latn/iota.phonotypic'
+	link-gr LocalizedForm.PTMN 'latn/iotaBar' 'latn/iotaBar.phonotypic'
 	link-gr LocalizedForm.PTMN 'latn/Iota' 'latn/Iota.phonotypic'
 	link-gr LocalizedForm.PTMN 'latn/Omega' 'grek/Omega'
 	link-gr LocalizedForm.PTMN 'VY' 'grek/Psi'

@@ -125,12 +125,48 @@ test("PTMN mirrored small-cap I hooks join without end spurs", async () => {
 	}
 });
 
-test("PTMN applies to barred and superscript small-cap I", async () => {
+test("barred iota strokes are centered, shortened, and joined", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir });
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 400, 900]) {
+		const para = parameters(make, weight, slope, "round", false);
+		const { glyphStore: store } = buildGlyphs(para, {
+			blockIsNeeded: id => ["Orthography", "Letter-Latin-Lower-I", "Letter-Latin-Upper-J", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+			glyphIsNeeded: name => !name.startsWith("dotlessiPigtail") && ["latn/iota", "dotlessi", "smcpJ", "barOver", "tittleAbove", "dotAbove"].some(prefix => name.startsWith(prefix)),
+		});
+		assert.equal(LocalizedForm.PTMN.get(store.queryByUnicode(0x1D7C)), "latn/iotaBar.phonotypic");
+		for (const suffix of ["", ".phonotypic"]) {
+			const base = store.queryByNameEnsured(`latn/iota${suffix}`);
+			const barred = store.queryByNameEnsured(`latn/iotaBar${suffix}`);
+			const overlay = base.gizmo.unapply(base.baseAnchors.overlay);
+			const sample = (arcs, gizmo) => arcs.flatMap(c => c.flatMap(a =>
+				Array.from({ length: 128 }, (_, i) => gizmo.unapply(a.eval(i / 128)))));
+			const stem = sample(base.geometry.toBezArcs(), base.gizmo)
+				.filter(p => Math.abs(p.y - overlay.y) < 0.08 * para.xHeight);
+			assert.ok(stem.length, `${weight} ${slope} ${suffix}: missing stem`);
+			const left = Math.min(...stem.map(p => p.x)), right = Math.max(...stem.map(p => p.x));
+			const extra = new Geometry.BooleanGeometry(TypoGeom.Boolean.ClipType.Difference, [barred.geometry, base.geometry]);
+			const bar = sample(extra.toBezArcs(), barred.gizmo);
+			assert.ok(bar.length, `${weight} ${slope} ${suffix}: missing stroke`);
+			const x0 = Math.min(...bar.map(p => p.x)), x1 = Math.max(...bar.map(p => p.x));
+			assert.ok(x0 < left && x1 > right, `${weight} ${slope} ${suffix}: stroke does not cross stem`);
+			assert.ok(Math.abs((x0 + x1 - left - right) / 2) < 2, `${weight} ${slope} ${suffix}: off-center`);
+			const regularBar = sample(store.queryByNameEnsured("barOver").geometry.toBezArcs(), barred.gizmo);
+			assert.ok(x1 - x0 < Math.max(...regularBar.map(p => p.x)) - Math.min(...regularBar.map(p => p.x)),
+				`${weight} ${slope} ${suffix}: stroke was not shortened`);
+			const contours = new Geometry.SimplifyGeometry(barred.geometry, barred.gizmo, true).toBezArcs();
+			assert.equal(contours.length, suffix ? 2 : 1, `${weight} ${slope} ${suffix}: incorrect winding or disconnected stroke`);
+		}
+	}
+});
+
+test("PTMN applies to barred iota and barred and superscript small-cap I", async () => {
 	await Geometry.Init();
 	const make = await getParametersT({ paramsDir });
 	const { glyphStore: store } = buildGlyphs(parameters(make, 400, "italic", "round", false));
 	for (const [cp, expected] of [
-		[0x1D7B, "smcpIBar.phonotypic"], [0x1DA6, "sup{smcpI.phonotypic}"],
+		[0x1D7B, "smcpIBar.phonotypic"], [0x1D7C, "latn/iotaBar.phonotypic"],
+		[0x1DA6, "sup{smcpI.phonotypic}"],
 		[0x1DA7, "sup{smcpIBar.phonotypic}"],
 	]) {
 		const glyph = store.queryByUnicode(cp);
@@ -139,4 +175,8 @@ test("PTMN applies to barred and superscript small-cap I", async () => {
 		assert.equal(target, expected, cp.toString(16));
 		assert.ok(store.queryByNameEnsured(target).geometry.toBezArcs().length);
 	}
+	const barred = store.queryByNameEnsured("latn/iotaBar.phonotypic");
+	const base = store.queryByNameEnsured("latn/iota.phonotypic");
+	const stroke = new Geometry.BooleanGeometry(TypoGeom.Boolean.ClipType.Difference, [barred.geometry, base.geometry]);
+	assert.ok(area(stroke.toBezArcs()) > 0, "barred PTMN iota retains its stroke");
 });

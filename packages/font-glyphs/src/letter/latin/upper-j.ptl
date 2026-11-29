@@ -274,8 +274,10 @@ glyph-block Letter-Latin-Upper-J : begin
 		create-glyph "latn/iota.phonotypic/dotless.\(suffix)" : glyph-proc
 			include [refer-glyph "smcpJ.\(suffix)"] AS_BASE ALSO_METRICS
 			local attach : currentGlyph.gizmo.unapply currentGlyph.baseAnchors.jTopSerifAttach
+			local overlay : currentGlyph.gizmo.unapply currentGlyph.baseAnchors.overlay
 			include : FlipAround (currentGlyph.advanceWidth / 2) (XH / 2) (-1) 1
 			set-base-anchor 'above' (currentGlyph.advanceWidth - attach.x) XH
+			set-base-anchor 'overlay' (currentGlyph.advanceWidth - attach.x) overlay.y
 
 	select-variant 'J' 'J'
 	select-variant 'J/noDescend' (shapeFrom -- 'J')
