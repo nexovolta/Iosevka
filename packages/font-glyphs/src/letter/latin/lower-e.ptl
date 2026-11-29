@@ -242,13 +242,17 @@ glyph-block Letter-Latin-Lower-E : begin
 		local hd : FlatHookDepth df
 		local xHook : fallback xLeft : df.leftSB - [HSwToV : 0.25 * stroke]
 		local xTurn : Math.min (xHook + hd.x - [HSwToV : 0.5 * stroke]) [mix xHook xClip 0.55]
+		# Keep the inside of the hook from collapsing at heavy weights.
+		if (xClip <= xHook) : throw : new Error "No space for Abkhazian che hook"
+		local hookStroke : Math.min stroke ((xClip - xHook) / [HSwToV 1] / 1.5)
+		set xTurn : Math.min (xClip - TINY) : Math.max xTurn (xHook + [HSwToV : 1.35 * hookStroke])
 		local yBar : yBarBottom + 0.5 * stroke
 		local flourish : intersection [MaskLeft xClip] : dispiro
-			widths.lhs stroke
+			widths.lhs hookStroke
 			flat xHook (yBarBottom + Hook) [heading Downward]
 			curl xHook (yBarBottom + [Math.min Hook hd.y] - 0.25 * stroke) [heading Downward]
 			arcvh
-			flat [Math.max (xHook + TINY) xTurn] yBarBottom
+			flat [Math.max (xHook + TINY) xTurn] yBarBottom [widths.lhs stroke]
 			curl xJoin yBarBottom
 		include : with-transform [if fDown [FlipAround 0 yBar 1 (-1)] [Translate 0 0]] flourish
 		if fDown : begin

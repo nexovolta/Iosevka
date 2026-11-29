@@ -336,6 +336,20 @@ glyph-block Letter-Latin-C : begin
 				adb -- SmallArchDepthB
 			include : lf.revFull
 
+		create-glyph "grek/sigmaLunate.\(suffix)" : glyph-proc
+			include : MarkSet.e
+			local lf : CLetterForm [DivFrame 1] SLAB-NONE SLAB-NONE XH 0 (arcKind -- arcKind)
+				ada -- SmallArchDepthA
+				adb -- SmallArchDepthB
+			include : lf.full
+
+		create-glyph "grek/revsigmaLunate.\(suffix)" : glyph-proc
+			include : MarkSet.e
+			local lf : CLetterForm [DivFrame 1] SLAB-NONE SLAB-NONE XH 0 (arcKind -- arcKind)
+				ada -- SmallArchDepthA
+				adb -- SmallArchDepthB
+			include : lf.revFull
+
 		create-glyph "oOpen.\(suffix)" : glyph-proc
 			include [refer-glyph "c.\(suffix)"] AS_BASE ALSO_METRICS
 			include : FlipAround (currentGlyph.advanceWidth / 2) (XH / 2)
@@ -696,10 +710,10 @@ glyph-block Letter-Latin-C : begin
 
 	select-variant 'c' 'c'
 	link-reduced-variant 'c/sansSerif' 'c' MathSansSerif
-	alias 'grek/sigmaLunate' 0x3F2 'c.serifless'
+	select-variant 'grek/sigmaLunate' 0x3F2 (follow -- 'c')
 
 	select-variant 'revc' 0x2184 (follow -- 'c')
-	alias 'grek/revsigmaLunate' 0x37B 'revc.serifless'
+	select-variant 'grek/revsigmaLunate' 0x37B (follow -- 'c')
 
 	select-variant 'c/centKernelStd' (follow -- 'c')
 	select-variant 'c/centKernelCap' (follow -- 'c')

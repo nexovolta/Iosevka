@@ -21,10 +21,16 @@ and `glottal-stop` variants combine those cuts with smooth or corner bodies
 the existing tails, such as `vertical-cut-curly-tail`. The `cyrl-capital-e`,
 `cyrl-e`, `cyrl-capital-koppa`, and `cyrl-koppa` selectors also have
 `vertical-cut` and `diagonal-cut` options.
+The `capital-c`, `c`, `capital-g`, `cyrl-capital-e`, `cyrl-e`,
+`cyrl-capital-koppa`, and `cyrl-koppa` selectors offer `round-body` and
+`diamond-body` combinations independently of their terminals and other
+available features, for example `diamond-body-top-rounded-bottom-flat-hooked`
+for `capital-c` and `round-body-toothed-serifless-hookless` for `capital-g`.
+Insular T and Komi Sje follow the corresponding `capital-c` or `c` body;
+Komi Sje also retains its independent `komi-hook` serif choices.
 
-The `capital-c`, `c`, `cyrl-capital-e`, `cyrl-e`, `cyrl-capital-koppa`, and `cyrl-koppa` selectors offer `round-body` and `diamond-body` combinations independently of their terminals and other available features.
-
-The `capital-s` and `s` selectors offer a `straight-neck` body with independently selectable top and bottom terminals.
+The `capital-s` and `s` selectors offer a `straight-neck` body with
+independently selectable top and bottom terminals.
 
 Capital K and the independent Cyrillic capital and lowercase ka selectors offer
 `rounded-top`, `rounded-bottom`, `rounded`, and `curly-inverse` bodies with

@@ -42,6 +42,7 @@ test("C-family body variants resolve their terminal combinations", async () => {
 	const cases = [
 		["capital-c", "C", "top-flat-hooked-bottom-corner-hooked"],
 		["c", "c", "top-flat-hooked-bottom-corner-hooked"],
+		["capital-g", "G", "toothed-flat-hooked-hookless"],
 		["cyrl-capital-e", "cyrl/E", "top-flat-hooked-bottom-corner-hooked"],
 		["cyrl-e", "cyrl/e", "top-flat-hooked-bottom-corner-hooked"],
 		["cyrl-capital-koppa", "cyrl/Koppa", "flat-hooked-serifless"],
@@ -243,5 +244,307 @@ test("Cyrillic E exposes new overflow alternates to OpenType", async () => {
 		const cv = AnyCv.query(glyph).find(v => v.tag === tag && v.rank === variant.rank);
 		assert.ok(cv, tag);
 		assert.equal(cv.get(glyph), `cyrl/E.${variant.selector["cyrl/E"]}`);
+	}
+});
+
+test("lowercase lunate sigmas follow the C body while keeping rounded terminals", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	for (const weight of [120, 400, 900]) for (const width of [350, 500]) for (const slope of ["upright", "italic"]) {
+		for (const [variant, expected] of [
+			["top-flat-hooked-bottom-corner-hooked", "serifless"],
+			["round-body-top-rounded-bottom-rounded", "roundedArcSerifless"],
+			["diamond-body-top-rounded-bottom-rounded", "diamondArcSerifless"],
+			["diamond-body-top-flat-hooked-bottom-corner-hooked", "diamondArcSerifless"],
+		]) {
+			const para = make({
+				shape: { serifs: "sans", spacing: "normal", weight, width, slope, slopeAngle: slope === "italic" ? 9.4 : 0 },
+				menu: { family: "C arc test", version: "34.9.0", width: 5, slope, weight },
+				featureControl: { noCvSs: true, noLigation: true },
+				variants: { design: { c: variant } },
+			});
+			const suffix = para.variantSelector.c;
+			const names = new Set([
+				"grek/sigmaLunate", "grek/revsigmaLunate", "grek/sigmaLunateDot", "grek/revsigmaLunateDot",
+				`grek/sigmaLunate.${suffix}`, `grek/revsigmaLunate.${suffix}`,
+				`c.${expected}`, `revc.${expected}`, "innerDotSmall",
+			]);
+			const { glyphStore } = buildGlyphs(para, {
+				blockIsNeeded: id => ["Letter-Latin-C", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+				glyphIsNeeded: name => names.has(name) || name.startsWith("innerDotSmall."),
+			});
+			const signature = name => {
+				const g = glyphStore.queryByNameEnsured(name);
+				return new Geometry.SimplifyGeometry(g.geometry, g.gizmo, true).toBezArcs()
+					.map(contour => contour.map(arc => [arc.a, arc.b, arc.c, arc.d]));
+			};
+			for (const [code, name, reference] of [
+				[0x3f2, "grek/sigmaLunate", `c.${expected}`],
+				[0x37b, "grek/revsigmaLunate", `revc.${expected}`],
+			]) {
+				assert.equal(glyphStore.queryNameByUnicodeEnsured(code), name);
+				assert.deepEqual(signature(name), signature(reference), `${weight} ${width} ${slope} ${variant}: ${name}`);
+			}
+			for (const [code, name] of [[0x37c, "grek/sigmaLunateDot"], [0x37d, "grek/revsigmaLunateDot"]]) {
+				assert.equal(glyphStore.queryNameByUnicodeEnsured(code), name);
+				assert.ok(signature(name).length, name);
+			}
+		}
+	}
+});
+
+test("insular T round and diamond bodies connect to the topbar", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	for (const weight of [120, 400, 900]) for (const width of [350, 500]) for (const slope of ["upright", "italic"]) {
+		for (const body of ["round", "diamond"]) {
+			const variant = `${body}-body-top-rounded-bottom-rounded`;
+			const para = make({
+				shape: { serifs: "sans", spacing: "normal", weight, width, slope, slopeAngle: slope === "italic" ? 9.4 : 0 },
+				menu: { family: "C arc test", version: "34.9.0", width: 5, slope, weight },
+				featureControl: { noCvSs: true, noLigation: true },
+				variants: { design: { "capital-c": variant, c: variant } },
+			});
+			const capSuffix = para.variantSelector.C;
+			const lowerSuffix = para.variantSelector.c;
+			const names = new Set([
+				"TInsular", "tInsular", `TInsular.${capSuffix}`, `tInsular.${lowerSuffix}`,
+				`TInsular.phonotypic.${capSuffix}.serifless`,
+			]);
+			const { glyphStore } = buildGlyphs(para, {
+				blockIsNeeded: id => ["Letter-Latin-C", "Letter-Latin-Insular-T", "Letter-Latin-Upper-T", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+				glyphIsNeeded: name => names.has(name),
+			});
+			for (const [code, name] of [[0xa786, "TInsular"], [0xa787, "tInsular"]]) {
+				assert.equal(glyphStore.queryNameByUnicodeEnsured(code), name);
+			}
+			for (const name of ["TInsular", "tInsular", `TInsular.phonotypic.${capSuffix}.serifless`]) {
+				const glyph = glyphStore.queryByNameEnsured(name);
+				const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+				assert.equal(contours.length, 1, `${weight} ${width} ${slope} ${body} ${name}: disconnected`);
+				for (const contour of contours) for (let i = 0; i < contour.length; i++) {
+					const a = contour[i].d;
+					const b = contour[(i + 1) % contour.length].a;
+					assert.ok([a.x, a.y, b.x, b.y].every(Number.isFinite), name);
+					assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.02, `${name}: open contour`);
+				}
+			}
+		}
+	}
+});
+
+test("round insular T retains the standard side-stroke weight", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	for (const weight of [120, 400, 900]) for (const width of [350, 500]) for (const slope of ["upright", "italic"]) {
+		const para = make({
+			shape: { serifs: "sans", spacing: "normal", weight, width, slope, slopeAngle: slope === "italic" ? 9.4 : 0 },
+			menu: { family: "C arc test", version: "34.9.0", width: 5, slope, weight },
+			featureControl: { noCvSs: true, noLigation: true },
+		});
+		const names = new Set(["TInsular.topRoundedBottomRounded", "TInsular.roundedArcTopRoundedBottomRounded",
+			"tInsular.topRoundedBottomRounded", "tInsular.roundedArcTopRoundedBottomRounded"]);
+		const { glyphStore } = buildGlyphs(para, {
+			blockIsNeeded: id => ["Letter-Latin-C", "Letter-Latin-Insular-T", "Letter-Latin-Upper-T", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+			glyphIsNeeded: name => names.has(name),
+		});
+		const strokeAt = (name, y) => {
+			const glyph = glyphStore.queryByNameEnsured(name);
+			const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+			const xs = [];
+			for (const contour of contours) for (const arc of contour) {
+				let a = glyph.gizmo.unapply(arc.eval(0));
+				for (let i = 1; i <= 80; i++) {
+					const b = glyph.gizmo.unapply(arc.eval(i / 80));
+					if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y))
+						xs.push(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y));
+					a = b;
+				}
+			}
+			xs.sort((a, b) => a - b);
+			assert.ok(xs.length >= 2, `${name}: missing side stroke`);
+			return xs[1] - xs[0];
+		};
+		for (const [name, top] of [["TInsular", para.cap], ["tInsular", para.xHeight]]) {
+			const standard = strokeAt(`${name}.topRoundedBottomRounded`, top / 2);
+			const round = strokeAt(`${name}.roundedArcTopRoundedBottomRounded`, top / 2);
+			assert.ok(round >= 0.9 * standard && round <= 1.1 * standard,
+				`${weight} ${width} ${slope} ${name}: round stroke ${round}, standard ${standard}`);
+		}
+	}
+});
+
+test("Komi Sje follows the C body and retains its hook-serifs selector", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	const baseline = make({
+		shape: { serifs: "sans", spacing: "normal", weight: 400, width: 500, slope: "upright" },
+		menu: { family: "C arc test", version: "34.9.0", width: 5, slope: "upright", weight: 400 },
+		featureControl: { noCvSs: true, noLigation: true },
+	});
+	for (const [prime, selector] of [["capital-c", "C"], ["c", "c"]]) {
+		for (const [key, variant] of baseline.variants.primes.get(prime).variants) {
+			const top = variant.selector[`${selector}/topSerif`];
+			const body = variant.selector[selector];
+			const prefix = body.startsWith("diamondArc") ? "diamondArc" : body.startsWith("roundedArc") ? "roundedArc" : "";
+			const expected = prefix ? prefix + top[0].toUpperCase() + top.slice(1) : top;
+			assert.equal(variant.selector[`${selector}/komiSje`], expected, `${prime}: ${key}`);
+		}
+	}
+	for (const weight of [120, 400, 900]) for (const width of [350, 500]) for (const slope of ["upright", "italic"]) {
+		for (const variant of [
+			"top-flat-hooked-bottom-corner-hooked",
+			"round-body-top-rounded-bottom-rounded",
+			"diamond-body-top-rounded-bottom-rounded",
+		]) for (const hook of ["serifless", "motion-serifed", "serifed"]) {
+			const para = make({
+				shape: { serifs: "sans", spacing: "normal", weight, width, slope, slopeAngle: slope === "italic" ? 9.4 : 0 },
+				menu: { family: "C arc test", version: "34.9.0", width: 5, slope, weight },
+				featureControl: { noCvSs: true, noLigation: true },
+				variants: { design: { "capital-c": variant, c: variant, "komi-hook": hook } },
+			});
+			const hookSuffix = para.variantSelector["cyrl/komiHook"];
+			const cases = [
+				[0x50c, "cyrl/SjeKomi", "C"],
+				[0x50d, "cyrl/sjeKomi", "c"],
+			];
+			const names = new Set();
+			for (const [, name, selector] of cases) {
+				names.add(name);
+				names.add(`${name}.${para.variantSelector[`${selector}/komiSje`]}.${hookSuffix}`);
+				if (variant === "top-flat-hooked-bottom-corner-hooked")
+					names.add(`${name}.${para.variantSelector[`${selector}/topSerif`]}.${hookSuffix}`);
+			}
+			const { glyphStore } = buildGlyphs(para, {
+				blockIsNeeded: id => ["Letter-Latin-C", "Letter-Latin-Upper-G", "Letter-Latin-Z", "Letter-Cyrillic-Ze", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+				glyphIsNeeded: name => names.has(name) || name.startsWith("cyrl/SjeKomi.") || name.startsWith("cyrl/sjeKomi."),
+			});
+			const signature = name => {
+				const glyph = glyphStore.queryByNameEnsured(name);
+				return new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs()
+					.map(contour => contour.map(arc => [arc.a, arc.b, arc.c, arc.d]));
+			};
+			for (const [code, name, selector] of cases) {
+				assert.equal(glyphStore.queryNameByUnicodeEnsured(code), name);
+				assert.deepEqual(signature(name), signature(`${name}.${para.variantSelector[`${selector}/komiSje`]}.${hookSuffix}`));
+				if (variant === "top-flat-hooked-bottom-corner-hooked")
+					assert.deepEqual(signature(name), signature(`${name}.${para.variantSelector[`${selector}/topSerif`]}.${hookSuffix}`));
+			}
+		}
+	}
+});
+
+test("C body OpenType variants propagate to lunate sigma and Komi Sje", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	const para = make({
+		shape: { serifs: "sans", spacing: "normal", weight: 400, width: 500, slope: "upright" },
+		menu: { family: "C arc test", version: "34.9.0", width: 5, slope: "upright", weight: 400 },
+		featureControl: { noCvSs: false, noLigation: true },
+	});
+	const { glyphStore } = buildGlyphs(para, {
+		blockIsNeeded: id => ["Letter-Latin-C", "Letter-Latin-Upper-G", "Letter-Latin-Z", "Letter-Cyrillic-Ze", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+		glyphIsNeeded: name => ["grek/sigmaLunate", "cyrl/sjeKomi"].some(base => name === base || name.startsWith(`${base}.`)),
+	});
+	const prime = para.variants.primes.get("c");
+	const hookSuffix = para.variantSelector["cyrl/komiHook"];
+	for (const key of ["round-body-top-rounded-bottom-rounded", "diamond-body-top-rounded-bottom-rounded"]) {
+		const variant = prime.variants.get(key);
+		assert.ok(variant, key);
+		for (const [name, expected] of [
+			["grek/sigmaLunate", `grek/sigmaLunate.${variant.selector.c}`],
+			["cyrl/sjeKomi", `cyrl/sjeKomi.${variant.selector["c/komiSje"]}.${hookSuffix}`],
+		]) {
+			const glyph = glyphStore.queryByNameEnsured(name);
+			const cv = AnyCv.query(glyph).find(v => v.tag === variant.tag && v.rank === variant.rank);
+			assert.ok(cv, `${name}: ${key}`);
+			assert.equal(cv.get(glyph), expected, `${name}: ${key}`);
+		}
+	}
+});
+
+test("diamond G and Komi Sje sides join their curves smoothly", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	const slopes = new Map();
+	const cases = [
+		["G.diamondArcToothedSeriflessHooked", false],
+		["G.diamondArcToothlessRoundedSeriflessHooked", false],
+		["smcpG.diamondArcToothedSeriflessHooked", true],
+		["cyrl/SjeKomi.diamondArcSerifless.serifless", false],
+		["cyrl/sjeKomi.diamondArcSerifless.serifless", true],
+	];
+	const names = new Set(cases.map(([name]) => name));
+	for (const weight of [120, 400, 900]) for (const width of [350, 500]) for (const slope of ["upright", "italic"]) {
+		const para = make({
+			shape: { serifs: "sans", spacing: "normal", weight, width, slope, slopeAngle: slope === "italic" ? 9.4 : 0 },
+			menu: { family: "C arc test", version: "34.9.0", width: 5, slope, weight },
+			featureControl: { noCvSs: true, noLigation: true },
+		});
+		const { glyphStore } = buildGlyphs(para, {
+			blockIsNeeded: id => ["Letter-Latin-C", "Letter-Latin-Upper-G", "Letter-Latin-Z", "Letter-Cyrillic-Ze", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+			glyphIsNeeded: name => names.has(name),
+		});
+		for (const [name, small] of cases) {
+			const top = small ? para.xHeight : para.cap;
+			const glyph = glyphStore.queryByNameEnsured(name);
+			const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+			const xs = contours.flatMap(contour => contour.map(arc => glyph.gizmo.unapply(arc.a).x));
+			const xMin = Math.min(...xs);
+			const xMax = Math.max(...xs);
+			const joins = [0, 0];
+			for (const contour of contours) {
+				const arcs = contour.filter(arc => Math.hypot(arc.d.x - arc.a.x, arc.d.y - arc.a.y) > 0.1);
+				for (let i = 0; i < arcs.length; i++) {
+					const a = arcs[i];
+					const b = arcs[(i + 1) % arcs.length];
+					const p = glyph.gizmo.unapply(a.eval(1));
+					const q = glyph.gizmo.unapply(b.eval(0));
+					if (Math.hypot(p.x - q.x, p.y - q.y) > 0.1 ||
+						p.x > xMin + (xMax - xMin) * 0.45 ||
+						p.y < top * 0.08 || p.y > top * 0.92 || Math.abs(p.y - top * 0.5) < top * 0.08) continue;
+					const prev = glyph.gizmo.unapply(a.eval(0.999));
+					const next = glyph.gizmo.unapply(b.eval(0.001));
+					const ax = p.x - prev.x;
+					const ay = p.y - prev.y;
+					const bx = next.x - q.x;
+					const by = next.y - q.y;
+					const angle = Math.atan2(Math.abs(ax * by - ay * bx), ax * bx + ay * by) * 180 / Math.PI;
+					assert.ok(Number.isFinite(angle) && angle < 2, `${weight} ${width} ${slope} ${name}: ${angle} degree join`);
+					joins[p.y < top * 0.5 ? 0 : 1]++;
+				}
+			}
+			assert.ok(joins.every(count => count >= 2), `${name}: missing upper or lower arc joins`);
+			const sideAt = y => {
+				const xValues = [];
+				for (const contour of contours) for (const arc of contour) {
+					let a = glyph.gizmo.unapply(arc.eval(0));
+					for (let i = 1; i <= 80; i++) {
+						const b = glyph.gizmo.unapply(arc.eval(i / 80));
+						if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y))
+							xValues.push(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y));
+						a = b;
+					}
+				}
+				assert.ok(xValues.length >= 2, `${name}: missing side at ${y}`);
+				return Math.min(...xValues);
+			};
+			for (const start of [0.35, 0.55]) {
+				const a = sideAt(top * start);
+				const b = sideAt(top * (start + 0.05));
+				const c = sideAt(top * (start + 0.1));
+				assert.ok(Math.abs(b - (a + c) / 2) < 0.1, `${name}: curved diagonal`);
+			}
+			const middle = sideAt(top * 0.5 + 3);
+			slopes.set(`${weight} ${width} ${slope} ${name}`, [
+				Math.abs((top * 0.2 - 3) / (sideAt(top * 0.7) - middle)),
+				Math.abs((top * 0.2 + 3) / (sideAt(top * 0.3) - middle)),
+			]);
+		}
+	}
+	for (const [key, narrow] of slopes) {
+		if (!key.includes(" 350 ")) continue;
+		const wide = slopes.get(key.replace(" 350 ", " 500 "));
+		assert.ok(wide && narrow.every((value, i) => value > wide[i]), `${key}: narrower sides are not steeper`);
 	}
 });

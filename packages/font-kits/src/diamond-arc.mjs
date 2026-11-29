@@ -96,7 +96,18 @@ function sampleX(gizmo, contours, count) {
 	);
 }
 
-export function makeDiamondArc(glyph, top, bot, reverse) {
+export function diamondArcInset(width, strokeWidth) {
+	return (width - strokeWidth) * 0.08;
+}
+
+export function makeDiamondArc(
+	glyph,
+	top,
+	bot,
+	reverse,
+	openTop = false,
+	bodyAlreadyInset = false,
+) {
 	const gizmo = glyph.gizmo;
 	const height = top - bot;
 	const original = new SimplifyGeometry(glyph.geometry, gizmo, true).toBezArcs();
@@ -110,8 +121,8 @@ export function makeDiamondArc(glyph, top, bot, reverse) {
 	const width = reverse
 		? centerEdges[centerEdges.length - 1] - centerEdges[centerEdges.length - 2]
 		: centerEdges[1] - centerEdges[0];
-	const inset = (right - left - width) * 0.08;
-	const scale = 1 - inset / (right - left);
+	const inset = diamondArcInset(right - left, width);
+	const scale = bodyAlreadyInset ? 1 : 1 - inset / (right - left);
 	const anchor = reverse ? left : right;
 	const compression = new Transform(scale, 0, 0, 1, anchor * (1 - scale), 0);
 	const transform = Transform.Combine(gizmo.inverse(), compression, gizmo);
@@ -123,7 +134,7 @@ export function makeDiamondArc(glyph, top, bot, reverse) {
 	const allX = sampleX(gizmo, contours, 12);
 	const delta = Math.max(
 		1,
-		(Math.max(...allX) - Math.min(...allX) - Math.abs(side[1] - side[0])) * 0.08,
+		diamondArcInset(Math.max(...allX) - Math.min(...allX), Math.abs(side[1] - side[0])),
 	);
 	const apex = {
 		x: reverse ? Math.max(...allX) + delta : Math.min(...allX) - delta,
@@ -172,15 +183,15 @@ export function makeDiamondArc(glyph, top, bot, reverse) {
 		[inner.x, inner.y],
 		extend(inner, topInner, upper),
 	]);
-	const bridge = intersection(
-		diagonals,
-		seam(topOuter, topInner, false),
-		seam(botOuter, botInner, true),
-	);
-	const caps = union(
-		intersection(source, seam(topOuter, topInner, true)),
-		intersection(source, seam(botOuter, botInner, false)),
-	);
+	const bridge = openTop
+		? intersection(diagonals, seam(botOuter, botInner, true))
+		: intersection(diagonals, seam(topOuter, topInner, false), seam(botOuter, botInner, true));
+	const caps = openTop
+		? intersection(source, seam(botOuter, botInner, false))
+		: union(
+				intersection(source, seam(topOuter, topInner, true)),
+				intersection(source, seam(botOuter, botInner, false)),
+			);
 	const join = reverse
 		? Math.min(topOuter.x, topInner.x, botOuter.x, botInner.x) -
 			Math.max(2, Math.abs(topOuter.x - topInner.x) * 0.15)
@@ -190,8 +201,8 @@ export function makeDiamondArc(glyph, top, bot, reverse) {
 	const terminals = polygon(gizmo, [
 		[join, -limit],
 		[far, -limit],
-		[far, limit],
-		[join, limit],
+		[far, openTop ? apex.y : limit],
+		[join, openTop ? apex.y : limit],
 	]);
 	glyph.geometry = union(caps, bridge, intersection(source, terminals));
 	return glyph;

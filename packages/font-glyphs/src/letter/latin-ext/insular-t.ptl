@@ -1,6 +1,7 @@
 $$include '../../meta/macros.ptl'
 
 import [mix] from '@iosevka/util'
+import [makeDiamondArc] from '@iosevka/font-kits/diamond-arc'
 
 glyph-module
 
@@ -23,14 +24,23 @@ glyph-block Letter-Latin-Insular-T : begin
 		symmetric false
 		asymmetric true
 
-	define [InsularTShape top bot ada adb styBot fNoTopBar] : glyph-proc
+	define [InsularTShape top bot ada adb styBot fNoTopBar arcKind] : glyph-proc
 		if (!fNoTopBar) : include : HBar.t SB RightSB top
 
 		local fine : Stroke * CThinB
+		if (arcKind === 2) : begin
+			local lf : CLetterForm [DivFrame 1] 0 styBot top bot (ada -- ada) (adb -- adb) (arcKind -- 1)
+			include : intersection
+				makeDiamondArc [new-glyph [lf.base]] top bot false true
+				Rect top (-VERY-FAR) (-VERY-FAR) VERY-FAR
+			include : lf.botSerif
+			return nothing
 		local arc : dispiro
 			straight.left.start Middle (top - Stroke + fine) [widths.lhs.heading fine Leftward]
 			archv
-			flatside.ld SB bot (top - Stroke + fine) ada adb nothing [widths.lhs]
+			if (arcKind === 1)
+				then : g4 (SB + OX) [YSmoothMidL (top - Stroke + fine) bot ada adb] [widths.lhs]
+				else : flatside.ld SB bot (top - Stroke + fine) ada adb nothing [widths.lhs]
 			match styBot
 				[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs RightSB bot Stroke Hook
 				[Just SLAB-INWARD] : InwardSlabArcEnd.LtrLhs RightSB bot Stroke Hook
@@ -47,10 +57,10 @@ glyph-block Letter-Latin-Insular-T : begin
 	foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 		create-glyph "TInsular.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : InsularTShape CAP 0 ArchDepthA ArchDepthB styBot
+			include : InsularTShape CAP 0 ArchDepthA ArchDepthB styBot false arcKind
 		create-glyph "tInsular.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			include : InsularTShape XH 0 SmallArchDepthA SmallArchDepthB styBot
+			include : InsularTShape XH 0 SmallArchDepthA SmallArchDepthB styBot false arcKind
 
 		foreach {tSuffix {adws doST doSB fShort}} [Object.entries TConfig] : do
 			create-glyph "TInsular.phonotypic.\(suffix).\(tSuffix)" : glyph-proc
@@ -71,7 +81,7 @@ glyph-block Letter-Latin-Insular-T : begin
 							eject-contour 'strokeRT'
 							eject-contour 'serifRT'
 				include : with-transform [ApparentTranslate (df.middle - Middle + serifShift) 0]
-					InsularTShape CAP 0 ArchDepthA ArchDepthB styBot true
+					InsularTShape CAP 0 ArchDepthA ArchDepthB styBot true arcKind
 
 		foreach {sym fAsymmetric} [pairs-of InsularTSymConfig] : do
 			create-glyph "tInsular.phonotypic.\(suffix).\(sym)" : glyph-proc

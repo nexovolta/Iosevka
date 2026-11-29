@@ -1,7 +1,8 @@
 $$include '../../meta/macros.ptl'
 
-import [mix fallback SuffixCfg boolePn] from '@iosevka/util'
+import [mix fallback joinCamel SuffixCfg boolePn] from '@iosevka/util'
 import [MathSansSerif] from '@iosevka/glyph/relation'
+import [diamondArcInset makeDiamondArc] from '@iosevka/font-kits/diamond-arc'
 
 glyph-module
 
@@ -15,6 +16,7 @@ glyph-block Letter-Latin-Upper-G : begin
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay TopHook PalatalHook
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHookBase CornerHookDepth CutArcTerminal DeltaCutStart VerticalCutExtension
 	glyph-block-import Letter-Latin-Z : ZemlyaBottomStrokeCursive
+	glyph-block-import Letter-Latin-C : CArcBody
 
 	define BODY-TOOTHED 0
 	define BODY-TOOTHLESS-CORNER 1
@@ -58,6 +60,7 @@ glyph-block Letter-Latin-Upper-G : begin
 		local-parameter : pyBar -- GBarPos
 		local-parameter : fHookTop -- false
 		local-parameter : fHookBot -- false
+		local-parameter : arcKind -- 0
 
 		local yBarTop : [mix 0 top pyBar] + HalfStroke
 		define [DiagBar xr dir] : begin
@@ -91,7 +94,9 @@ glyph-block Letter-Latin-Upper-G : begin
 				g4 RightSB (top - hook)
 				HookStart top
 
-		knots.push [flatside.ld SB 0 top ada adb]
+		knots.push : if (arcKind === 2)
+			then : g4 (SB + OX + [diamondArcInset (RightSB - SB) [HSwToV Stroke]]) [YSmoothMidL top 0 ada adb]
+			else : if arcKind [CArcBody [DivFrame 1] top 0 Stroke ada adb nothing arcKind false] [flatside.ld SB 0 top ada adb]
 
 		match bodyType
 			[Just BODY-TOOTHED] : knots.push
@@ -111,8 +116,9 @@ glyph-block Letter-Latin-Upper-G : begin
 				curl RightSB yBarTop [heading Upward]
 
 		local arc : dispiro.apply null knots
+		local cutArc : if (slabType === SLAB-VERTICAL-CUT) [CutArcTerminal arc RightSB top 0 Stroke false true] arc
 		local body : union
-			if (slabType === SLAB-VERTICAL-CUT) [CutArcTerminal arc RightSB top 0 Stroke false true] arc
+			if (arcKind === 2) [makeDiamondArc [new-glyph cutArc] top 0 false false true] cutArc
 			match slabType
 				[Just SLAB-CLASSICAL] : ArcStartSerif.R RightSB top Stroke hook
 				[Just SLAB-INWARD] : ArcStartSerif.InwardR RightSB top Stroke hook
@@ -133,7 +139,6 @@ glyph-block Letter-Latin-Upper-G : begin
 				[Just BODY-TOOTHLESS-CORNER] : VBar.r RightSB rise yBarTop
 				__ : no-shape
 
-		# The stem corner would poke above a falling crossing bar
 		include : if (crossbarType == CROSSBAR-DIAG-CAPPED-F) [difference body [FallingBarNub top yBarTop]] body
 
 		if fHookTop : begin
@@ -169,31 +174,35 @@ glyph-block Letter-Latin-Upper-G : begin
 			diagonalCrossbarFallingCapped CROSSBAR-DIAG-CAPPED-F
 
 	foreach {suffix {{bodyType rise} slabType crossbarType}} [Object.entries GConfig] : begin
+		set GConfig.([joinCamel 'roundedArc' suffix]) : list {bodyType rise} slabType crossbarType 1
+		set GConfig.([joinCamel 'diamondArc' suffix]) : list {bodyType rise} slabType crossbarType 2
+
+	foreach {suffix {{bodyType rise} slabType crossbarType arcKind}} [Object.entries GConfig] : begin
 		create-glyph "G.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : GShape CAP bodyType crossbarType slabType rise
+			include : GShape CAP bodyType crossbarType slabType rise (arcKind -- arcKind)
 		create-glyph "GInsular.phonotypic.\(suffix)" : glyph-proc
 			include : MarkSet.capDesc
 			local swashBodyType : if (bodyType === BODY-TOOTHED) BODY-TOOTHLESS-ROUNDED bodyType
 			local swashRise : if (bodyType === BODY-TOOTHED) ArchDepthA rise
 			local yBarTop : [mix 0 CAP GBarPos] + HalfStroke
 			local upper : union
-				GShape CAP swashBodyType crossbarType slabType swashRise
+				GShape CAP swashBodyType crossbarType slabType swashRise (arcKind -- arcKind)
 				VBar.r RightSB 0 (yBarTop - Stroke) [AdviceStroke 4]
 			include : if (crossbarType == CROSSBAR-DIAG-HOOKED-F || crossbarType == CROSSBAR-DIAG-CAPPED-F) [difference upper [FallingBarNub CAP yBarTop]] upper
 			include : ZemlyaBottomStrokeCursive
 		create-glyph "GHookTop.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : GShape CAP bodyType crossbarType slabType rise (fHookTop -- true)
+			include : GShape CAP bodyType crossbarType slabType rise (fHookTop -- true) (arcKind -- arcKind)
 		create-glyph "smcpG.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			include : GShape XH bodyType crossbarType slabType rise
+			include : GShape XH bodyType crossbarType slabType rise (arcKind -- arcKind)
 		create-glyph "smcpGHookTop.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			include : GShape XH bodyType crossbarType slabType rise (fHookTop -- true)
+			include : GShape XH bodyType crossbarType slabType rise (fHookTop -- true) (arcKind -- arcKind)
 		create-glyph "smcpGPalatalHook.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			include : GShape XH bodyType crossbarType slabType rise (fHookBot -- true)
+			include : GShape XH bodyType crossbarType slabType rise (fHookBot -- true) (arcKind -- arcKind)
 		create-glyph "GStroke.\(suffix)" : glyph-proc
 			include [refer-glyph "G.\(suffix)"] AS_BASE ALSO_METRICS
 			include : LetterBarOverlay.r.in
@@ -227,12 +236,17 @@ glyph-block Letter-Latin-Upper-G : begin
 			unilateralInwardSerifed {SLAB-INWARD}
 
 		foreach {suffix {slabType}} [Object.entries Config] : begin
+			set Config.([joinCamel 'roundedArc' suffix]) : list slabType 1
+			set Config.([joinCamel 'diamondArc' suffix]) : list slabType 2
+
+		foreach {suffix {slabType arcKind}} [Object.entries Config] : begin
 			foreach {hookSuffix hookSerifs} [Object.entries KomiHookSerifs] : create-glyph "cyrl/SjeKomi.\(suffix).\(hookSuffix)" : glyph-proc
 				include : MarkSet.capital
 				include : GShape CAP BODY-TOOTHLESS-ROUNDED CROSSBAR-NONE slabType ArchDepthA
 					ada -- ArchDepthA
 					adb -- ArchDepthB
 					pyBar -- 0.5
+					arcKind -- arcKind
 				local sf2 : SerifFrame.fromDf [DivFrame 1] (CAP / 2 + HalfStroke) 0
 				include : KomiHookSerif sf2 hookSerifs
 
@@ -242,11 +256,12 @@ glyph-block Letter-Latin-Upper-G : begin
 					ada -- SmallArchDepthA
 					adb -- SmallArchDepthB
 					pyBar -- 0.5
+					arcKind -- arcKind
 				local sf2 : SerifFrame.fromDf [DivFrame 1] (XH / 2 + HalfStroke) 0
 				include : KomiHookSerif sf2 hookSerifs
 
-		select-multi-dimensional-variant 'cyrl/SjeKomi' 0x50C (follows -- {'C/topSerif' 'cyrl/komiHook'})
-		select-multi-dimensional-variant 'cyrl/sjeKomi' 0x50D (follows -- {'c/topSerif' 'cyrl/komiHook'})
+		select-multi-dimensional-variant 'cyrl/SjeKomi' 0x50C (follows -- {'C/komiSje' 'cyrl/komiHook'})
+		select-multi-dimensional-variant 'cyrl/sjeKomi' 0x50D (follows -- {'c/komiSje' 'cyrl/komiHook'})
 
 	glyph-block-import Letter-Blackboard : BBS BBD BBBarRight
 	define [BBGArcT sink offset top ada adb xTerm yTerm] : sink
