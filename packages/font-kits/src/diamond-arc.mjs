@@ -37,6 +37,7 @@ function crossings(gizmo, contours, y) {
 
 function tangent(gizmo, contours, apex, targetSlope, direction, inner, reverse, height) {
 	const hits = [];
+	const boundaryHits = [];
 	const point = (arc, t) => gizmo.unapply(arc.eval(t));
 	const measure = (arc, t) => {
 		const p = point(arc, t);
@@ -48,8 +49,15 @@ function tangent(gizmo, contours, apex, targetSlope, direction, inner, reverse, 
 			? dx * (p.y - apex.y) - dy * (p.x - apex.x)
 			: dx - targetSlope * dy;
 	};
-	for (const contour of contours)
-		for (const arc of contour) {
+	const consider = (p, candidates = hits) => {
+		if (direction * (p.y - apex.y) < height * 0.04) return;
+		const xs = crossings(gizmo, contours, p.y);
+		const side = reverse ? xs.slice(-2).reverse() : xs.slice(0, 2);
+		if (side.length === 2 && Math.abs(side[inner ? 1 : 0] - p.x) < 1) candidates.push(p);
+	};
+	for (const contour of contours) {
+		for (let index = 0; index < contour.length; index++) {
+			const arc = contour[index];
 			let a = 0;
 			let fa = measure(arc, a);
 			for (let i = 1; i <= 80; i++) {
@@ -68,18 +76,34 @@ function tangent(gizmo, contours, apex, targetSlope, direction, inner, reverse, 
 							flo = fm;
 						}
 					}
-					const p = point(arc, (lo + hi) / 2);
-					if (direction * (p.y - apex.y) >= height * 0.04) {
-						const xs = crossings(gizmo, contours, p.y);
-						const side = reverse ? xs.slice(-2).reverse() : xs.slice(0, 2);
-						if (side.length === 2 && Math.abs(side[inner ? 1 : 0] - p.x) < 1)
-							hits.push(p);
-					}
+					consider(point(arc, (lo + hi) / 2));
 				}
 				a = b;
 				fa = fb;
 			}
+			const next = contour[(index + 1) % contour.length];
+			const end = point(arc, 1);
+			const start = point(next, 0);
+			const before = point(arc, 0.9999);
+			const after = point(next, 0.0001);
+			const dx1 = end.x - before.x;
+			const dy1 = end.y - before.y;
+			const dx2 = after.x - start.x;
+			const dy2 = after.y - start.y;
+			const lengths = Math.hypot(dx1, dy1) * Math.hypot(dx2, dy2);
+			// A smooth tangent can lie between two adjacent Bezier segments.
+			if (
+				lengths > 0 &&
+				Math.hypot(end.x - start.x, end.y - start.y) < 0.02 &&
+				dx1 * dx2 + dy1 * dy2 > 0 &&
+				Math.abs(dx1 * dy2 - dy1 * dx2) <= lengths * 0.01 &&
+				measure(arc, 1) * measure(next, 0) <= 0
+			) {
+				consider({ x: (end.x + start.x) / 2, y: (end.y + start.y) / 2 }, boundaryHits);
+			}
 		}
+	}
+	if (!hits.length) hits.push(...boundaryHits);
 	if (!hits.length)
 		throw new Error(
 			`Diamond arc: no ${inner ? "inner" : "outer"} tangent in direction ${direction}`,

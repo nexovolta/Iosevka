@@ -30,6 +30,42 @@ test("OpenType registers every overflow feature for a variant family", () => {
 	assert.deepEqual([...cvs.keys()], features);
 });
 
+test("small diamond C-derived symbols handle tangents at contour segment boundaries", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	const para = make({
+		shape: { serifs: "sans", spacing: "quasi-proportional", weight: 303, width: 586, slope: "upright", slopeAngle: 0 },
+		menu: { family: "C arc test", version: "34.9.0", width: 5, slope: "upright", weight: 200 },
+		featureControl: { noCvSs: true, noLigation: true },
+		metricOverride: {
+			xHeight: 518,
+			cap: 693,
+			ascender: 732,
+			descender: -186,
+			sb: 80,
+			contrast: "blend(weight, [260, 1.044], [530, 1.093], [930, 1.102])",
+			archDepth: 192,
+			smallArchDepth: 256,
+		},
+	});
+	const names = new Set(["letterLike/capitulum.diamondArcFlatHook"]);
+	const { glyphStore } = buildGlyphs(para, {
+		blockIsNeeded: id => ["Symbol-Letter", "Letter-Latin-C", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+		glyphIsNeeded: name => names.has(name),
+	});
+	for (const name of names) {
+		const glyph = glyphStore.queryByNameEnsured(name);
+		const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+		assert.ok(contours.length, `${name}: empty`);
+		for (const contour of contours) for (let i = 0; i < contour.length; i++) {
+			const a = contour[i].d;
+			const b = contour[(i + 1) % contour.length].a;
+			assert.ok([a.x, a.y, b.x, b.y].every(Number.isFinite), name);
+			assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.02, `${name}: open contour`);
+		}
+	}
+});
+
 test("C-family body variants resolve their terminal combinations", async () => {
 	await Geometry.Init();
 	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
