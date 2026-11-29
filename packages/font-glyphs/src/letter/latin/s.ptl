@@ -48,8 +48,12 @@ glyph-block Letter-Latin-S : begin
 			alsoThru.g4 0.5 0.5 [widths.center ess]
 			~~~ [alsoThru 0.5 (0.3 - adjustFactor)]
 
+	define [StraightSNeck x1 y1 x2 y2 ess] : list
+		flat [mix x1 x2 0.3] [mix y1 y2 0.3] [widths.center ess]
+		curl [mix x1 x2 0.7] [mix y1 y2 0.7] [widths.center ess]
+
 	glyph-block-export SStrokeImpl
-	define [SStrokeImpl df top bot st sb stroke refSwEss _endStroke _unclipped] : begin
+	define [SStrokeImpl df top bot st sb stroke refSwEss _endStroke _unclipped _straightNeck] : begin
 		local ess : refSwEss * (stroke / Stroke)
 		local archDepth : AdviceSArchDepth (top - bot) (-1) stroke
 		local shape : dispiro
@@ -65,7 +69,9 @@ glyph-block Letter-Latin-S : begin
 					HookStart top (sw -- stroke)
 
 			g4 ((df.leftSB - 0) + SOTop) (top - archDepth)
-			~~~ [SNeck df (top - bot) stroke ess]
+			~~~ [if _straightNeck
+				[StraightSNeck (df.leftSB + SOTop) (top - archDepth) (df.rightSB - SOBot) (bot + archDepth) ess]
+				[SNeck df (top - bot) stroke ess]]
 			g4 ((df.rightSB + 0) - SOBot) (bot + archDepth) [widths.rhs stroke]
 
 			match sb
@@ -88,7 +94,7 @@ glyph-block Letter-Latin-S : begin
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
 		return clipped
 
-	define [RevSStrokeImpl df top bot st sb stroke refSwEss _unclipped] : begin
+	define [RevSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : refSwEss * (stroke / Stroke)
 		local archDepth : AdviceSArchDepth (top - bot) (+1) stroke
 		local shape : dispiro
@@ -103,7 +109,9 @@ glyph-block Letter-Latin-S : begin
 					g4 ((df.leftSB - 0) + SOTop) (top - Hook) [widths.rhs stroke]
 					HookStart top (sw -- stroke)
 			g4 ((df.rightSB + 0) - SOTop) (top - archDepth)
-			~~~ [SNeck df (top - bot) stroke ess]
+			~~~ [if _straightNeck
+				[StraightSNeck (df.rightSB - SOTop) (top - archDepth) (df.leftSB + SOBot) (bot + archDepth) ess]
+				[SNeck df (top - bot) stroke ess]]
 			g4 ((df.leftSB - 0) + SOBot) (bot + archDepth) [widths.lhs stroke]
 			match sb
 				[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs df.rightSB bot stroke Hook
@@ -121,7 +129,7 @@ glyph-block Letter-Latin-S : begin
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false false
 		return clipped
 
-	define [SmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped] : begin
+	define [SmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : refSwEss * (stroke / Stroke)
 		local archDepth : AdviceSArchDepth (top - bot) (-1) stroke
 		local shape : dispiro
@@ -137,7 +145,9 @@ glyph-block Letter-Latin-S : begin
 					HookStart top (sw -- stroke)
 
 			g4 ((df.leftSB - OX) + SOTop) (top - archDepth)
-			~~~ [SNeck df (top - bot) stroke ess]
+			~~~ [if _straightNeck
+				[StraightSNeck (df.leftSB - OX + SOTop) (top - archDepth) (df.rightSB + OX - SOBot) (bot + archDepth) ess]
+				[SNeck df (top - bot) stroke ess]]
 			g4 ((df.rightSB + OX) - SOBot) (bot + archDepth) [widths.rhs stroke]
 
 			match sb
@@ -168,7 +178,7 @@ glyph-block Letter-Latin-S : begin
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
 		return clipped
 
-	define [RevSmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped] : begin
+	define [RevSmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : refSwEss * (stroke / Stroke)
 		local archDepth : AdviceSArchDepth (top - bot) (+1) stroke
 		local shape : dispiro
@@ -183,7 +193,9 @@ glyph-block Letter-Latin-S : begin
 					g4 ((df.leftSB - OX) + SOTop) (top - SHook) [widths.rhs stroke]
 					HookStart top (sw -- stroke)
 			g4 ((df.rightSB + OX) - SOTop) (top - archDepth)
-			~~~ [SNeck df (top - bot) stroke ess]
+			~~~ [if _straightNeck
+				[StraightSNeck (df.rightSB + OX - SOTop) (top - archDepth) (df.leftSB - OX + SOBot) (bot + archDepth) ess]
+				[SNeck df (top - bot) stroke ess]]
 			g4 ((df.leftSB - OX) + SOBot) (bot + archDepth) [widths.lhs stroke]
 			match sb
 				[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs df.rightSB bot stroke SHook
@@ -250,6 +262,7 @@ glyph-block Letter-Latin-S : begin
 	glyph-block-export SConfig
 	define SConfig : object
 		serifless {SLAB-NONE SLAB-NONE}
+		straightNeck {SLAB-NONE SLAB-NONE true}
 		flatHook {SLAB-FLAT-HOOK SLAB-FLAT-HOOK}
 		cornerHook {SLAB-CORNER-HOOK SLAB-CORNER-HOOK}
 		unilateralSerifed {SLAB-CLASSICAL SLAB-NONE}
@@ -281,14 +294,14 @@ glyph-block Letter-Latin-S : begin
 	define DfUpper : DivFrame 1
 	define DfLower : DivFrame 1
 
-	foreach {suffix {doTS doBS}} [Object.entries SConfig] : do
+	foreach {suffix {doTS doBS fStraightNeck}} [Object.entries SConfig] : do
 		local fDesc : doTS !== doBS
 
 		create-glyph "S.\(suffix)" : glyph-proc
 			local df : include DfUpper
 			include : df.markSet.capital
 			local sw : df.adviceStroke2 2 3 (CAP - 0)
-			include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper
+			include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing false fStraightNeck
 			include : SAutoSlabStart df doTS CAP sw Hook
 			include : SAutoSlabEnd df doBS 0 sw Hook
 
@@ -296,7 +309,7 @@ glyph-block Letter-Latin-S : begin
 			local df : include DfUpper
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (CAP - 0)
-			include : SStrokeImpl df XH 0 doTS doBS sw EssUpper
+			include : SStrokeImpl df XH 0 doTS doBS sw EssUpper nothing false fStraightNeck
 			include : SAutoSlabStart df doTS XH sw Hook
 			include : SAutoSlabEnd df doBS 0 sw Hook
 
@@ -308,7 +321,7 @@ glyph-block Letter-Latin-S : begin
 			define top : mix 0 CAP 0.95
 			define bot : mix 0 CAP 0.05
 			local sw : df.adviceStroke2 2 3 (top - bot)
-			include : SStrokeImpl df top bot doTS doBS sw EssUpper
+			include : SStrokeImpl df top bot doTS doBS sw EssUpper nothing false fStraightNeck
 			include : SAutoSlabStart df doTS top sw Hook
 			include : SAutoSlabEnd df doBS bot sw Hook
 
@@ -320,7 +333,7 @@ glyph-block Letter-Latin-S : begin
 			define top : mix 0 CAP 0.88
 			define bot : mix 0 CAP 0.12
 			local sw : df.adviceStroke2 2 3 (top - bot)
-			include : SStrokeImpl df top bot doTS doBS sw EssUpper
+			include : SStrokeImpl df top bot doTS doBS sw EssUpper nothing false fStraightNeck
 			include : SAutoSlabStart df doTS top sw Hook
 			include : SAutoSlabEnd df doBS bot sw Hook
 
@@ -328,7 +341,7 @@ glyph-block Letter-Latin-S : begin
 			local df : include DfLower
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (XH - 0)
-			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower
+			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
 			include : SAutoSlabStart df doTS XH sw Hook
 			include : SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
 
@@ -336,7 +349,7 @@ glyph-block Letter-Latin-S : begin
 			local df : include : ThreeQuarterDf para.advanceScaleM
 			include : df.markSet.e
 			local sw : DfLower.adviceStroke2 2 3 (XH - 0)
-			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower
+			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
 			include : SAutoSlabStart df doTS XH sw Hook
 			include : SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
 
@@ -344,7 +357,7 @@ glyph-block Letter-Latin-S : begin
 			local df : include : ThreeQuarterDf para.advanceScaleM Stroke 1 1 (4 / 5)
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (XH - 0)
-			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower
+			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
 			include : SAutoSlabStart df doTS XH sw Hook
 			include : SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
 
@@ -352,14 +365,14 @@ glyph-block Letter-Latin-S : begin
 			local df : include DfLower
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (XH - 0)
-			include : SmallSStrokeImpl df XH 0 doTS PHONETIC-RIGHT sw EssLower
+			include : SmallSStrokeImpl df XH 0 doTS PHONETIC-RIGHT sw EssLower false fStraightNeck
 			include : SAutoSlabStart df doTS XH sw Hook
 
 		create-glyph "revS.\(suffix)" : glyph-proc
 			local df : include DfUpper
 			include : df.markSet.capital
 			local sw : df.adviceStroke2 2 3 (CAP - 0)
-			include : RevSStrokeImpl df CAP 0 doTS doBS sw EssUpper
+			include : RevSStrokeImpl df CAP 0 doTS doBS sw EssUpper false fStraightNeck
 			include : RevSAutoSlabStart df doTS CAP sw Hook
 			include : RevSAutoSlabEnd df doBS 0 sw Hook
 
@@ -367,26 +380,26 @@ glyph-block Letter-Latin-S : begin
 			local df : include DfLower
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (XH - 0)
-			include : RevSmallSStrokeImpl df XH 0 doTS doBS sw EssLower
+			include : RevSmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
 			include : RevSAutoSlabStart df doTS XH sw Hook
 			include : RevSAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
 
 		define [UpperSBaseWithAttach df sw] : glyph-proc
 			local start nothing
 			local probe : new-glyph : glyph-proc
-				local stroke : include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing true
+				local stroke : include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing true fStraightNeck
 				set start stroke.lhsKnots.(stroke.lhsKnots.length - 1)
 			include : SAutoSlabStart df doTS CAP sw Hook
-			include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper
+			include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing false fStraightNeck
 			return start
 
 		define [LowerSBaseWithAttach df sw] : glyph-proc
 			local start nothing
 			local probe : new-glyph : glyph-proc
-				local stroke : include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower true
+				local stroke : include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower true fStraightNeck
 				set start stroke.lhsKnots.(stroke.lhsKnots.length - 1)
 			include : SAutoSlabStart df doTS XH sw Hook
-			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower
+			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
 			return start
 
 		if (!doBS || doBS == SLAB-FLAT-HOOK || doBS == SLAB-CORNER-HOOK) : create-glyph "SSwash.\(suffix)" : glyph-proc
@@ -419,14 +432,14 @@ glyph-block Letter-Latin-S : begin
 			local df : include DfLower
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (XH - 0)
-			include : SmallSStrokeImpl df XH 0 doTS CURLY-TAIL sw EssLower
+			include : SmallSStrokeImpl df XH 0 doTS CURLY-TAIL sw EssLower false fStraightNeck
 			include : SAutoSlabStart df doTS XH sw Hook
 
 		create-glyph "cyrl/Dzwe.\(suffix)" : glyph-proc
 			local df : include DfUpper
 			include : df.markSet.capDesc
 			local sw : df.adviceStroke2 2 3 (CAP - Descender)
-			include : SStrokeImpl df CAP Descender doTS doBS sw EssUpper
+			include : SStrokeImpl df CAP Descender doTS doBS sw EssUpper nothing false fStraightNeck
 			include : SAutoSlabStart df doTS CAP sw Hook
 			include : SAutoSlabEnd df doBS Descender sw Hook
 
@@ -434,7 +447,7 @@ glyph-block Letter-Latin-S : begin
 			local df : include DfLower
 			include : df.markSet.bp
 			local sw : df.adviceStroke2 2 3 (Ascender - Descender)
-			include : SmallSStrokeImpl df Ascender Descender doTS doBS sw EssLower
+			include : SmallSStrokeImpl df Ascender Descender doTS doBS sw EssLower false fStraightNeck
 			include : SAutoSlabStart df doTS Ascender sw Hook
 			include : SAutoSlabEnd df doBS Descender sw [if fDesc SHook Hook]
 
