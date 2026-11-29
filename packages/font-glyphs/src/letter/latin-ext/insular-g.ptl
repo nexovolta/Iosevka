@@ -90,26 +90,26 @@ glyph-block Letter-Latin-Insular-G : begin
 		local xShift : xTarget - xMid
 		if ([Math.abs xShift] > 1e-6) : currentGlyph.applyTransform [ApparentTranslate xShift 0] true
 
-	define [ClosedInsularGShape top bot styBot] : glyph-proc
+	define [ClosedInsularGShape top bot styBot fStraightNeck] : glyph-proc
 		local yCut : top - HalfStroke
 		local barPad : 6 / 100 * (RightSB - SB)
 		include : HBar.t (SB - barPad) (RightSB + barPad) top
 		include : intersection
 			new-glyph : glyph-proc
-				include : SigmoidSShape (top - bot) styBot Hook
+				include : SigmoidSShape (top - bot) styBot Hook nothing nothing fStraightNeck
 				include : Translate 0 bot
 				include : FlipAround Middle : mix bot top 0.5
 				if para.isItalic : include : CenterSigmoidItalic
 			MaskBelow yCut
 
-	foreach {suffix {_ styBot}} [Object.entries SConfig] : do
+	foreach {suffix {_ styBot fStraightNeck}} [Object.entries SConfig] : do
 		create-glyph "GInsularClosed.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : ClosedInsularGShape CAP 0 styBot
+			include : ClosedInsularGShape CAP 0 styBot fStraightNeck
 
 		create-glyph "gInsularClosed.\(suffix)" : glyph-proc
 			include : MarkSet.p
-			include : ClosedInsularGShape XH Descender styBot
+			include : ClosedInsularGShape XH Descender styBot fStraightNeck
 
 	select-variant 'GInsularClosed' 0xA7D0 (follow -- 'S')
 	select-variant 'gInsularClosed' 0xA7D1 (follow -- 's')

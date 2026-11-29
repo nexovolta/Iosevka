@@ -147,7 +147,7 @@ glyph-block Letter-Cyrillic-Yu : begin
 				include : LongSLowerHalf (+1) xEsh yMid Descender hookLow Hook sw
 				include : CenterInkInFrame df
 
-	foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+	foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 		create-glyph "latn/chStretched.\(suffix)" : glyph-proc
 			local L : ChLayout
 			include : L.df.markSet.b
@@ -159,6 +159,7 @@ glyph-block Letter-Cyrillic-Yu : begin
 				ada -- [cDf.archDepthAOf SmallArchDepth L.sw]
 				adb -- [cDf.archDepthBOf SmallArchDepth L.sw]
 				sw -- L.sw
+				arcKind -- arcKind
 			include : intersection [MaskLeft (xStem + 0.5 * [HSwToV L.sw])] [lf.full]
 			include : refer-glyph 'latn/chStretched/h'
 			include : CenterInkInFrame L.df

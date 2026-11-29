@@ -71,3 +71,24 @@ test("Cyrillic capital E overflow variants resolve through their assigned featur
 		assert.equal(parsed.selectorTree.get(variant.tag, variant.rank)[1], variant);
 	}
 });
+
+test("additional overflow features retain distinct alternate ranks", () => {
+	const variants = Object.fromEntries(
+		Array.from({ length: 700 }, (_, i) => [`v${i + 1}`, { rank: i + 1 }]),
+	);
+	const data = {
+		default: {},
+		prime: { fixture: { tagKind: "letter", additionalOverflowTagOrders: [1, 2], variants } },
+	};
+	const parsed = parse(data);
+	const prime = parsed.primes.get("fixture");
+	assert.equal(prime.overflowTags.length, 2);
+	for (const [rank, tagIndex] of [[255, -1], [256, 0], [510, 0], [511, 1], [700, 1]]) {
+		const variant = prime.variants.get(`v${rank}`);
+		assert.equal(variant.tag, tagIndex < 0 ? prime.tag : prime.overflowTags[tagIndex]);
+		assert.equal(variant.rank, ((rank - 1) % 255) + 1);
+		assert.equal(parsed.selectorTree.get(variant.tag, variant.rank)[1], variant);
+	}
+	data.prime.fixture.additionalOverflowTagOrders = [2, 1];
+	assert.throws(() => parse(data), /Invalid overflow tag order/);
+});

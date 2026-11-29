@@ -1,7 +1,8 @@
 $$include '../../meta/macros.ptl'
 
-import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
+import [mix linreg clamp fallback joinCamel SuffixCfg] from '@iosevka/util'
 import [DependentSelector MathSansSerif] from '@iosevka/glyph/relation'
+import [makeDiamondArc] from '@iosevka/font-kits/diamond-arc'
 
 glyph-module
 
@@ -31,8 +32,35 @@ glyph-block Letter-Latin-C : begin
 	define CUT-VERTICAL 6
 	define CUT-DIAGONAL 7
 
+	glyph-block-export CArcBody
+	define [CArcBody df top bot sw ada adb ox kind fReverse] : begin
+		local side : if fReverse df.rightSB df.leftSB
+		local overshoot : fallback ox OX
+		if (kind === 1) : return : g4
+			side + [if fReverse (0 - overshoot) overshoot]
+			if fReverse [YSmoothMidR top bot ada adb] [YSmoothMidL top bot ada adb]
+		if (kind !== 2) : return : if fReverse
+			flatside.rd side bot top ada adb ox
+			flatside.ld side bot top ada adb ox
+		local left df.leftSB
+		local right df.rightSB
+		local mxt : Arch.adjust-x.top [mix (left - OX) (right + OX) 0.5] (sw -- sw)
+		local mxb : Arch.adjust-x.bot [mix (left - OX) (right + OX) 0.5] (sw -- sw)
+		local mid : if fReverse [YSmoothMidR top bot] [YSmoothMidL top bot]
+		local fine : [AdviceStroke 3] * (sw / Stroke)
+		local p1 : 0.45 + 0.8 * (fine / (right - left))
+		local p2 : 0.15 + 0.5 * (fine / (top - bot))
+		local p3 : 0.35 + 0.8 * (sw / (top - bot))
+		local p4 0.19
+		return : list
+			flat [mix mxt side p1] [mix top mid p2]
+			curl [mix mxt side (1 - p4)] [mix top mid (1 - p3)]
+			g4 (side + [if fReverse (0 - overshoot) overshoot]) mid
+			flat [mix side mxb p4] [mix mid bot p3]
+			curl [mix side mxb (1 - p1)] [mix mid bot (1 - p2)]
+
 	glyph-block-export CShapeT
-	define [CShapeT sink offset df st sb top bot ada adb hook sw ob ox oy] : sink
+	define [CShapeT sink offset df st sb top bot ada adb hook sw ob ox oy kind] : sink
 		widths.lhs sw
 		match st
 			[Just SLAB-CLASSICAL] : SerifedArcStart.RtlLhs (df.rightSB - offset) top sw [fallback hook Hook] ob (o -- oy)
@@ -50,7 +78,7 @@ glyph-block Letter-Latin-C : begin
 			__ : list
 				g4 (df.rightSB - offset) (top - [fallback hook Hook])
 				HookStart (top - offset) (sw -- sw) (o -- oy)
-		flatside.ld (df.leftSB + offset) bot top ada adb ox
+		if kind [CArcBody df top bot sw ada adb ox kind false] [flatside.ld (df.leftSB + offset) bot top ada adb ox]
 		match sb
 			[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs (df.rightSB - offset) bot sw [fallback hook Hook] ob (o -- oy)
 			[Just SLAB-INWARD] : InwardSlabArcEnd.LtrLhs (df.rightSB - offset) bot sw [fallback hook Hook] ob (o -- oy)
@@ -68,7 +96,7 @@ glyph-block Letter-Latin-C : begin
 				HookEnd (bot + offset) (sw -- sw) (o -- oy)
 				g4 (df.rightSB - offset) (bot + [fallback hook Hook])
 
-	define [RevCShapeT sink offset df st sb top bot ada adb hook sw ob ox oy lowerEnd lowerEndY] : sink
+	define [RevCShapeT sink offset df st sb top bot ada adb hook sw ob ox oy lowerEnd lowerEndY kind] : sink
 		widths.rhs sw
 		match st
 			[Just SLAB-CLASSICAL] : SerifedArcStart.LtrRhs (df.leftSB + offset) top sw [fallback hook Hook] ob (o -- oy)
@@ -87,8 +115,8 @@ glyph-block Letter-Latin-C : begin
 				g4 (df.leftSB + offset) (top - [fallback hook Hook])
 				HookStart (top - offset) (sw -- sw) (o -- oy)
 		if (lowerEnd && lowerEndY !== nothing)
-			g4 (df.rightSB - offset - [fallback ox OX]) lowerEndY
-			flatside.rd (df.rightSB - offset) bot top ada adb ox
+			then : g4 (df.rightSB - offset - [fallback ox OX]) lowerEndY
+			else : if kind [CArcBody df top bot sw ada adb ox kind true] [flatside.rd (df.rightSB - offset) bot top ada adb ox]
 		if lowerEnd
 			then : ~~~ [lowerEnd]
 			else : match sb
@@ -132,7 +160,7 @@ glyph-block Letter-Latin-C : begin
 		[Just SLAB-CORNER-HOOK] : VBar.l [MakeCornerHookBase df.leftSB df.rightSB y 0 (sw -- [fallback sw Stroke])].xLHook y (y + [CornerHookDepth [fallback hook Hook] [fallback sw Stroke]]) [fallback sw Stroke]
 		__ : no-shape
 
-	define [CCurlyTailShape df styTop top bot] : glyph-proc
+	define [CCurlyTailShape df styTop top bot arcKind] : glyph-proc
 		local sw : df.adviceStroke2 2 3 (XH - 0)
 		local fine : df.adviceStroke2 3 3 (XH - 0)
 		local loopTop : bot + 0.45 * (XH - 0)
@@ -148,7 +176,7 @@ glyph-block Letter-Latin-C : begin
 					DeltaCutStart df.middle df.rightSB (top - O) (top - 0.2 * Hook) sw
 				[Just CUT-VERTICAL] : list [g4 (df.rightSB + [VerticalCutExtension Hook sw]) (top - Hook) [widths.lhs sw]] [HookStart top (sw -- sw)]
 				__ : list [g4 df.rightSB (top - Hook) [widths.lhs sw]] [HookStart top (sw -- sw)]
-			flatside.ld df.leftSB bot top SmallArchDepthA SmallArchDepthB
+			if arcKind [CArcBody df top bot sw SmallArchDepthA SmallArchDepthB nothing arcKind false] [flatside.ld df.leftSB bot top SmallArchDepthA SmallArchDepthB]
 			CurlyTail.n fine bot df.rightSB 0 bot (yLoopTop -- loopTop)
 		include : CutCShape shape df styTop SLAB-NONE top bot sw false
 
@@ -161,21 +189,25 @@ glyph-block Letter-Latin-C : begin
 			set answer : CutArcTerminal answer terminalX top bot sw fReverse false
 		return answer
 
+	define [CBody shape arcKind top bot fReverse] : if (arcKind === 2)
+		makeDiamondArc [new-glyph shape] top bot fReverse
+		begin shape
+
 	glyph-block-export CLetterForm
-	define [CLetterForm] : with-params [df styTop styBot top bot [ada ArchDepthA] [adb ArchDepthB] [hook Hook] [sw Stroke] [origBar nothing] [ox nothing] [oy nothing] [lowerEnd nothing] [lowerEndY nothing]] : namespace
-		export : define [base] : CutCShape [CShapeT dispiro 0 df styTop styBot top bot ada adb hook sw origBar ox oy] df styTop styBot top bot sw false
+	define [CLetterForm] : with-params [df styTop styBot top bot [ada ArchDepthA] [adb ArchDepthB] [hook Hook] [sw Stroke] [origBar nothing] [ox nothing] [oy nothing] [lowerEnd nothing] [lowerEndY nothing] [arcKind 0]] : namespace
+		export : define [base] : CBody [CutCShape [CShapeT dispiro 0 df styTop styBot top bot ada adb hook sw origBar ox oy [if (arcKind === 2) 1 arcKind]] df styTop styBot top bot sw false] arcKind top bot false
 		export : define [topSerif] : AutoStartSerifR df styTop top hook sw
 		export : define [botSerif] : AutoEndSerifR df styBot bot hook sw
 
-		export : define [revBase] : CutCShape [RevCShapeT dispiro 0 df styTop styBot top bot ada adb hook sw origBar ox oy lowerEnd lowerEndY] df styTop [if lowerEnd SLAB-NONE styBot] top bot sw true
+		export : define [revBase] : CBody [CutCShape [RevCShapeT dispiro 0 df styTop styBot top bot ada adb hook sw origBar ox oy lowerEnd lowerEndY [if (arcKind === 2 && !lowerEnd) 1 arcKind]] df styTop [if lowerEnd SLAB-NONE styBot] top bot sw true] [if lowerEnd 0 arcKind] top bot true
 		export : define [revTopSerif] : AutoStartSerifL df styTop top hook sw
 		export : define [revBotSerif] : AutoEndSerifL df styBot bot hook sw
 
 		export : define [hookTop] : TopHook.toRight.arcStart df.rightSB top hook (refSw -- sw)
 
 		# Used by Cyrillic Koppa
-		export : define [baseTopOnly] : CutCShape [CShapeT dispiro 0 df styTop SLAB-NONE top bot ada adb hook sw origBar ox oy] df styTop SLAB-NONE top bot sw false
-		export : define [descBase] : CutCShape [CShapeT dispiro 0 df styTop (styBot || SLAB-CLASSICAL) top bot ada adb hook sw origBar ox oy] df styTop styBot top bot sw false
+		export : define [baseTopOnly] : CBody [CutCShape [CShapeT dispiro 0 df styTop SLAB-NONE top bot ada adb hook sw origBar ox oy [if (arcKind === 2) 1 arcKind]] df styTop SLAB-NONE top bot sw false] arcKind top bot false
+		export : define [descBase] : CBody [CutCShape [CShapeT dispiro 0 df styTop (styBot || SLAB-CLASSICAL) top bot ada adb hook sw origBar ox oy [if (arcKind === 2) 1 arcKind]] df styTop styBot top bot sw false] arcKind top bot false
 
 		export : define [full] : composite-proc [base] [topSerif] [botSerif]
 		export : define [revFull] : composite-proc [revBase] [revTopSerif] [revBotSerif]
@@ -219,30 +251,34 @@ glyph-block Letter-Latin-C : begin
 		foreach {bottomName bottomStyle} [pairs-of CArcTypes] : begin
 			set CConfig.("top\(topName)Bottom\(bottomName)") : list topStyle bottomStyle
 
+	foreach {suffix {styTop styBot}} [Object.entries CConfig] : begin
+		set CConfig.([joinCamel 'roundedArc' suffix]) : list styTop styBot 1
+		set CConfig.([joinCamel 'diamondArc' suffix]) : list styTop styBot 2
+
 	glyph-block-export CyrillicEDiagonal
 	define [CyrillicEDiagonal styTop styBot direction] : if ((styTop == SLAB-FLAT-HOOK && styBot == SLAB-FLAT-HOOK) || (styTop == SLAB-CORNER-HOOK && styBot == SLAB-CORNER-HOOK))
 		begin direction
 		begin (direction * 0.5)
 
-	foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+	foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 		create-glyph "C.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0 (arcKind -- arcKind)
 			include : lf.full
 
 		create-glyph "smcpC.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0 (arcKind -- arcKind)
 			include : lf.full
 
 		create-glyph "revC.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0 (arcKind -- arcKind)
 			include : lf.revFull
 
 		create-glyph "smcpRevC.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0 (arcKind -- arcKind)
 			include : lf.revFull
 
 		create-glyph "OOpen.\(suffix)" : glyph-proc
@@ -257,7 +293,7 @@ glyph-block Letter-Latin-C : begin
 
 		create-glyph "CHookTop.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0 (arcKind -- arcKind)
 			include : union [lf.base] [lf.hookTop] [lf.botSerif]
 			include : ExtendAboveBaseAnchors (CAP + (Ascender - XH))
 			include : LeaningAnchor.Above.VBar.r RightSB
@@ -270,7 +306,7 @@ glyph-block Letter-Latin-C : begin
 
 		create-glyph "c.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : lf.full
@@ -278,7 +314,7 @@ glyph-block Letter-Latin-C : begin
 		create-glyph "c/centKernelStd.\(suffix)" : glyph-proc
 			set-width 0
 			set-mark-anchor 'cvDecompose' Middle (XH / 2)
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : lf.full
@@ -288,14 +324,14 @@ glyph-block Letter-Latin-C : begin
 			set-mark-anchor 'cvDecompose' Middle (CAP / 2)
 			local t : CAP / 2 + XH / 2
 			local b : CAP / 2 - XH / 2
-			local lf : CLetterForm [DivFrame 1] styTop styBot t b
+			local lf : CLetterForm [DivFrame 1] styTop styBot t b (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : lf.full
 
 		create-glyph "revc.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : lf.revFull
@@ -309,7 +345,7 @@ glyph-block Letter-Latin-C : begin
 			include : MarkSet.e
 			local descTop : if (styTop == CUT-VERTICAL || styTop == CUT-DIAGONAL) SLAB-NONE styTop
 			local descBot : if (styBot == CUT-VERTICAL || styBot == CUT-DIAGONAL) SLAB-NONE styBot
-			local lf : CLetterForm [DivFrame 1] (descTop || SLAB-CLASSICAL) descBot XH 0
+			local lf : CLetterForm [DivFrame 1] (descTop || SLAB-CLASSICAL) descBot XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : union [lf.base] [lf.botSerif]
@@ -338,7 +374,7 @@ glyph-block Letter-Latin-C : begin
 			include : df.markSet.e
 			local p : mix 1 (0.5 * (Width / HalfUPM)) 0.5
 			include : PointingTo Width XH Width 0 : function [] : glyph-proc
-				local lf : CLetterForm df styTop styBot RightSB 0 (hook -- (Hook * p))
+				local lf : CLetterForm df styTop styBot RightSB 0 (hook -- (Hook * p)) (arcKind -- arcKind)
 				include : lf.revFull
 				include : Translate 0 (SB / 2)
 
@@ -347,14 +383,14 @@ glyph-block Letter-Latin-C : begin
 			include : df.markSet.e
 			local p : mix 1 (0.5 * (Width / HalfUPM)) 0.5
 			include : PointingTo Width XH Width 0 : function [] : glyph-proc
-				local lf : CLetterForm df styTop styBot RightSB 0 (hook -- (Hook * p))
+				local lf : CLetterForm df styTop styBot RightSB 0 (hook -- (Hook * p)) (arcKind -- arcKind)
 				include : lf.full
 				include : FlipAround df.middle (RightSB / 2)
 				include : Translate 0 (SB / 2)
 
 		create-glyph "cHookTop.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : union [lf.base] [lf.hookTop] [lf.botSerif]
@@ -364,12 +400,12 @@ glyph-block Letter-Latin-C : begin
 		create-glyph "cCurlyTail.\(suffix)" : glyph-proc
 			include : MarkSet.e
 			include : union
-				CCurlyTailShape [DivFrame 1] styTop XH 0
+				CCurlyTailShape [DivFrame 1] styTop XH 0 arcKind
 				AutoStartSerifR [DivFrame 1] styTop XH
 
 		create-glyph "cStretched.\(suffix)" : glyph-proc
 			include : MarkSet.p
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH Descender
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH Descender (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : lf.full
@@ -377,7 +413,7 @@ glyph-block Letter-Latin-C : begin
 		create-glyph "cLowSlash.\(suffix)" : glyph-proc
 			include : MarkSet.p
 			local df : DivFrame 1
-			local lf : CLetterForm df styTop styBot XH 0
+			local lf : CLetterForm df styTop styBot XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : lf.full
@@ -432,7 +468,7 @@ glyph-block Letter-Latin-C : begin
 			include : outDf.markSet.p
 			local df : DivFrame [Math.max 1.6 outDf.adws] 4
 			local subDf : df.sliceFine 4 2 0.4
-			local lf : CLetterForm subDf styTop FLAT-CONNECTION XH 0
+			local lf : CLetterForm subDf styTop FLAT-CONNECTION XH 0 (arcKind -- arcKind)
 				ada -- subDf.smallArchDepthA
 				adb -- subDf.smallArchDepthB
 				sw -- df.mvs
@@ -445,7 +481,7 @@ glyph-block Letter-Latin-C : begin
 		create-glyph "cStretchedCurlyTail.\(suffix)" : glyph-proc
 			include : MarkSet.p
 			include : union
-				CCurlyTailShape [DivFrame 1] styTop XH Descender
+				CCurlyTailShape [DivFrame 1] styTop XH Descender arcKind
 				AutoStartSerifR [DivFrame 1] styTop XH
 
 		create-glyph "cyrl/esWide.\(suffix)" : glyph-proc
@@ -453,14 +489,14 @@ glyph-block Letter-Latin-C : begin
 			include : df.markSet.e
 			local desc : (-LongVJut) + QuarterStroke
 			include : ExtendBelowBaseAnchors desc
-			local lf : CLetterForm df styTop styBot XH desc
+			local lf : CLetterForm df styTop styBot XH desc (arcKind -- arcKind)
 				ada -- [df.archDepthAOf SmallArchDepth Stroke]
 				adb -- [df.archDepthBOf SmallArchDepth Stroke]
 			include : lf.full
 
 		define [CyrEShepe fCapital fMidSerif df top ada adb _diag] : glyph-proc
 			local sw : df.adviceThinnerStroke2 2 3 top
-			local lf : CLetterForm df styTop styBot top 0
+			local lf : CLetterForm df styTop styBot top 0 (arcKind -- arcKind)
 				ada -- ada
 				adb -- adb
 				sw -- sw
@@ -470,11 +506,12 @@ glyph-block Letter-Latin-C : begin
 			local swVJut : Math.min (VJutStroke * (sw / Stroke))
 				VSwToH : [if fCapital 0.800 0.625] * ((df.rightSB - [HSwToV sw]) - [if fCapital xMidBarLeft : df.leftSB + [HSwToV sw]])
 			local extra : if (fMidSerif && !fCapital && _diag) [HSwToV : 0.5 * swVJut] 0
-			local barWidth : (df.rightSB - OX + O) - xMidBarLeft
+			local xBarRight : (df.rightSB - OX + O) - [if (arcKind === 2) [HSwToV : 0.5 * sw] 0]
+			local barWidth : xBarRight - xMidBarLeft
 			local slope : [if _diag (_diag * 0.16 * top) 0] / barWidth
 			include : if _diag
-				DiagonalHBar (xMidBarLeft - extra) ((df.rightSB - OX) + O) (top / 2 - slope * extra / 2) (slope * (barWidth + extra)) sw
-				HBar.m xMidBarLeft ((df.rightSB - OX) + O) (top / 2) sw
+				DiagonalHBar (xMidBarLeft - extra) xBarRight (top / 2 - slope * extra / 2) (slope * (barWidth + extra)) sw
+				HBar.m xMidBarLeft xBarRight (top / 2) sw
 
 			if fMidSerif : begin
 				local {jutTop jutBot jutMid} : EFVJutLength top 0 0.5 sw
@@ -486,7 +523,7 @@ glyph-block Letter-Latin-C : begin
 
 		define [CyrYeShape fCapital fMidSerif df top ada adb _diag] : glyph-proc
 			local sw : df.adviceThinnerStroke2 2 3 top
-			local lf : CLetterForm df styTop styBot top 0
+			local lf : CLetterForm df styTop styBot top 0 (arcKind -- arcKind)
 				ada -- ada
 				adb -- adb
 				sw -- sw
@@ -496,11 +533,12 @@ glyph-block Letter-Latin-C : begin
 			local swVJut : Math.min (VJutStroke * (sw / Stroke))
 				VSwToH : [if fCapital 0.800 0.625] * ([if fCapital xMidBarRight : df.rightSB - [HSwToV sw]] - (df.leftSB + [HSwToV sw]))
 			local extra : if (fMidSerif && !fCapital && _diag) [HSwToV : 0.5 * swVJut] 0
-			local barWidth : xMidBarRight - (df.leftSB + OX - O)
+			local xBarLeft : (df.leftSB + OX - O) + [if (arcKind === 2) [HSwToV : 0.5 * sw] 0]
+			local barWidth : xMidBarRight - xBarLeft
 			local slope : [if _diag (_diag * 0.16 * top) 0] / barWidth
 			include : if _diag
-				DiagonalHBar ((df.leftSB + OX) - O) (xMidBarRight + extra) (top / 2 + slope * extra / 2) (slope * (barWidth + extra)) sw
-				HBar.m ((df.leftSB + OX) - O) xMidBarRight (top / 2) sw
+				DiagonalHBar xBarLeft (xMidBarRight + extra) (top / 2 + slope * extra / 2) (slope * (barWidth + extra)) sw
+				HBar.m xBarLeft xMidBarRight (top / 2) sw
 
 			if fMidSerif : begin
 				local {jutTop jutBot jutMid} : EFVJutLength top 0 0.5 sw
@@ -578,13 +616,13 @@ glyph-block Letter-Latin-C : begin
 
 		create-glyph "C/descBase.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0 (arcKind -- arcKind)
 			include : union [lf.descBase] [lf.topSerif]
 				VBar.r RightSB 0 [ArcStartSerifDepth Hook] [ArcStartSerifWidth Stroke]
 
 		create-glyph "c/descBase.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : union [lf.descBase] [lf.topSerif]
@@ -592,7 +630,7 @@ glyph-block Letter-Latin-C : begin
 
 		create-glyph "romanSixLateForm.\(suffix)" : glyph-proc
 			include : MarkSet.capDesc
-			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0
+			local lf : CLetterForm [DivFrame 1] styTop styBot CAP 0 (arcKind -- arcKind)
 			include : union [lf.descBase] [lf.topSerif]
 				VBar.r RightSB Descender [ArcStartSerifDepth Hook] [ArcStartSerifWidth Stroke]
 			if (styBot == SLAB-CLASSICAL || styBot == SLAB-INWARD) : begin
@@ -627,15 +665,19 @@ glyph-block Letter-Latin-C : begin
 		serifed {SLAB-CLASSICAL false}
 		serifedBaseSerifed {SLAB-CLASSICAL true}
 
-	foreach {suffix {styTop fBaseSerif}} [Object.entries KoppaConfig] : do
+	foreach {suffix {styTop fBaseSerif}} [Object.entries KoppaConfig] : begin
+		set KoppaConfig.([joinCamel 'roundedArc' suffix]) : list styTop fBaseSerif 1
+		set KoppaConfig.([joinCamel 'diamondArc' suffix]) : list styTop fBaseSerif 2
+
+	foreach {suffix {styTop fBaseSerif arcKind}} [Object.entries KoppaConfig] : do
 		create-glyph "cyrl/Koppa.\(suffix)" : glyph-proc
 			include : MarkSet.capDesc
-			local lf : CLetterForm [DivFrame 1] styTop SLAB-NONE CAP 0
+			local lf : CLetterForm [DivFrame 1] styTop SLAB-NONE CAP 0 (arcKind -- arcKind)
 			include : CyrKoppaShapeT [union [lf.baseTopOnly] [lf.topSerif]] CAP fBaseSerif
 
 		create-glyph "cyrl/koppa.\(suffix)" : glyph-proc
 			include : MarkSet.p
-			local lf : CLetterForm [DivFrame 1] styTop SLAB-NONE XH 0
+			local lf : CLetterForm [DivFrame 1] styTop SLAB-NONE XH 0 (arcKind -- arcKind)
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
 			include : CyrKoppaShapeT [union [lf.baseTopOnly] [lf.topSerif]] XH fBaseSerif

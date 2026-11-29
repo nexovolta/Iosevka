@@ -22,6 +22,10 @@ the existing tails, such as `vertical-cut-curly-tail`. The `cyrl-capital-e`,
 `cyrl-e`, `cyrl-capital-koppa`, and `cyrl-koppa` selectors also have
 `vertical-cut` and `diagonal-cut` options.
 
+The `capital-c`, `c`, `cyrl-capital-e`, `cyrl-e`, `cyrl-capital-koppa`, and `cyrl-koppa` selectors offer `round-body` and `diamond-body` combinations independently of their terminals and other available features.
+
+The `capital-s` and `s` selectors offer a `straight-neck` body with independently selectable top and bottom terminals.
+
 Capital K and the independent Cyrillic capital and lowercase ka selectors offer
 `rounded-top`, `rounded-bottom`, `rounded`, and `curly-inverse` bodies with
 serif choices. Their `rounded-connected` body uses cursive Zhe-style arms and

@@ -226,7 +226,7 @@ glyph-block Letter-Cyrillic-Iotated : begin
 			DiagonalCrossbar 1
 			DiagonalCrossbarFalling (-1)
 
-		foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+		foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 			define [IotatedEShape fCapital fMidSerif df top ada adb diag] : glyph-proc
 				local sw : df.adviceThinnerStroke2 2 3 top 0.75
 				local gap : 0.375 * (df.rightSB - df.leftSB) - [HSwToV : 0.25 * sw] + sw / 16
@@ -236,6 +236,7 @@ glyph-block Letter-Cyrillic-Iotated : begin
 					ada -- (ada * 0.75 * df.adws)
 					adb -- (adb * 0.75 * df.adws)
 					sw -- sw
+					arcKind -- arcKind
 
 				local shift : df.width - subDf.width
 				include : with-transform [ApparentTranslate shift 0] : lf.full

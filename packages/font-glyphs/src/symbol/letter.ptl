@@ -144,7 +144,7 @@ glyph-block Symbol-Currency : begin
 	select-variant 'currency/sterlingSign' 0xA3
 	select-variant 'currency/liraSymbolSign' 0x20A4 (follow -- 'currency/sterlingSign')
 
-	foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+	foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 		create-glyph "currency/euroCurrencySign.\(suffix)" : glyph-proc
 			set-width Width
 			include : MarkSet.capital
@@ -172,6 +172,7 @@ glyph-block Symbol-Currency : begin
 					adb -- (ArchDepthB * kc)
 					hook -- (Hook * kc)
 					sw -- sw
+					arcKind -- arcKind
 				include : with-transform [ApparentTranslate (SB - df.leftSB) 0] : lf.full
 			include : union [difference cShape eShape] eShape
 
@@ -240,7 +241,7 @@ glyph-block Symbol-Currency : begin
 		include : HBar.t xLeft (0.3 * Width + Middle) XH Stroke
 		include : with-transform [ApparentTranslate (0.3 * Width) 0] : refer-glyph 't/pack75'
 
-	foreach {suffix {styTop _}} [Object.entries SConfig] : do
+	foreach {suffix {styTop _ fStraightNeck}} [Object.entries SConfig] : do
 		create-glyph "currency/spesmiloSign.\(suffix)" : glyph-proc
 			local df : include : DivFrame 1
 			include : df.markSet.capital
@@ -254,7 +255,7 @@ glyph-block Symbol-Currency : begin
 			local shoulderY : mTop - step * 0.45
 			local sw : df.adviceStroke2 3 4 CAP
 			local spine : new-glyph : glyph-proc
-				include : SStrokeImpl df CAP 0 styTop 0 sw EssUpper mSw
+				include : SStrokeImpl df CAP 0 styTop 0 sw EssUpper mSw false fStraightNeck
 				include : SAutoSlabStart df styTop CAP sw Hook
 			local mShape : new-glyph : glyph-proc
 				foreach x {x0 x1 x2} : include : VBar.m x mBot shoulderY mSw
@@ -602,7 +603,7 @@ glyph-block Symbol-Letter : begin
 
 		define kOnLStemY 0.66
 
-		foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+		foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 			create-glyph "letterLike/centreLineSymbol.\(suffix)" : glyph-proc
 				include : MarkSet.capital
 				set-width Width
@@ -620,11 +621,12 @@ glyph-block Symbol-Letter : begin
 					adb -- (SmallArchDepthB * p)
 					hook -- (Hook * p)
 					sw -- sw
+					arcKind -- arcKind
 				include : with-transform [ApparentTranslate (xStem - df.middle) 0] : lf.full
 
 		select-variant 'letterLike/centreLineSymbol' 0x2104 (follow -- 'c')
 
-		foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+		foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 			create-glyph "letterLike/capitulum.\(suffix)" : glyph-proc
 				set-width Width
 				local sw : Math.min [AdviceStroke 6] (Width * 0.055)
@@ -639,6 +641,7 @@ glyph-block Symbol-Letter : begin
 					adb -- (SmallArchDepthB * p)
 					hook -- (cHeight * 0.12)
 					sw -- (Width * 0.18)
+					arcKind -- arcKind
 				include : union
 					with-outlined (sw / 2) [cForm.full]
 					VBar.m (xStem - barSw * 1.1) Descender CAP barSw

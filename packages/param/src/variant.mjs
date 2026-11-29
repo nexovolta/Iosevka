@@ -4,7 +4,7 @@ export function apply(data, para, argv) {
 	const parsed = parse(data, argv);
 	const tagSet = new Set();
 	for (const prime of parsed.primes.values()) {
-		for (const tag of [prime.tag, prime.overflowTag]) {
+		for (const tag of [prime.tag, ...prime.overflowTags]) {
 			if (!tag) continue;
 			if (!tagSet.has(tag)) tagSet.add(tag);
 			else throw new Error(`CV tag conflict: ${tag}`);
@@ -215,12 +215,16 @@ function assignOpenTypeTags(primes, reservedLetterAppendOrders) {
 		else if (prime.tagKind === "letter-append") appendedLetters.push(prime);
 		else if (prime.tagKind === "symbol") symbols.push(prime);
 		else other.push(prime);
-		if (prime.overflowTagOrder != null) {
-			if (!Number.isInteger(prime.overflowTagOrder) || prime.overflowTagOrder < 1)
+		for (const [index, order] of prime.overflowTagOrders.entries()) {
+			if (
+				!Number.isInteger(order) ||
+				order < 1 ||
+				(index && order <= prime.overflowTagOrders[index - 1])
+			)
 				throw new Error(`Invalid overflow tag order for ${prime.key}`);
 			appendedLetters.push({
 				key: prime.key,
-				tagOrder: prime.overflowTagOrder,
+				tagOrder: order,
 				assignTag: tag => prime.assignOverflowTag(tag),
 			});
 		}
@@ -281,9 +285,14 @@ class Prime {
 		this.key = key;
 		this.tag = null;
 		this.overflowTag = null;
+		this.overflowTags = [];
 		this.tagKind = cfg.tagKind || null;
 		this.tagOrder = cfg.tagOrder || 0;
 		this.overflowTagOrder = cfg.overflowTagOrder ?? null;
+		this.overflowTagOrders = [
+			...(this.overflowTagOrder == null ? [] : [this.overflowTagOrder]),
+			...(cfg.additionalOverflowTagOrders || []),
+		];
 		this.sampler = cfg.sampler;
 		this.samplerExplain = cfg.samplerExplain;
 
@@ -333,7 +342,8 @@ class Prime {
 		for (const variant of this.variants.values()) variant.tag = tag;
 	}
 	assignOverflowTag(tag) {
-		this.overflowTag = tag;
+		this.overflowTag ??= tag;
+		this.overflowTags.push(tag);
 		for (const variant of this.variants.values()) {
 			if (variant.rank > 255) {
 				variant.tag = tag;

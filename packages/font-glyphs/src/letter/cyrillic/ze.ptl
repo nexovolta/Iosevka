@@ -2,7 +2,7 @@ $$include '../../meta/macros.ptl'
 
 extern isFinite
 
-import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
+import [mix linreg clamp fallback joinCamel SuffixCfg] from '@iosevka/util'
 
 glyph-module
 
@@ -559,6 +559,10 @@ glyph-block Letter-Cyrillic-Ze : begin
 				set-base-anchor 'overlay' Middle midy
 				set-base-anchor 'strike' Middle midy
 				include : union [revZe.TresilloShape] [revZe.AutoStartSerifR] [revZe.AutoEndSerifR]
+
+			foreach arcName {'roundedArc' 'diamondArc'} : begin
+				alias "Tresillo.\([joinCamel arcName suffix])" nothing "Tresillo.\(suffix)"
+				alias "tresillo.\([joinCamel arcName suffix])" nothing "tresillo.\(suffix)"
 
 			if (!slabBot) : begin
 				create-glyph "cyrl/DzjeKomi.\(suffix)" : glyph-proc

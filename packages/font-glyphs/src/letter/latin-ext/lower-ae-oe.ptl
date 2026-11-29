@@ -266,12 +266,13 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 
 		define FLAT-CONNECTION 3
 
-		define [OpenOShape df styTop styBot] : new-glyph : glyph-proc
+		define [OpenOShape df styTop styBot arcKind] : new-glyph : glyph-proc
 			local subDf : df.slice 3 2 OX
 			local lf : CLetterForm subDf styTop styBot XH 0
 				ada -- subDf.smallArchDepthA
 				adb -- subDf.smallArchDepthB
 				sw -- df.mvs
+				arcKind -- arcKind
 			include : lf.full
 			include : FlipAround subDf.middle (XH / 2)
 
@@ -282,12 +283,12 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 				sw -- subDf.mvs
 			include : lf.full
 
-		foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+		foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 			create-glyph "oeOpen/oOpen.\(suffix)" : glyph-proc
 				local df : include : DivFrame para.advanceScaleMM 3
 				include : df.markSet.e
 				set-base-anchor 'cvDecompose' 0 0
-				include : OpenOShape df styTop styBot
+				include : OpenOShape df styTop styBot arcKind
 
 			if (!styTop) : begin
 				create-glyph "cyrl/este.upright/es.\(suffix)" : glyph-proc

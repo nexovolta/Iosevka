@@ -1,0 +1,198 @@
+import {
+	BooleanGeometry,
+	ContourSetGeometry,
+	SimplifyGeometry,
+	TransformedGeometry,
+} from "@iosevka/geometry";
+import { Point } from "@iosevka/geometry/point";
+import { Transform } from "@iosevka/geometry/transform";
+import * as TypoGeom from "typo-geom";
+
+const intersection = (...parts) =>
+	new BooleanGeometry(TypoGeom.Boolean.ClipType.Intersection, parts);
+const union = (...parts) => new BooleanGeometry(TypoGeom.Boolean.ClipType.Union, parts);
+
+function polygon(gizmo, points) {
+	const closed = [...points, points[0]].map(([x, y]) =>
+		Point.transformedXY(gizmo, Point.Type.Corner, x, y),
+	);
+	return new ContourSetGeometry([closed]);
+}
+
+function crossings(gizmo, contours, y) {
+	const hits = [];
+	for (const contour of contours)
+		for (const arc of contour) {
+			let a = gizmo.unapply(arc.eval(0));
+			for (let i = 1; i <= 80; i++) {
+				const b = gizmo.unapply(arc.eval(i / 80));
+				if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y)) {
+					hits.push(a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y));
+				}
+				a = b;
+			}
+		}
+	return hits.sort((a, b) => a - b);
+}
+
+function tangent(gizmo, contours, apex, targetSlope, direction, inner, reverse, height) {
+	const hits = [];
+	const point = (arc, t) => gizmo.unapply(arc.eval(t));
+	const measure = (arc, t) => {
+		const p = point(arc, t);
+		const a = point(arc, Math.max(0, t - 0.0001));
+		const b = point(arc, Math.min(1, t + 0.0001));
+		const dx = b.x - a.x;
+		const dy = b.y - a.y;
+		return targetSlope === null
+			? dx * (p.y - apex.y) - dy * (p.x - apex.x)
+			: dx - targetSlope * dy;
+	};
+	for (const contour of contours)
+		for (const arc of contour) {
+			let a = 0;
+			let fa = measure(arc, a);
+			for (let i = 1; i <= 80; i++) {
+				const b = i / 80;
+				const fb = measure(arc, b);
+				if (fa * fb < 0) {
+					let lo = a;
+					let hi = b;
+					let flo = fa;
+					for (let k = 0; k < 30; k++) {
+						const mid = (lo + hi) / 2;
+						const fm = measure(arc, mid);
+						if (flo * fm <= 0) hi = mid;
+						else {
+							lo = mid;
+							flo = fm;
+						}
+					}
+					const p = point(arc, (lo + hi) / 2);
+					if (direction * (p.y - apex.y) >= height * 0.04) {
+						const xs = crossings(gizmo, contours, p.y);
+						const side = reverse ? xs.slice(-2).reverse() : xs.slice(0, 2);
+						if (side.length === 2 && Math.abs(side[inner ? 1 : 0] - p.x) < 1)
+							hits.push(p);
+					}
+				}
+				a = b;
+				fa = fb;
+			}
+		}
+	if (!hits.length)
+		throw new Error(
+			`Diamond arc: no ${inner ? "inner" : "outer"} tangent in direction ${direction}`,
+		);
+	hits.sort((a, b) => direction * (a.y - b.y));
+	return hits[0];
+}
+
+function sampleX(gizmo, contours, count) {
+	return contours.flatMap(contour =>
+		contour.flatMap(arc =>
+			Array.from({ length: count }, (_, i) => gizmo.unapply(arc.eval(i / count)).x),
+		),
+	);
+}
+
+export function makeDiamondArc(glyph, top, bot, reverse) {
+	const gizmo = glyph.gizmo;
+	const height = top - bot;
+	const original = new SimplifyGeometry(glyph.geometry, gizmo, true).toBezArcs();
+	const xs = sampleX(gizmo, original, 80);
+	const left = Math.min(...xs);
+	const right = Math.max(...xs);
+	const centerEdges = crossings(gizmo, original, bot + height * 0.35);
+	if (centerEdges.length < 2 || !(right > left) || !(height > 0)) {
+		throw new Error("Diamond arc: invalid rounded body");
+	}
+	const width = reverse
+		? centerEdges[centerEdges.length - 1] - centerEdges[centerEdges.length - 2]
+		: centerEdges[1] - centerEdges[0];
+	const inset = (right - left - width) * 0.08;
+	const scale = 1 - inset / (right - left);
+	const anchor = reverse ? left : right;
+	const compression = new Transform(scale, 0, 0, 1, anchor * (1 - scale), 0);
+	const transform = Transform.Combine(gizmo.inverse(), compression, gizmo);
+	const source = TransformedGeometry.create(transform, glyph.geometry);
+	const contours = new SimplifyGeometry(source, gizmo, true).toBezArcs();
+	const edges = crossings(gizmo, contours, bot + height * 0.35);
+	if (edges.length < 2) throw new Error("Diamond arc: invalid compressed body");
+	const side = reverse ? edges.slice(-2).reverse() : edges.slice(0, 2);
+	const allX = sampleX(gizmo, contours, 12);
+	const delta = Math.max(
+		1,
+		(Math.max(...allX) - Math.min(...allX) - Math.abs(side[1] - side[0])) * 0.08,
+	);
+	const apex = {
+		x: reverse ? Math.max(...allX) + delta : Math.min(...allX) - delta,
+		y: bot + height * 0.5 + 0.13,
+	};
+	const topOuter = tangent(gizmo, contours, apex, null, 1, false, reverse, height);
+	const botOuter = tangent(gizmo, contours, apex, null, -1, false, reverse, height);
+	const topSlope = (topOuter.x - apex.x) / (topOuter.y - apex.y);
+	const botSlope = (botOuter.x - apex.x) / (botOuter.y - apex.y);
+	const topInner = tangent(gizmo, contours, apex, topSlope, 1, true, reverse, height);
+	const botInner = tangent(gizmo, contours, apex, botSlope, -1, true, reverse, height);
+	const innerY =
+		(botInner.x - topInner.x + topSlope * topInner.y - botSlope * botInner.y) /
+		(topSlope - botSlope);
+	const inner = { x: topInner.x + topSlope * (innerY - topInner.y), y: innerY };
+	if (![topSlope, botSlope, inner.x, inner.y].every(Number.isFinite)) {
+		throw new Error("Diamond arc: invalid diagonal intersection");
+	}
+
+	const limit = 10000;
+	const seam = (outer, inside, upper) => {
+		const slope = (inside.y - outer.y) / (inside.x - outer.x);
+		if (!Number.isFinite(slope)) throw new Error("Diamond arc: vertical join seam");
+		const overlap = upper ? -1 : 1;
+		const yLeft = outer.y + slope * (-limit - outer.x) + overlap;
+		const yRight = outer.y + slope * (limit - outer.x) + overlap;
+		const yFar = (upper ? 1 : -1) * (limit + Math.max(Math.abs(yLeft), Math.abs(yRight)));
+		return polygon(gizmo, [
+			[-limit, yLeft],
+			[limit, yRight],
+			[limit, yFar],
+			[-limit, yFar],
+		]);
+	};
+	const extend = (start, end, y) => [
+		start.x + ((end.x - start.x) * (y - start.y)) / (end.y - start.y),
+		y,
+	];
+	const upper = top + 50;
+	const lower = bot - 50;
+	const diagonals = polygon(gizmo, [
+		extend(apex, topOuter, upper),
+		[apex.x, apex.y],
+		extend(apex, botOuter, lower),
+		extend(inner, botInner, lower),
+		[inner.x, inner.y],
+		extend(inner, topInner, upper),
+	]);
+	const bridge = intersection(
+		diagonals,
+		seam(topOuter, topInner, false),
+		seam(botOuter, botInner, true),
+	);
+	const caps = union(
+		intersection(source, seam(topOuter, topInner, true)),
+		intersection(source, seam(botOuter, botInner, false)),
+	);
+	const join = reverse
+		? Math.min(topOuter.x, topInner.x, botOuter.x, botInner.x) -
+			Math.max(2, Math.abs(topOuter.x - topInner.x) * 0.15)
+		: Math.max(topOuter.x, topInner.x, botOuter.x, botInner.x) +
+			Math.max(2, Math.abs(topOuter.x - topInner.x) * 0.15);
+	const far = reverse ? -limit : limit;
+	const terminals = polygon(gizmo, [
+		[join, -limit],
+		[far, -limit],
+		[far, limit],
+		[join, limit],
+	]);
+	glyph.geometry = union(caps, bridge, intersection(source, terminals));
+	return glyph;
+}

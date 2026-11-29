@@ -9,7 +9,7 @@ glyph-block Letter-Latin-Sigmoid-S : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Letter-Shared-Shapes : SerifedArcStart InwardSlabArcStart
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHookBase CutArcTerminal DeltaCutStart VerticalCutExtension
-	glyph-block-import Letter-Latin-S : AdviceSArchDepth SNeck SAutoSlabStart SConfig
+	glyph-block-import Letter-Latin-S : AdviceSArchDepth SNeck SJoinEdges StraightenSStroke SAutoSlabStart SConfig
 
 	define SLAB-NONE 0
 	define SLAB-CLASSICAL 1
@@ -20,17 +20,18 @@ glyph-block Letter-Latin-Sigmoid-S : begin
 	define SLAB-DIAGONAL-CUT 7
 
 	glyph-block-export SigmoidSShape
-	define [SigmoidSShape top styTop hook _ess _pCurl] : begin
+	define [SigmoidSShape top styTop hook _ess _pCurl _straightNeck] : begin
 		local df : DivFrame 1
 		local sw : df.adviceStroke2 2 3 top
 		local fine : df.adviceStroke2 3 4 top
-		local ess : [fallback _ess EssUpper] * (sw / Stroke)
-		local archDepth : AdviceSArchDepth top 0 sw
+		local ess : if _straightNeck sw ([fallback _ess EssUpper] * (sw / Stroke))
+		local archDepth : [AdviceSArchDepth top 0 sw] * [if _straightNeck 1.2 1]
 		local l : df.leftSB + OX
 		local r : df.rightSB - OX
 		local xBot : mix df.leftSB df.rightSB 0.5
 		local yCurl : [fallback _pCurl 0.6] * top
 		local yBowl : 0.5 * yCurl
+		local yJoin : yCurl - 0.12 * top
 
 		define [SSpine kty] : list
 			kty (df.rightSB) (top - hook) [widths.lhs sw]
@@ -62,25 +63,54 @@ glyph-block Letter-Latin-Sigmoid-S : begin
 			arcvh
 			g4.left.mid xBot O
 
+		local clippedUpper : if (styTop === SLAB-VERTICAL-CUT) [CutArcTerminal upper df.rightSB top 0 sw false true] upper
+		local upperShape : if _straightNeck [StraightenSStroke clippedUpper top 0 sw false] clippedUpper
+		local joinX r
+		local loopMask : if _straightNeck
+			begin
+				local y1 : top * 0.4
+				local y2 : top * 0.5
+				local shape : new-glyph upperShape
+				local {x1 _x1} : SJoinEdges [new-glyph : intersection shape [MaskAbove y1]] y1 false
+				local {x2 _x2} : SJoinEdges [new-glyph : intersection shape [MaskAbove y2]] y2 false
+				local slope : (x2 - x1) / (y2 - y1)
+				set joinX : x1 + slope * (yJoin - y1) + 2
+				local yFar : 2 * top
+				local xAtTop : x1 + slope * (yFar - y1) + 1
+				local xAtBot : x1 + slope * ((0 - yFar) - y1) + 1
+				spiro-outline
+					corner xAtTop yFar
+					corner (2 * df.width) yFar
+					corner (2 * df.width) (0 - yFar)
+					corner xAtBot (0 - yFar)
+			CoSpineMask (2 * df.width)
+		local bowl : dispiro
+			straight.left.start r (yCurl + 0.5 * sw) [widths.lhs fine]
+			g4.down.mid l yBowl [widths.lhs sw]
+			g4.right.mid xBot O
+		local croppedBowl : difference bowl
+			begin loopMask
+			MaskAbove (top - archDepth)
+			if _straightNeck [MaskAbove yJoin] [no-shape]
+		local connector : if _straightNeck
+			begin
+				local {left right} : SJoinEdges [new-glyph : intersection croppedBowl [MaskBelow yJoin]] yJoin false
+				if (joinX > right) [Rect yJoin (yJoin - fine) left joinX] [no-shape]
+			no-shape
 		return : glyph-proc
 			include : union
-				difference
-					dispiro
-						straight.left.start r (yCurl + 0.5 * sw) [widths.lhs fine]
-						g4.down.mid l yBowl [widths.lhs sw]
-						g4.right.mid xBot O
-					CoSpineMask (2 * df.width)
-					MaskAbove (top - archDepth)
-				if (styTop === SLAB-VERTICAL-CUT) [CutArcTerminal upper df.rightSB top 0 sw false true] upper
+				begin croppedBowl
+				begin connector
+				begin upperShape
 			include : SAutoSlabStart df styTop top sw hook
 
-	foreach {suffix {styTop _}} [Object.entries SConfig] : do
+	foreach {suffix {styTop _ fStraightNeck}} [Object.entries SConfig] : do
 		create-glyph "SigmoidS.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : SigmoidSShape CAP styTop Hook EssUpper
+			include : SigmoidSShape CAP styTop Hook EssUpper nothing fStraightNeck
 		create-glyph "sigmoidS.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			include : SigmoidSShape XH styTop SHook EssLower 0.72
+			include : SigmoidSShape XH styTop SHook EssLower 0.72 fStraightNeck
 
 	select-variant 'SigmoidS' 0xA7D8 (follow -- 'S')
 	select-variant 'sigmoidS' 0xA7D9 (follow -- 's')

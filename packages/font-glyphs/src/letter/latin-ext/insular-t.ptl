@@ -44,7 +44,7 @@ glyph-block Letter-Latin-Insular-T : begin
 		include : if (styBot === CUT-VERTICAL) [CutArcTerminal arc RightSB top bot Stroke false false] arc
 		include : [CLetterForm [DivFrame 1] 0 styBot top bot].botSerif
 
-	foreach {suffix {styTop styBot}} [Object.entries CConfig] : do
+	foreach {suffix {styTop styBot arcKind}} [Object.entries CConfig] : do
 		create-glyph "TInsular.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			include : InsularTShape CAP 0 ArchDepthA ArchDepthB styBot
@@ -77,7 +77,7 @@ glyph-block Letter-Latin-Insular-T : begin
 			create-glyph "tInsular.phonotypic.\(suffix).\(sym)" : glyph-proc
 				local df : include : DivFrame 1
 				include : df.markSet.b
-				local bowl : [CLetterForm df styTop styBot XH 0 (ada -- SmallArchDepthA) (adb -- SmallArchDepthB)].full
+				local bowl : [CLetterForm df styTop styBot XH 0 (ada -- SmallArchDepthA) (adb -- SmallArchDepthB) (arcKind -- arcKind)].full
 				local xShift : if fAsymmetric (0.25 * (df.rightSB - df.leftSB)) 0
 				include bowl
 				include : difference [VBar.m df.middle (XH - HalfStroke) Ascender] bowl

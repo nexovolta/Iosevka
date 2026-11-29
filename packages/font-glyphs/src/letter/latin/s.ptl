@@ -40,7 +40,7 @@ glyph-block Letter-Latin-S : begin
 		local ss : y * 0.22 + 0.12 * strokeFactor + 0.05 * widthFactor
 		return : ss + sign * TanSlope * SmoothAdjust
 
-	glyph-block-export SNeck
+	glyph-block-export SNeck StraightenSStroke
 	define [SNeck df height stroke ess] : begin
 		local adjustFactor : 0.1 * (df.rightSB - df.leftSB) / height
 		return : list
@@ -48,13 +48,112 @@ glyph-block Letter-Latin-S : begin
 			alsoThru.g4 0.5 0.5 [widths.center ess]
 			~~~ [alsoThru 0.5 (0.3 - adjustFactor)]
 
-	define [StraightSNeck x1 y1 x2 y2 ess] : list
-		flat [mix x1 x2 0.3] [mix y1 y2 0.3] [widths.center ess]
-		curl [mix x1 x2 0.7] [mix y1 y2 0.7] [widths.center ess]
+	glyph-block-export SJoinEdges
+	define [SJoinEdges part y fRight] : begin
+		local hits {}
+		foreach contour [items-of : part.geometry.toBezArcs] : foreach arc [items-of contour] : begin
+			local a : part.gizmo.unapply arc.a
+			local d : part.gizmo.unapply arc.d
+			if ([Math.abs (a.y - y)] < 0.01 && [Math.abs (d.y - y)] > 0.01) : hits.push a.x
+			if ([Math.abs (d.y - y)] < 0.01 && [Math.abs (a.y - y)] > 0.01) : hits.push d.x
+		hits.sort : lambda [a b] : a - b
+		if (hits.length < 2 || hits.length % 2 !== 0)
+			throw : new Error "Cannot measure straight S neck at \(y): \(hits.length) intersections"
+		local index : if fRight (hits.length - 2) 0
+		return {hits.(index) hits.(index + 1)}
+
+	define [SInnerJoin original x y slope direction] : begin
+		local best nothing
+		foreach contour [items-of : original.geometry.toBezArcs] : foreach arc [items-of contour] : begin
+			local t0 0
+			local p0 : original.gizmo.unapply : arc.eval t0
+			local f0 : p0.x - x - slope * (p0.y - y)
+			foreach i [range 1 33] : begin
+				local t1 : i / 32
+				local p1 : original.gizmo.unapply : arc.eval t1
+				local f1 : p1.x - x - slope * (p1.y - y)
+				if (f0 * f1 <= 0 && f0 !== f1) : begin
+					local lo t0
+					local hi t1
+					local flo f0
+					foreach iteration [range 0 24] : begin
+						local mid : (lo + hi) / 2
+						local p : original.gizmo.unapply : arc.eval mid
+						local fm : p.x - x - slope * (p.y - y)
+						if (flo * fm <= 0)
+							set hi mid
+							begin
+								set lo mid
+								set flo fm
+					local hit : original.gizmo.unapply : arc.eval ((lo + hi) / 2)
+					if (direction * (hit.y - y) > 0.001 && (!best || direction * (hit.y - y) < direction * (best.y - y)))
+						set best hit
+				set t0 t1
+				set f0 f1
+		if (!best) : throw : new Error "Cannot extend straight S inner join at \(x), \(y), slope \(slope), direction \(direction)"
+		return best
+
+	define [StraightenSStroke shape top bot stroke fReverse] : begin
+		local original : new-glyph shape
+		local actualTop bot
+		local actualBot top
+		foreach contour [items-of : original.geometry.toBezArcs] : foreach arc [items-of contour] : foreach i [range 0 25] : begin
+			local p : original.gizmo.unapply : arc.eval (i / 24)
+			set actualTop : Math.max actualTop p.y
+			set actualBot : Math.min actualBot p.y
+		local yTop : mix [Math.max bot actualBot] [Math.min top actualTop] 0.75
+		local yBot : mix [Math.max bot actualBot] [Math.min top actualTop] 0.25
+		local upper : new-glyph : intersection original [MaskAbove yTop]
+		local lower : new-glyph : intersection original [MaskBelow yBot]
+		local {topLeft topRight} : SJoinEdges upper yTop fReverse
+		local {bottomLeft bottomRight} : SJoinEdges lower yBot (!fReverse)
+		local halfWidth : (topRight - topLeft + bottomRight - bottomLeft) / 4
+		local yMid : mix yBot yTop 0.5
+		foreach iteration [range 0 6] : begin
+			local xTop : if fReverse (topRight - halfWidth) (topLeft + halfWidth)
+			local xBot : if fReverse (bottomLeft + halfWidth) (bottomRight - halfWidth)
+			if ((!fReverse && xBot <= xTop) || (fReverse && xBot >= xTop)) : throw : new Error "Inverted straight S join: \(topLeft) \(topRight) \(bottomLeft) \(bottomRight) \(halfWidth)"
+			local testBar : new-glyph : intersection [MaskBelow yMid] : ExtLineCenter xTop yTop xBot yBot stroke 1
+			local {barLeft barRight} : SJoinEdges testBar yMid false
+			set halfWidth : (barRight - barLeft) / 2
+		local xTop : if fReverse (topRight - halfWidth) (topLeft + halfWidth)
+		local xBot : if fReverse (bottomLeft + halfWidth) (bottomRight - halfWidth)
+		local sign : if fReverse (-1) 1
+		local slope : (xBot - xTop) / (yBot - yTop)
+		local topInnerX : xTop + sign * halfWidth
+		local botInnerX : xBot - sign * halfWidth
+		local guard : Math.max 1 (stroke / 2)
+		local topCutX : if fReverse
+			begin ([Math.min topLeft topInnerX] - guard)
+			begin ([Math.max topRight topInnerX] + guard)
+		local botCutX : if fReverse
+			begin ([Math.max bottomRight botInnerX] + guard)
+			begin ([Math.min bottomLeft botInnerX] - guard)
+		local topHook : new-glyph : intersection original [MaskAbove yTop]
+			if fReverse [MaskLeft topCutX] [MaskRight topCutX]
+		local botHook : new-glyph : intersection original [MaskBelow yBot]
+			if fReverse [MaskRight botCutX] [MaskLeft botCutX]
+		local body : new-glyph : difference original topHook botHook
+		local topInner : if (sign * (topInnerX - [if fReverse topLeft topRight]) > 0.01)
+			SInnerJoin original topInnerX yTop slope 1
+			object [x topInnerX] [y yTop]
+		local botInner : if (sign * (botInnerX - [if fReverse bottomRight bottomLeft]) < (-0.01))
+			SInnerJoin original botInnerX yBot slope (-1)
+			object [x botInnerX] [y yBot]
+		return : union
+			intersection body [MaskAbove yTop]
+			intersection body [MaskBelow yBot]
+			spiro-outline
+				corner (xTop - sign * halfWidth) yTop
+				corner topInner.x topInner.y
+				corner (xBot + sign * halfWidth) yBot
+				corner botInner.x botInner.y
+			begin topHook
+			begin botHook
 
 	glyph-block-export SStrokeImpl
 	define [SStrokeImpl df top bot st sb stroke refSwEss _endStroke _unclipped _straightNeck] : begin
-		local ess : refSwEss * (stroke / Stroke)
+		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
 		local archDepth : AdviceSArchDepth (top - bot) (-1) stroke
 		local shape : dispiro
 			match st
@@ -69,9 +168,7 @@ glyph-block Letter-Latin-S : begin
 					HookStart top (sw -- stroke)
 
 			g4 ((df.leftSB - 0) + SOTop) (top - archDepth)
-			~~~ [if _straightNeck
-				[StraightSNeck (df.leftSB + SOTop) (top - archDepth) (df.rightSB - SOBot) (bot + archDepth) ess]
-				[SNeck df (top - bot) stroke ess]]
+			~~~ [SNeck df (top - bot) stroke ess]
 			g4 ((df.rightSB + 0) - SOBot) (bot + archDepth) [widths.rhs stroke]
 
 			match sb
@@ -92,10 +189,10 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
-		return clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke false] clipped
 
 	define [RevSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
-		local ess : refSwEss * (stroke / Stroke)
+		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
 		local archDepth : AdviceSArchDepth (top - bot) (+1) stroke
 		local shape : dispiro
 			match st
@@ -109,9 +206,7 @@ glyph-block Letter-Latin-S : begin
 					g4 ((df.leftSB - 0) + SOTop) (top - Hook) [widths.rhs stroke]
 					HookStart top (sw -- stroke)
 			g4 ((df.rightSB + 0) - SOTop) (top - archDepth)
-			~~~ [if _straightNeck
-				[StraightSNeck (df.rightSB - SOTop) (top - archDepth) (df.leftSB + SOBot) (bot + archDepth) ess]
-				[SNeck df (top - bot) stroke ess]]
+			~~~ [SNeck df (top - bot) stroke ess]
 			g4 ((df.leftSB - 0) + SOBot) (bot + archDepth) [widths.lhs stroke]
 			match sb
 				[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs df.rightSB bot stroke Hook
@@ -127,10 +222,10 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false false
-		return clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke true] clipped
 
 	define [SmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
-		local ess : refSwEss * (stroke / Stroke)
+		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
 		local archDepth : AdviceSArchDepth (top - bot) (-1) stroke
 		local shape : dispiro
 			match st
@@ -145,9 +240,7 @@ glyph-block Letter-Latin-S : begin
 					HookStart top (sw -- stroke)
 
 			g4 ((df.leftSB - OX) + SOTop) (top - archDepth)
-			~~~ [if _straightNeck
-				[StraightSNeck (df.leftSB - OX + SOTop) (top - archDepth) (df.rightSB + OX - SOBot) (bot + archDepth) ess]
-				[SNeck df (top - bot) stroke ess]]
+			~~~ [SNeck df (top - bot) stroke ess]
 			g4 ((df.rightSB + OX) - SOBot) (bot + archDepth) [widths.rhs stroke]
 
 			match sb
@@ -176,10 +269,10 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
-		return clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke false] clipped
 
 	define [RevSmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
-		local ess : refSwEss * (stroke / Stroke)
+		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
 		local archDepth : AdviceSArchDepth (top - bot) (+1) stroke
 		local shape : dispiro
 			match st
@@ -193,9 +286,7 @@ glyph-block Letter-Latin-S : begin
 					g4 ((df.leftSB - OX) + SOTop) (top - SHook) [widths.rhs stroke]
 					HookStart top (sw -- stroke)
 			g4 ((df.rightSB + OX) - SOTop) (top - archDepth)
-			~~~ [if _straightNeck
-				[StraightSNeck (df.rightSB + OX - SOTop) (top - archDepth) (df.leftSB - OX + SOBot) (bot + archDepth) ess]
-				[SNeck df (top - bot) stroke ess]]
+			~~~ [SNeck df (top - bot) stroke ess]
 			g4 ((df.leftSB - OX) + SOBot) (bot + archDepth) [widths.lhs stroke]
 			match sb
 				[Just SLAB-CLASSICAL] : SerifedArcEnd.LtrLhs df.rightSB bot stroke SHook
@@ -211,7 +302,7 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false false
-		return clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke true] clipped
 
 	define [SStrokeAlt] : with-params [df top hook swStart swEnd oXLeftTop offsetLT offsetRB offsetC] : begin
 		define stroke : Math.max swStart swEnd
@@ -290,6 +381,7 @@ glyph-block Letter-Latin-S : begin
 	foreach {topName topStyle} [pairs-of SArcTypes] : begin
 		foreach {bottomName bottomStyle} [pairs-of SArcTypes] : begin
 			set SConfig.("top\(topName)Bottom\(bottomName)") : list topStyle bottomStyle
+			set SConfig.("straightNeckTop\(topName)Bottom\(bottomName)") : list topStyle bottomStyle true
 
 	define DfUpper : DivFrame 1
 	define DfLower : DivFrame 1
@@ -348,7 +440,7 @@ glyph-block Letter-Latin-S : begin
 		create-glyph "s/pack75.\(suffix)" : glyph-proc
 			local df : include : ThreeQuarterDf para.advanceScaleM
 			include : df.markSet.e
-			local sw : DfLower.adviceStroke2 2 3 (XH - 0)
+			local sw : if fStraightNeck [df.adviceStroke2 2 3 (XH - 0)] [DfLower.adviceStroke2 2 3 (XH - 0)]
 			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
 			include : SAutoSlabStart df doTS XH sw Hook
 			include : SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
@@ -387,7 +479,7 @@ glyph-block Letter-Latin-S : begin
 		define [UpperSBaseWithAttach df sw] : glyph-proc
 			local start nothing
 			local probe : new-glyph : glyph-proc
-				local stroke : include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing true fStraightNeck
+				local stroke : include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing true false
 				set start stroke.lhsKnots.(stroke.lhsKnots.length - 1)
 			include : SAutoSlabStart df doTS CAP sw Hook
 			include : SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing false fStraightNeck
@@ -396,7 +488,7 @@ glyph-block Letter-Latin-S : begin
 		define [LowerSBaseWithAttach df sw] : glyph-proc
 			local start nothing
 			local probe : new-glyph : glyph-proc
-				local stroke : include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower true fStraightNeck
+				local stroke : include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower true false
 				set start stroke.lhsKnots.(stroke.lhsKnots.length - 1)
 			include : SAutoSlabStart df doTS XH sw Hook
 			include : SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
