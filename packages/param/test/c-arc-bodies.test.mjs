@@ -66,6 +66,56 @@ test("small diamond C-derived symbols handle tangents at contour segment boundar
 	}
 });
 
+test("reversed diamond Cyrillic E retains its lower inner tangent in italic", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });
+	const para = make({
+		shape: { serifs: "sans", spacing: "term", weight: 530, width: 586, slope: "italic", slopeAngle: 10 },
+		menu: { family: "C arc test", version: "34.9.0", width: 5, slope: "italic", weight: 400 },
+		featureControl: { noCvSs: true, noLigation: true },
+		metricOverride: {
+			xHeight: 518,
+			cap: 693,
+			ascender: 732,
+			descender: -186,
+			sb: 72,
+			contrast: 1.093,
+			symbolMid: 305,
+			accentWidth: 215,
+			accentClearance: 68,
+			accentHeight: 186,
+			accentStackOffset: 234,
+			leading: 1250,
+			parenSize: 902,
+			dotSize: 125,
+			periodSize: 172,
+			onumZeroHeightRatio: 1,
+			essRatio: 1.12,
+			archDepth: 192,
+			smallArchDepth: 256,
+			winMetricAscenderPad: 144,
+			winMetricDescenderPad: 16,
+		},
+	});
+	// Match the superscript miniature's sidebearing and stroke.
+	para.sb = 54;
+	para.stroke = 104.70593375724073;
+	const name = "cyrl/e.diamondArcTopFlatHookBottomSerifed";
+	const { glyphStore } = buildGlyphs(para, {
+		blockIsNeeded: id => ["Letter-Latin-C", "Letter-Latin-Rams-Horn", "Letter-Greek-Lower-Rho-Symbol", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+		glyphIsNeeded: glyph => glyph === name,
+	});
+	const glyph = glyphStore.queryByNameEnsured(name);
+	const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+	assert.ok(contours.length, `${name}: empty`);
+	for (const contour of contours) for (let i = 0; i < contour.length; i++) {
+		const a = contour[i].d;
+		const b = contour[(i + 1) % contour.length].a;
+		assert.ok([a.x, a.y, b.x, b.y].every(Number.isFinite), name);
+		assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.02, `${name}: open contour`);
+	}
+});
+
 test("C-family body variants resolve their terminal combinations", async () => {
 	await Geometry.Init();
 	const make = await getParametersT({ paramsDir: fileURLToPath(new URL("../../../params", import.meta.url)) });

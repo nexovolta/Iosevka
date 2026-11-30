@@ -93,16 +93,7 @@ glyph-block Letter-Latin-S : begin
 		if (!best) : throw : new Error "Cannot extend straight S inner join at \(x), \(y), slope \(slope), direction \(direction)"
 		return best
 
-	define [StraightenSStroke shape top bot stroke fReverse] : begin
-		local original : new-glyph shape
-		local actualTop bot
-		local actualBot top
-		foreach contour [items-of : original.geometry.toBezArcs] : foreach arc [items-of contour] : foreach i [range 0 25] : begin
-			local p : original.gizmo.unapply : arc.eval (i / 24)
-			set actualTop : Math.max actualTop p.y
-			set actualBot : Math.min actualBot p.y
-		local yTop : mix [Math.max bot actualBot] [Math.min top actualTop] 0.75
-		local yBot : mix [Math.max bot actualBot] [Math.min top actualTop] 0.25
+	define [SMeasureStraightJoin original yTop yBot stroke fReverse] : begin
 		local upper : new-glyph : intersection original [MaskAbove yTop]
 		local lower : new-glyph : intersection original [MaskBelow yBot]
 		local {topLeft topRight} : SJoinEdges upper yTop fReverse
@@ -112,12 +103,35 @@ glyph-block Letter-Latin-S : begin
 		foreach iteration [range 0 6] : begin
 			local xTop : if fReverse (topRight - halfWidth) (topLeft + halfWidth)
 			local xBot : if fReverse (bottomLeft + halfWidth) (bottomRight - halfWidth)
-			if ((!fReverse && xBot <= xTop) || (fReverse && xBot >= xTop)) : throw : new Error "Inverted straight S join: \(topLeft) \(topRight) \(bottomLeft) \(bottomRight) \(halfWidth)"
+			if ((!fReverse && xBot <= xTop) || (fReverse && xBot >= xTop)) : return nothing
 			local testBar : new-glyph : intersection [MaskBelow yMid] : ExtLineCenter xTop yTop xBot yBot stroke 1
 			local {barLeft barRight} : SJoinEdges testBar yMid false
 			set halfWidth : (barRight - barLeft) / 2
 		local xTop : if fReverse (topRight - halfWidth) (topLeft + halfWidth)
 		local xBot : if fReverse (bottomLeft + halfWidth) (bottomRight - halfWidth)
+		if ((!fReverse && xBot <= xTop) || (fReverse && xBot >= xTop)) : return nothing
+		return {topLeft topRight bottomLeft bottomRight halfWidth xTop xBot}
+
+	define [StraightenSStroke shape top bot stroke fReverse] : begin
+		local original : new-glyph shape
+		local actualTop bot
+		local actualBot top
+		foreach contour [items-of : original.geometry.toBezArcs] : foreach arc [items-of contour] : foreach i [range 0 25] : begin
+			local p : original.gizmo.unapply : arc.eval (i / 24)
+			set actualTop : Math.max actualTop p.y
+			set actualBot : Math.min actualBot p.y
+		local lowerBound : Math.max bot actualBot
+		local upperBound : Math.min top actualTop
+		local yTop : mix lowerBound upperBound 0.75
+		local yBot : mix lowerBound upperBound 0.25
+		local join : SMeasureStraightJoin original yTop yBot stroke fReverse
+		# Heavy, narrow bowls can merge at the quarter-height cuts.
+		if (!join) : begin
+			set yTop : mix lowerBound upperBound 0.7
+			set yBot : mix lowerBound upperBound 0.3
+			set join : SMeasureStraightJoin original yTop yBot stroke fReverse
+		if (!join) : throw : new Error "Inverted straight S join at \(yTop), \(yBot), stroke \(stroke)"
+		local {topLeft topRight bottomLeft bottomRight halfWidth xTop xBot} join
 		local sign : if fReverse (-1) 1
 		local slope : (xBot - xTop) / (yBot - yTop)
 		local topInnerX : xTop + sign * halfWidth

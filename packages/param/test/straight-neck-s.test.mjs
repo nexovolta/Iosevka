@@ -26,6 +26,48 @@ function leftBowlEdges(glyph, contours, y) {
 	return xs.sort((a, b) => a - b);
 }
 
+test("narrow heavy italic phonetic S builds a straight neck", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir });
+	const para = make({
+		shape: { serifs: "sans", spacing: "term", weight: 795, width: 586, slope: "italic", slopeAngle: 10 },
+		menu: { family: "Straight neck test", version: "34.9.0", width: 5, slope: "italic", weight: 600 },
+		featureControl: { noCvSs: true, noLigation: true },
+		metricOverride: {
+			xHeight: 518, cap: 693, ascender: 732, descender: -186, sb: 64,
+			contrast: "blend(weight, [260, 1.044], [530, 1.093], [930, 1.102])",
+			archDepth: 192, smallArchDepth: 256, essRatio: 1.12,
+		},
+	});
+	para.width = 511;
+	para.stroke = 130.12625130088094;
+	const names = terminals.map(top => `s/phoneticRight.straightNeckTop${top}BottomRounded`);
+	const { glyphStore } = buildGlyphs(para, {
+		blockIsNeeded: id => ["Letter-Latin-S", "Mark-Above", "Mark-Below", "Mark-Overlay", "Mark-Horn-And-Angle"].includes(id),
+		glyphIsNeeded: glyph => names.includes(glyph),
+	});
+	for (const name of names) {
+		const glyph = glyphStore.queryByNameEnsured(name);
+		const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+		assert.ok(contours.length, `${name}: empty`);
+		for (const contour of contours) for (let i = 0; i < contour.length; i++) {
+			const a = contour[i].d, b = contour[(i + 1) % contour.length].a;
+			assert.ok([a.x, a.y, b.x, b.y].every(Number.isFinite), name);
+			assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.02, `${name}: open contour`);
+		}
+		const diagonals = contours.flatMap(contour => contour.flatMap(arc => {
+			const a = glyph.gizmo.unapply(arc.a), b = glyph.gizmo.unapply(arc.d);
+			const m = glyph.gizmo.unapply(arc.eval(0.5));
+			const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+			return dx * dy < 0 && Math.abs(dy) > 0.15 * para.xHeight &&
+				Math.abs((m.x - a.x) * dy - (m.y - a.y) * dx) / length < 0.01 ? [{ dx, dy, length }] : [];
+		}));
+		assert.ok(diagonals.some((a, i) => diagonals.slice(i + 1).some(b =>
+			Math.abs(a.dx * b.dy - a.dy * b.dx) / (a.length * b.length) < 0.001
+		)), `${name}: missing parallel diagonal edges`);
+	}
+});
+
 test("straight-neck S forms retain straight diagonals for independent terminal combinations", async () => {
 	await Geometry.Init();
 	const make = await getParametersT({ paramsDir });

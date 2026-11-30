@@ -26,8 +26,11 @@ function crossings(gizmo, contours, y) {
 			let a = gizmo.unapply(arc.eval(0));
 			for (let i = 1; i <= 80; i++) {
 				const b = gizmo.unapply(arc.eval(i / 80));
-				if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y)) {
-					hits.push(a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y));
+				// Adjacent segments can differ by roundoff at a shared endpoint.
+				const ay = Math.abs(a.y - y) < 1e-7 ? 0 : a.y - y;
+				const by = Math.abs(b.y - y) < 1e-7 ? 0 : b.y - y;
+				if ((ay <= 0 && by > 0) || (by <= 0 && ay > 0)) {
+					hits.push(a.x - ((b.x - a.x) * ay) / (by - ay));
 				}
 				a = b;
 			}
