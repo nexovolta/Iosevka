@@ -296,12 +296,19 @@ glyph-block Letter-Cyrillic-Ze : begin
 				curl [if diag (left + right - join.xCut) midx] (midy + (stroke / 2 - fine)) [heading Rightward]
 			return : if (slabTop === CUT-VERTICAL) [CutArcTerminal shape right top bot stroke false true] shape
 
-		export : define [LowerShape] : begin
+		export : define [LowerShape] : LowerShapeT false
+		define [LowerShapeT fTresillo] : begin
 			define [object stroke midx midy fine shoulderFine join] : Dim
 			local middle : mix left right 0.5
+			local yBar : midy + stroke / 2
+			local xBar : mix left right 0.65
+			local xArc : clamp
+				left + xo * 2 + [HSwToV : 1.125 * stroke] + TINY - [Math.min 0 : TanSlope * stroke]
+				xBar - TINY - [Math.max 0 : TanSlope * stroke]
+				Arch.adjust-x.top middle (sw -- stroke)
 			local shape : dispiro
-				flat [if diag (left + right - join.xCut) midx] (midy - (stroke / 2 - fine)) [widths.heading fine 0 Leftward]
-				curl [if diag [Math.min Middle (left + right - join.minTurn)] Middle] (midy - (stroke / 2 - fine)) [heading Leftward]
+				flat [if fTresillo xBar : if diag (left + right - join.xCut) midx] [if fTresillo yBar (midy - (stroke / 2 - fine))] [if fTresillo [widths.lhs.heading stroke Leftward] [widths.heading fine 0 Leftward]]
+				curl [if fTresillo xArc : if diag [Math.min Middle (left + right - join.minTurn)] Middle] [if fTresillo yBar (midy - (stroke / 2 - fine))] [heading Leftward]
 				archv
 				[if (slabBot === OPEN-VERTICAL) flat g4] (left + xo * 2) [YSmoothMidL (midy + stroke / 2) bot ada adb] [widths.lhs stroke]
 				match slabBot
@@ -330,34 +337,29 @@ glyph-block Letter-Cyrillic-Ze : begin
 			return : if (slabBot === CUT-VERTICAL) [CutArcTerminal shape right top bot stroke false false] shape
 
 		export : define [TresilloUpperShape] : begin
-			define [object stroke midx midy fine] : Dim
+			define [object stroke midy] : Dim
 			local yBar : midy + 0.5 * stroke
 			local middle : mix left right 0.5
-			local xJoin : mix left right : StrokeWidthBlend 0.64 0.48
-			local yArmTop : top - 0.42 * stroke
-			local xVertex : left + [HSwToV : 0.22 * stroke]
-			local yVertex : mix yBar yArmTop 0.62
-			local dxU : xJoin - xVertex
-			local dyU : yArmTop - yVertex
-			local dxL : middle - xVertex
-			local dyL : yBar - yVertex
-			local expU : Math.min Math.SQRT2 : Math.hypot 1 (dyU / dxU)
-			local expL : Math.min Math.SQRT2 : Math.hypot 1 : Math.abs (dyL / dxL)
-			local exp : Math.max expU expL
-			local swV : stroke * exp
+			local xVertex : mix left right 0.075
+			local yVertex : top - DToothlessRise
+			local xBar : mix left right 0.65
+			local upper : dispiro
+				match slabTop
+					[Just SLAB-CLASSICAL] : SerifedArcStart.RtlLhs right top stroke hook (o -- yo) (blendPost -- {})
+					[Just SLAB-INWARD] : InwardSlabArcStart.RtlLhs right top stroke hook (o -- yo) (blendPost -- {})
+					[Just SLAB-FLAT-HOOK] : [MakeFlatHook left right top bot (sw -- stroke)].hookStartR
+					[Just SLAB-CORNER-HOOK] : [MakeCornerHookBase left right top bot (sw -- stroke)].hookStartR
+					[Just CUT-DIAGONAL] : list [widths.lhs stroke] [DeltaCutStart middle right (top - yo) (top - 0.2 * hook) stroke]
+					[Just CUT-VERTICAL] : list [g4 (right + [VerticalCutExtension hook stroke]) (top - hook) [widths.lhs stroke]] [HookStart top (sw -- stroke) (o -- yo)]
+					__ : list
+						g4.up.start right (top - hook) [widths.lhs.heading stroke Upward]
+						Arch.lhs top (sw -- stroke) (o -- yo) (blendPost -- {})
+				g2 xVertex yVertex [widths.lhs stroke]
 			return : union
-				intersection [MaskRight xJoin] [UpperShape]
-				dispiro
-					flat xJoin yArmTop [widths.center.heading stroke Leftward]
-					curl xVertex yVertex [widths.center.heading swV Leftward]
-				dispiro
-					flat middle yBar [widths.center.heading stroke Leftward]
-					curl xVertex yVertex [widths.center.heading swV Leftward]
-				dispiro
-					flat middle yBar [widths.center.heading stroke Rightward]
-					curl midx yBar [heading Rightward]
+				if (slabTop === CUT-VERTICAL) [CutArcTerminal upper right top bot stroke false true] upper
+				intersection [MaskBelow yVertex] : ExtLineLhsToRhs xVertex yVertex xBar yBar [VSwToH stroke]
 
-		export : define [TresilloShape] : union [TresilloUpperShape] [LowerShape]
+		export : define [TresilloShape] : union [TresilloUpperShape] [LowerShapeT true]
 
 		export : define [Shape] : union [UpperShape] [LowerShape] : if diag [Dim].join.shape [no-shape]
 
@@ -548,13 +550,13 @@ glyph-block Letter-Cyrillic-Ze : begin
 				include : union [revZe.TresilloShape] [revZe.AutoStartSerifR] [revZe.AutoEndSerifR]
 
 			create-glyph "tresillo.\(suffix)" : glyph-proc
-				include : MarkSet.p
-				local revZe : CyrRevZe slabTop slabBot XH Descender
+				include : MarkSet.b
+				local revZe : CyrRevZe slabTop slabBot Ascender 0
 					hook -- SHook
 					barPos -- 0.55
 					ada -- SmallArchDepthA
 					adb -- SmallArchDepthB
-					stroke -- [AdviceStroke2 2 3 XH]
+					stroke -- [AdviceStroke2 2 3 Ascender]
 				define [object midy] : revZe.Dim
 				set-base-anchor 'overlay' Middle midy
 				set-base-anchor 'strike' Middle midy

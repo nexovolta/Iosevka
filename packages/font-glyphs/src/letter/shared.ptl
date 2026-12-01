@@ -1101,11 +1101,11 @@ glyph-block Letter-Shared-Shapes : begin
 
 	glyph-block-export SerifedArcStart
 	define SerifedArcStart : namespace
-		export : define [RtlLhs] : with-params [sx cy sw hook [swSerif [ArcStartSerifWidth sw]] [swAfter nothing] [o nothing]] : begin
+		export : define [RtlLhs] : with-params [sx cy sw hook [swSerif [ArcStartSerifWidth sw]] [swAfter nothing] [o nothing] [blendPost [archv]]] : begin
 			local fine : swSerif * [mix CThinB (ShoulderFine / Stroke) 0.5]
 			return : list
 				g4.up.start (sx - [HSwToV : swSerif - fine]) (cy - [ArcStartSerifDepth hook]) [widths.lhs.heading fine Upward]
-				Arch.lhs cy (sw -- sw) (swBefore -- fine) (swAfter -- swAfter) (o -- o)
+				Arch.lhs cy (sw -- sw) (swBefore -- fine) (swAfter -- swAfter) (o -- o) (blendPost -- blendPost)
 
 		export : define [LtrRhs] : with-params [sx cy sw hook [swSerif [ArcStartSerifWidth sw]] [swAfter nothing] [o nothing]] : begin
 			local fine : swSerif * [mix CThinB (ShoulderFine / Stroke) 0.5]
@@ -1129,10 +1129,10 @@ glyph-block Letter-Shared-Shapes : begin
 
 	glyph-block-export InwardSlabArcStart
 	define InwardSlabArcStart : namespace
-		export : define [RtlLhs] : with-params [ex cy sw hook [swSerif [ArcStartSerifWidth sw]] [swAfter nothing] [o nothing]] : begin
+		export : define [RtlLhs] : with-params [ex cy sw hook [swSerif [ArcStartSerifWidth sw]] [swAfter nothing] [o nothing] [blendPost [archv]]] : begin
 			return : list
 				g2 ex (cy - DToothlessRise) [widths.lhs sw]
-				Arch.lhs cy (sw -- sw) (swAfter -- swAfter) (blendPre -- {}) (o -- o)
+				Arch.lhs cy (sw -- sw) (swAfter -- swAfter) (blendPre -- {}) (o -- o) (blendPost -- blendPost)
 
 		export : define [LtrRhs] : with-params [ex cy sw hook [swSerif [ArcStartSerifWidth sw]] [swAfter nothing] [o nothing]] : begin
 			return : list
