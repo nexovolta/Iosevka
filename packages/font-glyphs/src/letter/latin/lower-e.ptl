@@ -1,7 +1,8 @@
 $$include '../../meta/macros.ptl'
 
-import [mix linreg clamp fallback] from '@iosevka/util'
+import [mix linreg clamp fallback joinCamel] from '@iosevka/util'
 import [DependentSelector] from '@iosevka/glyph/relation'
+import [makeEBarExtension makeEStemMask alignEToDiamond] from '@iosevka/font-kits/diamond-arc'
 
 glyph-module
 
@@ -14,6 +15,7 @@ glyph-block Letter-Latin-Lower-E : begin
 	glyph-block-import Mark-Shared-Metrics : markFine
 	glyph-block-import Mark-Adjustment : ExtendBelowBaseAnchors
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHook CutArcTerminal DeltaCutEnd VerticalCutExtension
+	glyph-block-import Letter-Latin-C : CArcBody CLetterForm
 
 	define [SmallEHook top stroke hook doSwash] : Math.min hook : if doSwash VERY-FAR
 		mix stroke ([mix 0 top DesignParameters.eBarPos] - stroke / 2) 0.554
@@ -25,6 +27,29 @@ glyph-block Letter-Latin-Lower-E : begin
 	define SLAB-CORNER-HOOK 5
 	define SLAB-VERTICAL-CUT 6
 	define SLAB-DIAGONAL-CUT 7
+	define [EArcBody df top stroke ada adb arcKind fReverse] : CArcBody df top 0 stroke ada adb nothing [if (arcKind === 2) 1 arcKind] fReverse
+	define [EBody outline df top stroke hook ada adb tailSlab cutTop arcKind fReverse yBarBottom bar] : begin
+		local side : if fReverse df.leftSB df.rightSB
+		local source : if (tailSlab === SLAB-VERTICAL-CUT) [CutArcTerminal outline side (2 * cutTop) 0 stroke fReverse false] outline
+		if (arcKind !== 2) : return source
+		local lf : CLetterForm df SLAB-NONE tailSlab top 0 (ada -- ada) (adb -- adb) (hook -- hook) (sw -- stroke) (arcKind -- 2)
+		local split df.middle
+		local spine : if fReverse [lf.revBase] [lf.base]
+		local roundLf : CLetterForm df SLAB-NONE tailSlab top 0 (ada -- ada) (adb -- adb) (hook -- hook) (sw -- stroke) (arcKind -- 1)
+		local roundSpine : if fReverse [roundLf.revBase] [roundLf.base]
+		local clipped : alignEToDiamond [new-glyph source] [new-glyph roundSpine] top 0 fReverse
+		return : union
+			intersection spine [if fReverse [MaskRight (split - 2)] [MaskLeft (split + 2)]]
+			intersection clipped [if fReverse [MaskLeft split] [MaskRight split]]
+			if (yBarBottom !== nothing)
+				makeEBarExtension [new-glyph clipped] [new-glyph spine] split yBarBottom stroke fReverse
+				no-shape
+			if (bar !== nothing)
+				intersection bar : makeEStemMask [new-glyph spine] top 0 fReverse
+				no-shape
+
+	glyph-block-export NarrowEArcKind
+	define [NarrowEArcKind arcKind] : if (arcKind === 2) 1 arcKind
 
 	define [SmallESerifedTerminalShape df top stroke hook tailSlab isClockwise cutTop cornerTop shortenCorner] : begin
 		local doSwash : !isClockwise && para.isItalic && (para.slopeAngle > 0)
@@ -81,6 +106,7 @@ glyph-block Letter-Latin-Lower-E : begin
 		local-parameter : styBot -- nothing
 		local-parameter : diag -- 0
 		local-parameter : shortenCorner -- true
+		local-parameter : arcKind -- 0
 
 		local tailSlab : if turned styTop styBot
 		local cw : turned && (tailSlab != nothing)
@@ -90,9 +116,10 @@ glyph-block Letter-Latin-Lower-E : begin
 		local rr : diag * 0.08 * top
 		local cutTop : Math.max (0.6 * stroke) : Math.min (hook + stroke) (yBarBottom + rr - 0.1 * stroke)
 		local cornerTop : Math.min cutTop (yBarBottom - [Math.abs rr] - 0.2 * stroke)
-		include : if diag
+		local bar : if diag
 			DiagonalHBar (df.leftSB + OX + stroke / 2 + bbd) (df.rightSB - OX) (yBarBottom + stroke / 2) (2 * rr) stroke
 			HBar.b ((df.leftSB + OX) + stroke / 2 + bbd) ((df.rightSB - OX) - stroke / 2) yBarBottom stroke
+		if (arcKind !== 2) : include bar
 		local path nothing
 		define [outline] : glyph-proc
 			set path : include : dispiro
@@ -100,9 +127,9 @@ glyph-block Letter-Latin-Lower-E : begin
 				flat (df.rightSB - OX) (yBarBottom + rr + [if diag (stroke / 2) 0]) [heading Upward]
 				curl (df.rightSB - OX) [Math.max (top - adb) (yBarBottom + rr + [if diag (stroke / 2) 0] + TINY)]
 				Arch.lhs top (sw -- stroke)
-				flatside.ld df.leftSB 0 top ada adb
+				EArcBody df top stroke ada adb arcKind false
 				SmallESerifedTerminalShape df top stroke hook tailSlab cw cutTop cornerTop shortenCorner
-		include : if (tailSlab === SLAB-VERTICAL-CUT) [CutArcTerminal [outline] df.rightSB (2 * cutTop) 0 stroke false false] [outline]
+		include : EBody [outline] df top stroke hook ada adb tailSlab cutTop arcKind false nothing [if (arcKind === 2) bar nothing]
 
 		include : SmallETerminalSerif df top stroke hook tailSlab cw
 
@@ -124,6 +151,7 @@ glyph-block Letter-Latin-Lower-E : begin
 		local-parameter : styBot -- nothing
 		local-parameter : diag -- 0
 		local-parameter : shortenCorner -- true
+		local-parameter : arcKind -- 0
 
 		local tailSlab : if turned styTop styBot
 		local ccw : turned && (tailSlab != nothing)
@@ -133,17 +161,18 @@ glyph-block Letter-Latin-Lower-E : begin
 		local rr : diag * 0.08 * top
 		local cutTop : Math.max (0.6 * stroke) : Math.min (hook + stroke) (yBarBottom - rr - 0.1 * stroke)
 		local cornerTop : Math.min cutTop (yBarBottom - [Math.abs rr] - 0.2 * stroke)
-		include : if diag
+		local bar : if diag
 			DiagonalHBar (df.leftSB + OX) (df.rightSB - OX - stroke / 2) (yBarBottom + stroke / 2) (2 * rr) stroke
 			HBar.b ((df.leftSB + OX) + stroke / 2) ((df.rightSB - OX) - stroke / 2) yBarBottom stroke
+		if (arcKind !== 2) : include bar
 		define [outline] : dispiro
 			widths.rhs stroke
 			flat (df.leftSB + OX) (yBarBottom - rr + [if diag (stroke / 2) 0]) [heading Upward]
 			curl (df.leftSB + OX) [Math.max (top - ada) (yBarBottom - rr + [if diag (stroke / 2) 0] + TINY)]
 			Arch.rhs top (sw -- stroke)
-			flatside.rd df.rightSB 0 top ada adb
+			EArcBody df top stroke ada adb arcKind true
 			RevSmallESerifedTerminalShape df top stroke hook tailSlab ccw cutTop cornerTop shortenCorner
-		include : if (tailSlab === SLAB-VERTICAL-CUT) [CutArcTerminal [outline] df.leftSB (2 * cutTop) 0 stroke true false] [outline]
+		include : EBody [outline] df top stroke hook ada adb tailSlab cutTop arcKind true nothing [if (arcKind === 2) bar nothing]
 
 		include : RevSmallETerminalSerif df top stroke hook tailSlab ccw
 
@@ -162,6 +191,7 @@ glyph-block Letter-Latin-Lower-E : begin
 		local-parameter : styTop -- nothing
 		local-parameter : styBot -- nothing
 		local-parameter : shortenCorner -- true
+		local-parameter : arcKind -- 0
 
 		local tailSlab : if turned styTop styBot
 		local cw : turned && (tailSlab != nothing)
@@ -181,9 +211,9 @@ glyph-block Letter-Latin-Lower-E : begin
 				archv
 				g4 ((df.rightSB - OX) - 0.5 * (df.width / HalfUPM) * extraCurliness) [YSmoothMidR top yBarBottom ada2 adb2]
 				Arch.lhs top (sw -- stroke)
-				flatside.ld df.leftSB 0 top ada adb
+				EArcBody df top stroke ada adb arcKind false
 				SmallESerifedTerminalShape df top stroke hook tailSlab cw cutTop cutTop shortenCorner
-		include : if (tailSlab === SLAB-VERTICAL-CUT) [CutArcTerminal [outline] df.rightSB (2 * cutTop) 0 stroke false false] [outline]
+		include : EBody [outline] df top stroke hook ada adb tailSlab cutTop arcKind false yBarBottom nothing
 
 		include : SmallETerminalSerif df top stroke hook tailSlab cw
 
@@ -204,6 +234,7 @@ glyph-block Letter-Latin-Lower-E : begin
 		local-parameter : styTop -- nothing
 		local-parameter : styBot -- nothing
 		local-parameter : shortenCorner -- true
+		local-parameter : arcKind -- 0
 
 		local tailSlab : if turned styTop styBot
 		local ccw : turned && (tailSlab != nothing)
@@ -221,9 +252,9 @@ glyph-block Letter-Latin-Lower-E : begin
 			archv
 			g4 (df.leftSB + OX) [YSmoothMidL top yBarBottom ada2 adb2]
 			Arch.rhs top (sw -- stroke)
-			flatside.rd df.rightSB 0 top ada adb
+			EArcBody df top stroke ada adb arcKind true
 			RevSmallESerifedTerminalShape df top stroke hook tailSlab ccw cutTop cutTop shortenCorner
-		include : if (tailSlab === SLAB-VERTICAL-CUT) [CutArcTerminal [outline] df.leftSB (2 * cutTop) 0 stroke true false] [outline]
+		include : EBody [outline] df top stroke hook ada adb tailSlab cutTop arcKind true yBarBottom nothing
 
 		include : RevSmallETerminalSerif df top stroke hook tailSlab ccw
 
@@ -289,6 +320,7 @@ glyph-block Letter-Latin-Lower-E : begin
 		local-parameter : styBot -- nothing
 		local-parameter : fDown -- false
 		local-parameter : diag -- 0
+		local-parameter : arcKind -- 0
 
 		local gap : 0.375 * (df.rightSB - df.leftSB) - [HSwToV : 0.25 * stroke] + stroke / 16
 		local subDf : DivFrame [Math.min ((df.width - gap) / Width) (0.75 * df.adws)] 2
@@ -302,6 +334,7 @@ glyph-block Letter-Latin-Lower-E : begin
 			styTop -- styTop
 			styBot -- styBot
 			diag -- diag
+			arcKind -- [NarrowEArcKind arcKind]
 		if fDesc : begin
 			local desc : (-LongVJut) + QuarterStroke
 			include : ExtendBelowBaseAnchors desc
@@ -370,7 +403,12 @@ glyph-block Letter-Latin-Lower-E : begin
 		diagonalCrossbarFallingVerticalCut {SmallEShape RevSmallEShape SLAB-VERTICAL-CUT (-1)}
 		diagonalCrossbarFallingDiagonalCut {SmallEShape RevSmallEShape SLAB-DIAGONAL-CUT (-1)}
 
-	foreach {suffix {Body RevBody tailSlab diag}} [Object.entries SmallEConfig] : do
+	foreach cfg {SmallEConfig SchwaConfig} : do
+		foreach {suffix {body revBody slab diag}} [Object.entries cfg] : do
+			set cfg.[joinCamel 'roundBody' suffix] : list body revBody slab diag 1
+			set cfg.[joinCamel 'diamondBody' suffix] : list body revBody slab diag 2
+
+	foreach {suffix {Body RevBody tailSlab diag arcKind}} [Object.entries SmallEConfig] : do
 		create-glyph "e.\(suffix)" : glyph-proc
 			include : MarkSet.e
 			include : Body [DivFrame 1] XH
@@ -379,6 +417,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				adb -- SmallArchDepthB
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- arcKind
 
 		create-glyph "eNotch.\(suffix)" : glyph-proc
 			include : MarkSet.e
@@ -388,6 +427,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				adb -- SmallArchDepthB
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- arcKind
 			local sw : AdviceStroke 4
 			local ry : Math.min (lastKnot.y - sw) [mix 0 XH 0.08]
 			local rx : Math.min ry
@@ -406,6 +446,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				adb -- SmallArchDepthB
 				styBot -- SLAB-CLASSICAL
 				diag -- diag
+				arcKind -- arcKind
 			include : RetroflexHook.r
 				x -- RightSB
 				y -- 0
@@ -419,6 +460,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				adb -- SmallArchDepthB
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- arcKind
 
 		create-glyph "eBar.\(suffix)" : glyph-proc
 			include [refer-glyph "e.\(suffix)"] AS_BASE ALSO_METRICS
@@ -437,6 +479,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				styTop -- tailSlab
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- arcKind
 		create-glyph "cyrl/abk/che.\(suffix)" : glyph-proc
 			local df : include abkCheDf
 			include : df.markSet.e
@@ -447,6 +490,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				styTop -- tailSlab
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- arcKind
 		create-glyph "cyrl/abk/CheDescender.\(suffix)" : glyph-proc
 			local df : include abkCheDf
 			include : df.markSet.capDesc
@@ -457,6 +501,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				styTop -- tailSlab
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- arcKind
 		create-glyph "cyrl/abk/cheDescender.\(suffix)" : glyph-proc
 			local df : include abkCheDf
 			include : df.markSet.p
@@ -467,6 +512,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				styTop -- tailSlab
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- arcKind
 
 		create-glyph "eFlourish.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleM 3
@@ -483,6 +529,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				pyBarAdj -- 0
 				styBot -- tailSlab
 				diag -- diag
+				arcKind -- [NarrowEArcKind arcKind]
 			local shift : df.width - subDf.width
 			include : Translate shift 0
 			local yBarTop : [mix 0 XH DesignParameters.eBarPos] + stroke / 2
@@ -505,7 +552,7 @@ glyph-block Letter-Latin-Lower-E : begin
 	define rhoticDf : DivFrame para.advanceScaleM 1
 	alias 'schwa.UPPH' null 'turne'
 
-	foreach {suffix {Body RevBody terminalSlab diag}} [Object.entries SchwaConfig] : do
+	foreach {suffix {Body RevBody terminalSlab diag arcKind}} [Object.entries SchwaConfig] : do
 
 		DefineSelectorGlyph 'Schwa' suffix [DivFrame 1] 'capital'
 		DefineSelectorGlyph 'schwa' suffix [DivFrame 1] 'e'
@@ -523,6 +570,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				turned -- true
 				diag -- diag
 				styTop -- terminalSlab
+				arcKind -- arcKind
 
 		create-glyph "schwa.\(suffix)" : glyph-proc
 			set-width 0
@@ -534,6 +582,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				turned -- true
 				diag -- diag
 				styTop -- terminalSlab
+				arcKind -- arcKind
 
 		create-glyph "schwaRhoticHook.\(suffix)" : glyph-proc
 			set-width 0
@@ -548,6 +597,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				turned -- true
 				diag -- diag
 				styTop -- terminalSlab
+				arcKind -- [NarrowEArcKind arcKind]
 			include : RhoticHookShape (subDf.rightSB - [HSwToV : 1.25 * markFine]) rhoticDf.width [mix XH 0 DesignParameters.eBarPos] [mix 0 XH 0.2]
 
 		create-glyph "schwaRetroflexHook.\(suffix)" : glyph-proc
@@ -563,6 +613,7 @@ glyph-block Letter-Latin-Lower-E : begin
 				turned -- true
 				diag -- diag
 				styTop -- terminalSlab
+				arcKind -- [NarrowEArcKind arcKind]
 			include : let [fine : Math.min stroke : rhoticDf.adviceStroke 3] : RetroflexHook.r
 				x -- [mix [Math.max RightSB : subDf.rightSB + [HSwToV : RetroflexHook.Sw fine]] rhoticDf.width 0.5]
 				y -- 0

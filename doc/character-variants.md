@@ -8,7 +8,9 @@ When both upright and italic `a` use a single-storey design, the forced
 double-storey forms follow the selected `e` hook.
 
 The `e`, `lower-schwa`, and `capital-schwa` selectors include vertical- and
-diagonal-cut hooks. The `g` selector offers both cuts on single-storey and
+diagonal-cut hooks. Their `round-body` and `diamond-body` outer arcs are
+independent of the crossbar and terminal, for example
+`diamond-body-flat-crossbar-flat-hooked`. The `g` selector offers both cuts on single-storey and
 open or disjoint double-storey designs.
 The `ampersand` selector offers both cuts on upper-open and Et top hooks,
 including upper-open tops combined with Et bottom variants.

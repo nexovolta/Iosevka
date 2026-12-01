@@ -285,9 +285,9 @@ glyph-block Letter-Cyrillic-Iotated : begin
 					include : IotatedEShape false true df XH SmallArchDepthA SmallArchDepthB diag
 
 	do 'Latin iotated e'
-		glyph-block-import Letter-Latin-Lower-E : SmallEConfig
+		glyph-block-import Letter-Latin-Lower-E : SmallEConfig NarrowEArcKind
 
-		foreach {suffix {body revbody tailSlab diag}} [Object.entries SmallEConfig] : do
+		foreach {suffix {body revbody tailSlab diag arcKind}} [Object.entries SmallEConfig] : do
 			create-glyph "latn/eIotated.\(suffix)" : glyph-proc
 				define df : include : DivFrame para.advanceScaleM 3
 				include : df.markSet.e
@@ -305,6 +305,7 @@ glyph-block Letter-Cyrillic-Iotated : begin
 						adb -- (SmallArchDepthB * 0.75 * df.adws)
 						styBot -- tailSlab
 						diag -- diag
+						arcKind -- [NarrowEArcKind arcKind]
 
 				include : Iotation.full df XH (((subDf.leftSB + OX) + [HSwToV : 0.5 * sw]) + shift) (XH / 2) (swRef -- sw) (serifType -- [IotationSerifFromSelector 'cyrl/yu'])
 
@@ -315,10 +316,10 @@ glyph-block Letter-Cyrillic-Iotated : begin
 	select-variant 'latn/eIotated' 0xAB61 (follow -- 'e')
 
 	do 'Latin ie digraph'
-		glyph-block-import Letter-Latin-Lower-E : SmallEConfig
+		glyph-block-import Letter-Latin-Lower-E : SmallEConfig NarrowEArcKind
 		glyph-block-import Letter-Latin-Lower-I
 
-		foreach {suffix {body revbody tailSlab diag}} [Object.entries SmallEConfig] : do
+		foreach {suffix {body revbody tailSlab diag arcKind}} [Object.entries SmallEConfig] : do
 			create-glyph "latn/ie/base.\(suffix)" : glyph-proc
 				define df : include : DivFrame para.advanceScaleM 3
 				include : df.markSet.e
@@ -335,6 +336,7 @@ glyph-block Letter-Cyrillic-Iotated : begin
 						adb -- (SmallArchDepthB * 0.75 * df.adws)
 						styBot -- tailSlab
 						diag -- diag
+						arcKind -- [NarrowEArcKind arcKind]
 				include : refer-glyph 'ie/i'
 				include : HBar.m subI.middle (((subDf.leftSB + OX) + [HSwToV : 0.5 * sw]) + shift) (XH / 2) sw
 				set-base-anchor 'above' subI.middle XH

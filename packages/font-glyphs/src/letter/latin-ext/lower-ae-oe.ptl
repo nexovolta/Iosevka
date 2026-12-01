@@ -126,12 +126,12 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 				yend -- (XH - [ArchDepthAClamped XH 0 subDf.smallArchDepthA subDf.smallArchDepthB] + O)
 
 	do 'e subglyphs'
-		glyph-block-import Letter-Latin-Lower-E : SchwaConfig
+		glyph-block-import Letter-Latin-Lower-E : SchwaConfig NarrowEArcKind
 
 		define df : DivFrame para.advanceScaleMM 3
 		define {subDf shift} : SubDfAndShift 1 df OX
 
-		foreach {suffix {body revbody tailSlab diag}} [Object.entries SchwaConfig] : do
+		foreach {suffix {body revbody tailSlab diag arcKind}} [Object.entries SchwaConfig] : do
 			create-glyph "ae/e.\(suffix)" : glyph-proc
 				set-width 0
 				set-mark-anchor 'cvDecompose' 0 0
@@ -143,6 +143,7 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 						adb -- subDf.smallArchDepthB
 						styBot -- tailSlab
 						diag -- diag
+						arcKind -- [NarrowEArcKind arcKind]
 
 			create-glyph "aInve/inve.\(suffix)" : glyph-proc
 				set-width 0
@@ -156,6 +157,7 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 						styBot -- tailSlab
 						turned -- true
 						diag -- diag
+						arcKind -- [NarrowEArcKind arcKind]
 
 	do 'u subglyphs'
 		glyph-block-import Letter-Shared-Shapes : uBowl
