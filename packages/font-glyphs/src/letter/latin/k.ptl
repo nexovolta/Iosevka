@@ -152,14 +152,16 @@ glyph-block Letter-Latin-K : begin
 				y -- 0
 				jut -- Jut
 
-		export : define [Straight fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs] : glyph-proc
+		export : define [Straight fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs] : StraightImpl false fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs
+		export : define [AsymmetricBottom fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs] : StraightImpl true fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs
+		define [StraightImpl fAsymmetric fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs] : glyph-proc
 			local fine : [AdviceStroke 3.5] * (stroke / Stroke)
 			local ox : KOvershootX slabLegs true top stroke
 			local kshLeft : left + [KBalance slabLT true]
 			local kshRightBot : right + [KBalanceRight slabLegs true]
 			local kshRightTop : if fHookRight (kshRightBot - HookX * 0.5 + [HSwToV : 0.5 * stroke]) kshRightBot
 
-			local yAttach1 : [mix 0 top 0.42] - stroke
+			local yAttach1 : if fAsymmetric (-stroke) : [mix 0 top 0.42] - stroke
 			local yAttach2 : [mix 0 top 0.72] + stroke
 
 			set-base-anchor 'overlay' [mix left right 0.5] (top / 2)
@@ -182,18 +184,23 @@ glyph-block Letter-Latin-K : begin
 					HalfRectTriangle (kshRightBot - ox - TINY) 0 (kshLeft + stroke - TINY) yAttach2
 
 			if (!fHookRight) : set-base-anchor 'armOverlay' [mix kshLeft kshRightTop : StrokeWidthBlend 0.5 0.65] [mix yAttach1 top : StrokeWidthBlend 0.5 0.7]
-			set-base-anchor 'legOverlay' [mix kshLeft kshRightBot : StrokeWidthBlend 0.5 0.65] [mix yAttach2 0 : StrokeWidthBlend 0.5 0.7]
+			if fAsymmetric
+			: then : begin
+				local slashMix : Math.min 0.8 (1 - (0.7 * markExtend + OverlayStroke) / yAttach2)
+				set-base-anchor 'legOverlay' [mix (kshLeft + stroke) (kshRightBot - ox) slashMix] [mix yAttach2 0 slashMix]
+			: else : set-base-anchor 'legOverlay' [mix kshLeft kshRightBot : StrokeWidthBlend 0.5 0.65] [mix yAttach2 0 : StrokeWidthBlend 0.5 0.7]
 
 			include : union
 				new-glyph : glyph-proc
 					if fHookRight
 					: then : begin
 						define kHookRightMix 0.5
-						include : tagged 'strokeRT' : dispiro
+						local hookedStroke : dispiro
 							widths.rhs stroke
 							straight.left.start (kshRightBot + [if [HasRtSerif slabLegs] SideJut 0] - TanSlope * stroke) (top - stroke)
 							flat [mix (kshRightTop - ox) (kshLeft + stroke) kHookRightMix] [mix top yAttach1 kHookRightMix] [widths.rhs : mix stroke fine kHookRightMix]
 							curl (kshLeft + stroke) yAttach1 [widths.rhs fine]
+						include : tagged 'strokeRT' : if fAsymmetric [intersection [MaskAbove 0] hookedStroke] hookedStroke
 					: else : include : tagged 'strokeRT' : intersection
 						TopMask.forStroke 0
 						dispiro
@@ -318,17 +325,28 @@ glyph-block Letter-Latin-K : begin
 						maskRT	 -- TopSerifMask
 						maskRB	 -- BotSerifMask
 
-		export : define [InverseConnected fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+		export : define [InverseConnected fHookRight left right stroke top slabLT slabLegs attachment] : InverseImpl false fHookRight left right stroke top slabLT slabLegs attachment
+		export : define [AsymmetricTop fHookRight left right stroke top slabLT slabLegs attachment] : InverseImpl true fHookRight left right stroke top slabLT slabLegs attachment
+		define [InverseImpl fAsymmetric fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
 			local fine : [AdviceStroke 3.5] * (stroke / Stroke)
 			local ox : KOvershootX slabLegs true top stroke
 			local kshLeft : left + [KBalance slabLT true]
 			local kshRightBot : right + [KBalanceRight slabLegs true]
 			local kshRightTop : if fHookRight (kshRightBot - HookX * 0.5 + [HSwToV : 0.5 * stroke]) kshRightBot
-			local yAttach1 : [mix 0 top 0.42] - stroke
+			local yAttach1 : if fAsymmetric (-stroke) : [mix 0 top 0.42] - stroke
 			local yAttach2 : [mix 0 top 0.72] + stroke
+			local kshRightSerifs : right + [KBalanceRight SLAB-BR true]
+			define [TopSerifMask] : glyph-proc
+				include : HalfRectTriangle (kshRightBot - ox - TINY) 0 (kshLeft + stroke - TINY) yAttach2
+				include : FlipAround [mix left right 0.5] (top / 2) 1 (-1)
+			define [BottomSerifMask] : glyph-proc
+				include : intersection
+					Rect top 0 kshLeft : if [HasRtSerif slabLegs] (kshRightSerifs - 0.1 + SideJut - TanSlope * Stroke) VERY-FAR
+					HalfRectTriangle (kshRightTop - ox - TINY) top (kshLeft + stroke - TINY) yAttach1
+				include : FlipAround [mix left right 0.5] (top / 2) 1 (-1)
 			include : union
 				new-glyph : glyph-proc
-					include : KLegs.Straight false left right stroke top slabLT slabLegs null true
+					include : [if fAsymmetric KLegs.AsymmetricBottom KLegs.Straight] false left right stroke top slabLT slabLegs null true
 					include : FlipAround [mix left right 0.5] (top / 2) 1 (-1)
 					if fHookRight : eject-contour 'strokeRB'
 				if fHookRight
@@ -353,11 +371,17 @@ glyph-block Letter-Latin-K : begin
 						swRef -- stroke
 						fStraightBar -- true
 						attachment -- attachment
+						maskRT -- [if fAsymmetric TopSerifMask no-shape]
+						maskRB -- [if fAsymmetric BottomSerifMask no-shape]
 			set-base-anchor 'overlay' [mix left right 0.5] (top / 2)
 			set-base-anchor 'strike' [mix left right 0.5] (top / 2)
 			set-base-anchor 'trailing' (kshRightBot - ox) 0
-			if (!fHookRight) : set-base-anchor 'armOverlay' [mix kshLeft kshRightTop : StrokeWidthBlend 0.5 0.65] [mix yAttach1 top : StrokeWidthBlend 0.5 0.7]
-			set-base-anchor 'legOverlay' [mix kshLeft kshRightBot : StrokeWidthBlend 0.5 0.65] [mix yAttach2 0 : StrokeWidthBlend 0.5 0.7]
+			if (!fHookRight) : set-base-anchor 'armOverlay' [mix kshLeft kshRightTop : StrokeWidthBlend 0.5 0.65] : if fAsymmetric (top - [mix yAttach2 0 : StrokeWidthBlend 0.5 0.7]) [mix yAttach1 top : StrokeWidthBlend 0.5 0.7]
+			if fAsymmetric
+			: then : begin
+				local slashMix : Math.min 0.8 (1 - (0.7 * markExtend + OverlayStroke) / (top - yAttach1))
+				set-base-anchor 'legOverlay' [mix (kshLeft + stroke) (kshRightBot - ox) slashMix] (top - [mix yAttach1 top slashMix])
+			: else : set-base-anchor 'legOverlay' [mix kshLeft kshRightBot : StrokeWidthBlend 0.5 0.65] [mix yAttach2 0 : StrokeWidthBlend 0.5 0.7]
 
 		export : define [RoundedConnected fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
 			local fine : [AdviceStroke 3.5] * (stroke / Stroke)
@@ -736,6 +760,8 @@ glyph-block Letter-Latin-K : begin
 		object # body
 			straight KLegs.Straight
 			curly KLegs.Curly
+			asymmetricBottom KLegs.AsymmetricBottom
+			asymmetricTop KLegs.AsymmetricTop
 			symmetricTouching [KLegs.Symmetric 0]
 			symmetricConnected [KLegs.Symmetric [AdviceStroke 6]]
 			inverseConnected KLegs.InverseConnected
@@ -831,8 +857,11 @@ glyph-block Letter-Latin-K : begin
 				Math.min (0.4 * top) (top - run)
 			true (top / 2)
 		local alignJoin : [suffix.startsWith 'straight'] || [suffix.startsWith 'curly'] || [suffix.startsWith 'symmetric'] || [suffix.startsWith 'inverseConnected'] || [suffix.startsWith 'roundedConnected'] || [suffix.startsWith 'roundedTop'] || [suffix.startsWith 'roundedBottom']
-		local barCenter : if alignJoin [clamp TINY (top - TINY) yJoin] cy
-		local half : if alignJoin [Math.min ([CyrlVbLength top] / 2) barCenter (top - barCenter)] ([CyrlVbLength top] / 2)
+		local asymmetricBottom : suffix.startsWith 'asymmetricBottom'
+		local asymmetricTop : suffix.startsWith 'asymmetricTop'
+		local barHalf : Math.min ([CyrlVbLength top] / 2) (top / 2)
+		local barCenter : if asymmetricBottom barHalf : if asymmetricTop (top - barHalf) : if alignJoin [clamp TINY (top - TINY) yJoin] cy
+		local half : if (asymmetricBottom || asymmetricTop) barHalf : if alignJoin [Math.min ([CyrlVbLength top] / 2) barCenter (top - barCenter)] ([CyrlVbLength top] / 2)
 		include : VBar.r crotch (barCenter - half) (barCenter + half) barSw
 
 	# Attachment glyph used for Greek Kai Symbol
@@ -875,11 +904,21 @@ glyph-block Letter-Latin-K : begin
 
 		create-glyph "KStroke.\(suffix)" : glyph-proc
 			include [refer-glyph "K.\(suffix)"] AS_BASE ALSO_METRICS
-			include : LetterBarOverlay.l.in
-				x -- (SB + [KBalance slabLT fStraightBar])
+			local barLeft : SB + [KBalance slabLT fStraightBar]
+			local barTop : CAP - [if slabLT Stroke 0]
+			local bar : LetterBarOverlay.l.in
+				x -- barLeft
 				bot -- XH
-				top -- (CAP - [if slabLT Stroke 0])
+				top -- barTop
 				space -- {0 [mix SB RightSB 0.75]}
+			if (LegsImpl === KLegs.AsymmetricTop || LegsImpl === KLegs.AsymmetricBottom) : begin
+				local yHigh : [mix XH barTop 0.5] + OverlayStroke / 2
+				local yLow : [mix XH barTop 0.5] - OverlayStroke / 2
+				local endX : RightSB + [KBalanceRight slabLegs true] - [KOvershootX slabLegs true CAP Stroke]
+				local along : if (LegsImpl === KLegs.AsymmetricTop) (1 - yHigh / (CAP + Stroke)) ((yLow + Stroke) / (CAP + Stroke))
+				local xAtBar : mix (barLeft + Stroke) endX along
+				include : intersection [MaskLeft : Math.max (barLeft + [HSwToV Stroke]) (xAtBar - [HSwToV Stroke] - [HSwToV OverlayStroke])] bar
+			: else : include bar
 
 		create-glyph "KBar.\(suffix)" : glyph-proc
 			include [refer-glyph "K.\(suffix)"] AS_BASE ALSO_METRICS
@@ -917,7 +956,7 @@ glyph-block Letter-Latin-K : begin
 				eject-contour 'serifRT'
 				if slabLT : include : UpperKLTSerif CAP Stroke xBarLeft slabLT
 				if slabLB : include : UpperKLBSerif CAP Stroke xBarLeft slabLB
-			if (LegsImpl === KLegs.RoundedBottom || LegsImpl === KLegs.CurlyInverse)
+			if (LegsImpl === KLegs.RoundedBottom || LegsImpl === KLegs.CurlyInverse || LegsImpl === KLegs.AsymmetricTop || LegsImpl === KLegs.AsymmetricBottom)
 			: then : include [remove-holes : new-glyph Shape] AS_BASE
 			: else : include Shape
 
@@ -952,6 +991,8 @@ glyph-block Letter-Latin-K : begin
 		object # body
 			straight KLegs.Straight
 			curly KLegs.Curly
+			asymmetricBottom KLegs.AsymmetricBottom
+			asymmetricTop KLegs.AsymmetricTop
 			cursive KLegs.Cursive
 			cursiveTailed KLegs.CursiveTailed
 			symmetricTouching [KLegs.Symmetric 0]
@@ -1091,10 +1132,16 @@ glyph-block Letter-Latin-K : begin
 	select-variant 'cyrl/kaBashkir' 0x4A1
 	select-variant 'cyrl/kaHook' 0x4C4 (shapeFrom -- 'smcpK') (follow -- 'cyrl/kaHook')
 
-	derive-composites 'KSlash' 0xA742 'K' 'legSlashOver'
-	derive-composites 'kSlash' 0xA743 'k' 'legSlashOver'
-	derive-composites 'KStrokeSlash' 0xA744 'KStroke' 'legSlashOver'
-	derive-composites 'kStrokeSlash' 0xA745 'kStroke' 'legSlashOver'
+	define [DeriveKSlash target unicode source selector] : derive-multi-part-glyphs target unicode {source 'legSlashOver' 'legSlashOverShort'} : lambda [srcs gr] : glyph-proc
+		local {base mark shortMark} srcs
+		local shape : if (base === source) para.variantSelector.(selector) base
+		include [refer-glyph base] AS_BASE ALSO_METRICS
+		include [refer-glyph : if ([shape.includes 'asymmetricBottom'] || [shape.includes 'asymmetricTop']) shortMark mark]
+
+	DeriveKSlash 'KSlash' 0xA742 'K' 'K'
+	DeriveKSlash 'kSlash' 0xA743 'k' 'k'
+	DeriveKSlash 'KStrokeSlash' 0xA744 'KStroke' 'K'
+	DeriveKSlash 'kStrokeSlash' 0xA745 'kStroke' 'k'
 
 	derive-composites 'cyrl/KaAleut' 0x51E 'cyrl/Ka' 'aleutSlashOver'
 	derive-composites 'cyrl/kaAleut' 0x51F 'cyrl/ka' 'aleutSlashOver'

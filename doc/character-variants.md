@@ -34,6 +34,10 @@ Komi Sje also retains its independent `komi-hook` serif choices.
 The `capital-s` and `s` selectors offer a `straight-neck` body with
 independently selectable top and bottom terminals.
 
+Latin K and k, Cyrillic ka, and Cyrillic Zhe offer `asymmetric-bottom` and
+`asymmetric-top` bodies with serif choices. The long diagonal meets the bottom
+or top of the stem respectively.
+
 Capital K and the independent Cyrillic capital and lowercase ka selectors offer
 `rounded-top`, `rounded-bottom`, `rounded`, and `curly-inverse` bodies with
 serif choices. Their `rounded-connected` body uses cursive Zhe-style arms and

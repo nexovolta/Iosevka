@@ -55,10 +55,12 @@ glyph-block Letter-Cyrillic-Zhe : begin
 			define fine : ZheSw df
 			define fineK 0.1
 			if fSlab : begin
-				if (!fHalf) : include : HSerif.lt (df.leftSB + fine * fineK) top SideJut fine
-				include : HSerif.rt (df.rightSB - fine * fineK) top SideJut fine
-				if (!fHalf) : include : HSerif.lb (df.leftSB + fine * fineK) bot SideJut fine
-				if (!omitBottomRight) : include : HSerif.rb (df.rightSB - fine * fineK) bot SideJut fine
+				if (Legs !== RoundedLegs && Legs !== FullyRoundedLegs) : begin
+					if (!fHalf) : include : HSerif.lt (df.leftSB + fine * fineK) top SideJut fine
+					include : HSerif.rt (df.rightSB - fine * fineK) top SideJut fine
+				if (Legs !== RoundedBottomLegs && Legs !== FullyRoundedLegs) : begin
+					if (!fHalf) : include : HSerif.lb (df.leftSB + fine * fineK) bot SideJut fine
+					if (!omitBottomRight) : include : HSerif.rb (df.rightSB - fine * fineK) bot SideJut fine
 
 		define [SelectedSerif mode Legs fHalf df bot top] : glyph-proc
 			define fine : ZheSw df
@@ -93,12 +95,14 @@ glyph-block Letter-Cyrillic-Zhe : begin
 				refSw -- sw
 				sideJut -- SideJut
 
-		export : define [StraightLegs fSlab fHalf df bot top] : begin
+		export : define [StraightLegs fSlab fHalf df bot top] : StraightLegsImpl false fSlab fHalf df bot top
+		export : define [AsymmetricBottomLegs fSlab fHalf df bot top] : StraightLegsImpl true fSlab fHalf df bot top
+		define [StraightLegsImpl fAsymmetric fSlab fHalf df bot top] : begin
 			define fine : ZheSw df
 			define overshoot : Overshoot fSlab df
 
 			define attach1X : df.middle - [HSwToV : 0.5 * fine]
-			define attach1Y : [mix bot top 0.42] - fine
+			define attach1Y : if fAsymmetric (bot - fine) : [mix bot top 0.42] - fine
 			define attach2Y : [mix bot top 0.72] + fine
 
 			define [mask] : spiro-outline
@@ -177,6 +181,9 @@ glyph-block Letter-Cyrillic-Zhe : begin
 		export : define [ConnectingLegs fSlab fHalf df bot top] : ConnectedLegsImpl 0.60 fSlab fHalf df bot top
 		export : define [InverseStraightLegs fSlab fHalf df bot top] : remove-holes : new-glyph : glyph-proc
 			include : StraightLegs fSlab fHalf df bot top
+			include : FlipAround df.middle [mix bot top 0.5] 1 (-1)
+		export : define [AsymmetricTopLegs fSlab fHalf df bot top] : remove-holes : new-glyph : glyph-proc
+			include : AsymmetricBottomLegs fSlab fHalf df bot top
 			include : FlipAround df.middle [mix bot top 0.5] 1 (-1)
 		define [RoundedArcs fSlab fHalf df bot top] : begin
 			define fine : ZheSw df
@@ -305,6 +312,8 @@ glyph-block Letter-Cyrillic-Zhe : begin
 	define ZheConfig : object
 		straight {Zhe.StraightLegs SLAB SLAB}
 		curly {Zhe.CurlyLegs SLAB SLAB}
+		asymmetricBottom {Zhe.AsymmetricBottomLegs SLAB SLAB}
+		asymmetricTop {Zhe.AsymmetricTopLegs SLAB SLAB}
 		symmetricTouching {Zhe.TouchingLegs SLAB SLAB}
 		symmetricConnected {Zhe.ConnectingLegs SLAB SLAB}
 		straightInverse {Zhe.InverseStraightLegs SLAB SLAB}
@@ -319,6 +328,8 @@ glyph-block Letter-Cyrillic-Zhe : begin
 		object # body
 			straight Zhe.StraightLegs
 			straightInverse Zhe.InverseStraightLegs
+			asymmetricBottom Zhe.AsymmetricBottomLegs
+			asymmetricTop Zhe.AsymmetricTopLegs
 			curly Zhe.CurlyLegs
 			curlyInverse Zhe.InverseCurlyLegs
 			symmetricTouching Zhe.TouchingLegs
