@@ -116,14 +116,14 @@ glyph-block Letter-Latin-K : begin
 			if (!fHookRight) : set-base-anchor 'armOverlay' [mix bend outer 0.94] [mix mid top 0.58]
 			set-base-anchor 'legOverlay' [mix bend outer 0.94] [mix mid 0 0.58]
 			include : union
-				dispiro
+				tagged 'strokeRT' : dispiro
 					widths.center stroke
 					flat start mid [heading Rightward]
 					curl bend mid [heading Rightward]
 					archv
 					flat outer armTop [heading Upward]
 					curl outer (armTop + TINY) [heading Upward]
-				dispiro
+				tagged 'strokeRB' : dispiro
 					widths.center stroke
 					flat start mid [heading Rightward]
 					curl bend mid [heading Rightward]
@@ -383,7 +383,7 @@ glyph-block Letter-Latin-K : begin
 				set-base-anchor 'legOverlay' [mix (kshLeft + stroke) (kshRightBot - ox) slashMix] (top - [mix yAttach1 top slashMix])
 			: else : set-base-anchor 'legOverlay' [mix kshLeft kshRightBot : StrokeWidthBlend 0.5 0.65] [mix yAttach2 0 : StrokeWidthBlend 0.5 0.7]
 
-		export : define [RoundedConnected fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+		export : define [RoundedConnected fHookRight left right stroke top slabLT slabLegs attachment extendLower] : glyph-proc
 			local fine : [AdviceStroke 3.5] * (stroke / Stroke)
 			local ox : KOvershootX slabLegs true top stroke
 			local kshLeft : left + [KBalance slabLT true]
@@ -394,7 +394,8 @@ glyph-block Letter-Latin-K : begin
 			local xLeftTop : kshLeft + [HSwToV stroke]
 			local xRightBottom : kshRightBot - 2 * OX
 			local visRun : Math.max TINY (xArc - xLeftTop)
-			local yJoin : Math.min (0.4 * top) (top - visRun)
+			# The hooked rounded-bottom arm must meet the hook's shoulder.
+			local yJoin : if extendLower (0.5 * top) : Math.min (0.4 * top) (top - visRun)
 			local xArcStart : xLeftTop + TINY
 
 			set-base-anchor 'overlay' [mix left right 0.5] (top / 2)
@@ -473,7 +474,7 @@ glyph-block Letter-Latin-K : begin
 							if [HasRtInner slabLegs] : include : HSerif.lt xArc top SideJut stroke
 							if [HasRtOuter slabLegs] : include : HSerif.rt (xArc + stemInk) top SideJut stroke
 
-		export : define [RoundedBottom fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+		export : define [RoundedBottom fHookRight left right stroke top slabLT slabLegs attachment extendUpper] : glyph-proc
 			local ox : KOvershootX slabLegs true top stroke
 			local kshLeft : left + [KBalance slabLT true]
 			local kshRight : right + [KBalanceRight slabLegs true]
@@ -485,7 +486,7 @@ glyph-block Letter-Latin-K : begin
 			local fine : [AdviceStroke 3.5] * (stroke / Stroke)
 			local hookTop : kshRight - HookX * 0.5 + [HSwToV : 0.5 * stroke]
 			include : new-glyph : glyph-proc
-				include : KLegs.RoundedConnected false left right stroke top slabLT 0 null
+				include : KLegs.RoundedConnected false left right stroke top slabLT 0 null extendUpper
 				include : FlipAround [mix left right 0.5] (top / 2) 1 (-1)
 				if fHookRight : eject-contour 'strokeRB'
 			if fHookRight : include : dispiro
@@ -938,6 +939,61 @@ glyph-block Letter-Latin-K : begin
 			include : MarkSet.e
 			include : KBaseShape Stroke XH
 
+		define [KaHookShape top] : glyph-proc
+			local xBarLeft : SB + [KBalance slabLT fStraightBar]
+			local legs : new-glyph : LegsImpl false SB RightSB Stroke top slabLT [maskOffBits slabLegs SLAB-BR]
+			local upper : new-glyph : glyph-proc
+				if (LegsImpl === KLegs.CursiveConnected || LegsImpl === KLegs.CursiveConnectedHook)
+				: then : include : intersection legs [MaskAbove (top / 2)]
+				: else : begin
+					# The asymmetric lower diagonal clips this arm; extend it back to the hook.
+					if (LegsImpl === KLegs.AsymmetricTop)
+					: then : include : KLegs.InverseConnected false SB RightSB Stroke top slabLT [maskOffBits slabLegs SLAB-BR]
+					: else : if (LegsImpl === KLegs.RoundedBottom)
+						include : KLegs.RoundedBottom false SB RightSB Stroke top slabLT [maskOffBits slabLegs SLAB-BR] null true
+						begin : include legs
+					eject-contour : if ([suffix.startsWith 'roundedBottom'] || [suffix.startsWith 'curlyInverse'] || [suffix.startsWith 'inverseConnected'] || [suffix.startsWith 'asymmetricTop']) 'strokeRT' 'strokeRB'
+			# Keep the long asymmetric diagonal, but end other arms at the hook shoulder.
+			local topArm : if (LegsImpl === KLegs.AsymmetricBottom)
+				begin upper
+				intersection upper [MaskAbove (top / 2)]
+			local legacyHook : new-glyph : glyph-proc
+				include : [KLegs.Symmetric [AdviceStroke 6] Descender] false SB RightSB Stroke top slabLT 0
+				eject-contour 'strokeRT'
+			if legs.baseAnchors.overlay : set currentGlyph.baseAnchors.overlay legs.baseAnchors.overlay
+			if legs.baseAnchors.strike : set currentGlyph.baseAnchors.strike legs.baseAnchors.strike
+			if legs.baseAnchors.armOverlay : set currentGlyph.baseAnchors.armOverlay legs.baseAnchors.armOverlay
+			include : VBar.l xBarLeft 0 top Stroke
+			if (LegsImpl === KLegs.AsymmetricBottom)
+			: then : begin
+				# Keep the hook on the outer side of the long upper diagonal.
+				local xStart : xBarLeft + [HSwToV : 0.5 * Stroke]
+				local xEnd : RightSB + [KBalanceRight [maskOffBits slabLegs SLAB-BR] true] - [KOvershootX [maskOffBits slabLegs SLAB-BR] true top Stroke] - [HSwToV : 0.5 * Stroke]
+				local hook : intersection legacyHook [MaskRightLine xStart (-Stroke) xEnd top 4]
+				include : difference topArm hook
+				include hook
+			: else : begin
+				include : difference topArm legacyHook
+				include legacyHook
+			if slabLT : include : UpperKLTSerif top Stroke xBarLeft slabLT
+			if slabLB : include : UpperKLBSerif top Stroke xBarLeft slabLB
+
+		create-glyph "KKaHook.\(suffix)" : glyph-proc
+			include : MarkSet.capital
+			local shape : new-glyph : KaHookShape CAP
+			local filled : remove-holes shape
+			set shape.geometry filled.geometry
+			include shape AS_BASE
+			include : ExtendBelowBaseAnchors Descender
+
+		create-glyph "smcpKKaHook.\(suffix)" : glyph-proc
+			include : MarkSet.e
+			local shape : new-glyph : KaHookShape XH
+			local filled : remove-holes shape
+			set shape.geometry filled.geometry
+			include shape AS_BASE
+			include : ExtendBelowBaseAnchors Descender
+
 		create-glyph "smcpKDescender.\(suffix)" : glyph-proc
 			include : MarkSet.e
 			include : KBaseShape Stroke XH CyrDescender
@@ -1109,7 +1165,7 @@ glyph-block Letter-Latin-K : begin
 	select-variant 'cyrl/KaVBar' 0x49C (shapeFrom -- 'KVBar') (follow -- 'cyrl/Ka')
 	select-variant 'cyrl/KaStroke' 0x49E (shapeFrom -- 'KStroke') (follow -- 'cyrl/Ka')
 	select-variant 'cyrl/KaBashkir' 0x4A0
-	select-variant 'cyrl/KaHook' 0x4C3 (shapeFrom -- 'K') (follow -- 'cyrl/KaHook')
+	select-variant 'cyrl/KaHook' 0x4C3 (shapeFrom -- 'KKaHook') (follow -- 'cyrl/KaHook')
 
 	select-variant 'k' 'k'
 	link-reduced-variant 'k/sansSerif' 'k' MathSansSerif
@@ -1130,7 +1186,7 @@ glyph-block Letter-Latin-K : begin
 	select-variant 'cyrl/kaVBar' 0x49D (shapeFrom -- 'smcpKVBar') (follow -- 'cyrl/ka')
 	select-variant 'cyrl/kaStroke' 0x49F (shapeFrom -- 'kStroke') (follow -- 'cyrl/ka')
 	select-variant 'cyrl/kaBashkir' 0x4A1
-	select-variant 'cyrl/kaHook' 0x4C4 (shapeFrom -- 'smcpK') (follow -- 'cyrl/kaHook')
+	select-variant 'cyrl/kaHook' 0x4C4 (shapeFrom -- 'smcpKKaHook') (follow -- 'cyrl/kaHook')
 
 	define [DeriveKSlash target unicode source selector] : derive-multi-part-glyphs target unicode {source 'legSlashOver' 'legSlashOverShort'} : lambda [srcs gr] : glyph-proc
 		local {base mark shortMark} srcs

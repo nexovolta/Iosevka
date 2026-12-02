@@ -37,6 +37,8 @@ independently selectable top and bottom terminals.
 Latin K and k, Cyrillic ka, and Cyrillic Zhe offer `asymmetric-bottom` and
 `asymmetric-top` bodies with serif choices. The long diagonal meets the bottom
 or top of the stem respectively.
+Cyrillic ka with hook (`Ӄӄ`) follows the corresponding ka's upper arm; its
+lower leg is replaced by a hook, without a bottom-right serif.
 
 Capital K and the independent Cyrillic capital and lowercase ka selectors offer
 `rounded-top`, `rounded-bottom`, `rounded`, and `curly-inverse` bodies with
