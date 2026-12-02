@@ -33,7 +33,7 @@ glyph-block Letter-Latin-S : begin
 
 	glyph-block-export AdviceSArchDepth
 	define [AdviceSArchDepth y sign _stroke] : begin
-		# Handle with extreme care.
+		# HANDLE WITH EXTREME CARE.
 		local stroke : fallback _stroke Stroke
 		local strokeFactor : stroke * [clamp 1 2 : linreg 126 1 137 1.025 stroke] * [clamp 0 1 : Math.sqrt : Width / HalfUPM]
 		local widthFactor : RightSB - SB
@@ -112,7 +112,7 @@ glyph-block Letter-Latin-S : begin
 		if ((!fReverse && xBot <= xTop) || (fReverse && xBot >= xTop)) : return nothing
 		return {topLeft topRight bottomLeft bottomRight halfWidth xTop xBot}
 
-	define [StraightenSStroke shape top bot stroke fReverse preserveTop preserveBottom] : begin
+	define [StraightenSStroke shape top bot stroke fReverse preserveTop preserveBottom bottomCut bottomReplacement] : begin
 		local original : new-glyph shape
 		local actualTop bot
 		local actualBot top
@@ -124,11 +124,16 @@ glyph-block Letter-Latin-S : begin
 		local upperBound : Math.min top actualTop
 		local yTop : mix lowerBound upperBound 0.75
 		local yBot : mix lowerBound upperBound 0.25
+		if (bottomCut !== nothing) : set yBot bottomCut
+		if (preserveTop !== nothing) : set yTop : Math.min yTop (preserveTop - TINY)
+		if (preserveBottom !== nothing) : set yBot : Math.max yBot (preserveBottom + TINY)
 		local join : SMeasureStraightJoin original yTop yBot stroke fReverse
-		# Heavy, narrow bowls can merge at the quarter-height cuts.
 		if (!join) : begin
 			set yTop : mix lowerBound upperBound 0.7
 			set yBot : mix lowerBound upperBound 0.3
+			if (bottomCut !== nothing) : set yBot bottomCut
+			if (preserveTop !== nothing) : set yTop : Math.min yTop (preserveTop - TINY)
+			if (preserveBottom !== nothing) : set yBot : Math.max yBot (preserveBottom + TINY)
 			set join : SMeasureStraightJoin original yTop yBot stroke fReverse
 		if (!join) : throw : new Error "Inverted straight S join at \(yTop), \(yBot), stroke \(stroke)"
 		local {topLeft topRight bottomLeft bottomRight halfWidth xTop xBot} join
@@ -136,30 +141,6 @@ glyph-block Letter-Latin-S : begin
 		local slope : (xBot - xTop) / (yBot - yTop)
 		local topInnerX : xTop + sign * halfWidth
 		local botInnerX : xBot - sign * halfWidth
-		local guard : Math.max 1 (stroke / 2)
-		local topCutX : if fReverse
-			begin ([Math.min topLeft topInnerX] - guard)
-			begin ([Math.max topRight topInnerX] + guard)
-		local botCutX : if fReverse
-			begin ([Math.max bottomRight botInnerX] + guard)
-			begin ([Math.min bottomLeft botInnerX] - guard)
-		local topHook : new-glyph : intersection original [MaskAbove yTop]
-			if fReverse [MaskLeft topCutX] [MaskRight topCutX]
-		local botHook : new-glyph : intersection original [MaskBelow yBot]
-			if fReverse [MaskRight botCutX] [MaskLeft botCutX]
-		if (preserveTop !== nothing) : begin
-			local y : preserveTop + 0.1
-			local terminal : new-glyph : intersection original [MaskAbove y]
-			local {left right} : SJoinEdges terminal y (!fReverse)
-			set topHook : union topHook : intersection original [MaskAbove (preserveTop - TINY)]
-				if fReverse [MaskLeft (right + 1)] [MaskRight (left - 1)]
-		if (preserveBottom !== nothing) : begin
-			local y : preserveBottom - 0.1
-			local terminal : new-glyph : intersection original [MaskBelow y]
-			local {left right} : SJoinEdges terminal y fReverse
-			set botHook : union botHook : intersection original [MaskBelow (preserveBottom + TINY)]
-				if fReverse [MaskRight (left - 1)] [MaskLeft (right + 1)]
-		local body : new-glyph : difference original topHook botHook
 		local topInner : if (sign * (topInnerX - [if fReverse topLeft topRight]) > 0.01)
 			SInnerJoin original topInnerX yTop slope 1
 			object [x topInnerX] [y yTop]
@@ -167,15 +148,13 @@ glyph-block Letter-Latin-S : begin
 			SInnerJoin original botInnerX yBot slope (-1)
 			object [x botInnerX] [y yBot]
 		return : union
-			intersection body [MaskAbove yTop]
-			intersection body [MaskBelow yBot]
+			intersection original [MaskAbove yTop]
+			if bottomReplacement bottomReplacement : intersection original [MaskBelow yBot]
 			spiro-outline
 				corner (xTop - sign * halfWidth) yTop
 				corner topInner.x topInner.y
 				corner (xBot + sign * halfWidth) yBot
 				corner botInner.x botInner.y
-			begin topHook
-			begin botHook
 
 	glyph-block-export SStrokeImpl
 	define [SStrokeImpl df top bot st sb stroke refSwEss _endStroke _unclipped _straightNeck] : begin
@@ -295,7 +274,18 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
-		return : if _straightNeck [StraightenSStroke clipped top bot stroke false [if (st === SLAB-NONE) (top - SHook) nothing] [if (sb === SLAB-NONE) (bot + SHook) nothing]] clipped
+		if _straightNeck : begin
+			if (sb === CURLY-TAIL) : begin
+				local fine : AdviceStroke2 3 4 XH df.adws
+				local loopJoin : bot + 0.15 * XH
+				local loop : dispiro
+					flat ((df.rightSB + OX) - SOBot) loopJoin [widths.rhs.heading stroke Downward]
+					CurlyTail.n fine bot (df.leftSB + SOBot) df.width (bot + 0.5 * fine)
+						yLoopTop -- (bot + 0.333 * XH + 0.125 * fine)
+						swBefore -- stroke
+				return : StraightenSStroke clipped top bot stroke false [if (st === SLAB-NONE) (top - SHook) nothing] nothing loopJoin [intersection loop clipped]
+			return : StraightenSStroke clipped top bot stroke false [if (st === SLAB-NONE) (top - SHook) nothing] [if (sb === SLAB-NONE) (bot + SHook) nothing]
+		return clipped
 
 	define [RevSmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
