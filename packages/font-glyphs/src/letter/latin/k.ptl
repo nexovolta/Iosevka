@@ -154,7 +154,7 @@ glyph-block Letter-Latin-K : begin
 
 		export : define [Straight fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs] : StraightImpl false fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs
 		export : define [AsymmetricBottom fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs] : StraightImpl true fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs
-		define [StraightImpl fAsymmetric fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs] : glyph-proc
+		define [StraightImpl fAsymmetric fHookRight left right stroke top slabLT slabLegs attachment omitLegSerifs extendBottom] : glyph-proc
 			local fine : [AdviceStroke 3.5] * (stroke / Stroke)
 			local ox : KOvershootX slabLegs true top stroke
 			local kshLeft : left + [KBalance slabLT true]
@@ -209,12 +209,14 @@ glyph-block Letter-Latin-K : begin
 							curl (kshLeft + stroke) yAttach1 [widths.rhs fine]
 					include : tagged 'strokeRB' : intersection
 						BottomMask.forStroke (-0.1)
-						spiro-outline
-							corner (kshLeft + stroke) 0
-							corner (kshLeft + stroke) (yAttach1 + 1)
-							corner (kshRightTop - ox - TINY) top
-							corner (kshRightBot - ox) top
-							corner (kshRightBot - ox) 0
+						if extendBottom
+							Rect top 0 (-VERY-FAR) VERY-FAR
+							spiro-outline
+								corner (kshLeft + stroke) 0
+								corner (kshLeft + stroke) (yAttach1 + 1)
+								corner (kshRightTop - ox - TINY) top
+								corner (kshRightBot - ox) top
+								corner (kshRightBot - ox) 0
 						dispiro
 							flat (kshRightBot - ox) 0 [widths.lhs stroke]
 							curl (kshLeft + stroke) yAttach2 [widths.lhs fine]
@@ -232,7 +234,7 @@ glyph-block Letter-Latin-K : begin
 						maskRT	 -- TopMask.forSerifs
 						maskRB	 -- BottomMask.forSerifs
 
-		export : define [Symmetric leadGap hookDepth] : function [fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+		export : define [Symmetric leadGap hookDepth hookShoulderRise] : function [fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
 			local fine : [AdviceStroke : if leadGap 3.5 3] * (stroke / Stroke)
 			local ox : KOvershootX slabLegs true top stroke
 
@@ -288,10 +290,10 @@ glyph-block Letter-Latin-K : begin
 							curl [mix (kshRight - ox) xAttach 2] [mix top yAttach 2] [widths.rhs fine]
 					if hookDepth
 					: then : include : tagged 'strokeRB' : dispiro
-						flat kshLeft (0.5 * top + stroke / 2) [widths.rhs.heading stroke Rightward]
-						curl [mix kshLeft right 0.5] (0.5 * top + stroke / 2)
+						flat kshLeft (0.5 * top + [fallback hookShoulderRise 0] + stroke / 2) [widths.rhs.heading stroke Rightward]
+						curl [mix kshLeft right 0.5] (0.5 * top + [fallback hookShoulderRise 0] + stroke / 2)
 						archv
-						flat right ([Math.max (0.5 * top - ArchDepthB) (hookDepth + Hook + TINY)] + stroke / 2)
+						flat right ([Math.max (0.5 * top + [fallback hookShoulderRise 0] - ArchDepthB) (hookDepth + Hook + TINY)] + stroke / 2)
 						curl right (hookDepth + Hook + stroke / 2)
 						arcvh
 						straight.left.end (right - HookX - [HSwToV : 0.5 * stroke]) hookDepth
@@ -325,9 +327,9 @@ glyph-block Letter-Latin-K : begin
 						maskRT	 -- TopSerifMask
 						maskRB	 -- BotSerifMask
 
-		export : define [InverseConnected fHookRight left right stroke top slabLT slabLegs attachment] : InverseImpl false fHookRight left right stroke top slabLT slabLegs attachment
+		export : define [InverseConnected fHookRight left right stroke top slabLT slabLegs attachment extendBottom] : InverseImpl false fHookRight left right stroke top slabLT slabLegs attachment extendBottom
 		export : define [AsymmetricTop fHookRight left right stroke top slabLT slabLegs attachment] : InverseImpl true fHookRight left right stroke top slabLT slabLegs attachment
-		define [InverseImpl fAsymmetric fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+		define [InverseImpl fAsymmetric fHookRight left right stroke top slabLT slabLegs attachment extendBottom] : glyph-proc
 			local fine : [AdviceStroke 3.5] * (stroke / Stroke)
 			local ox : KOvershootX slabLegs true top stroke
 			local kshLeft : left + [KBalance slabLT true]
@@ -346,7 +348,7 @@ glyph-block Letter-Latin-K : begin
 				include : FlipAround [mix left right 0.5] (top / 2) 1 (-1)
 			include : union
 				new-glyph : glyph-proc
-					include : [if fAsymmetric KLegs.AsymmetricBottom KLegs.Straight] false left right stroke top slabLT slabLegs null true
+					include : StraightImpl fAsymmetric false left right stroke top slabLT slabLegs null true extendBottom
 					include : FlipAround [mix left right 0.5] (top / 2) 1 (-1)
 					if fHookRight : eject-contour 'strokeRB'
 				if fHookRight
@@ -394,7 +396,6 @@ glyph-block Letter-Latin-K : begin
 			local xLeftTop : kshLeft + [HSwToV stroke]
 			local xRightBottom : kshRightBot - 2 * OX
 			local visRun : Math.max TINY (xArc - xLeftTop)
-			# The hooked rounded-bottom arm must meet the hook's shoulder.
 			local yJoin : if extendLower (0.5 * top) : Math.min (0.4 * top) (top - visRun)
 			local xArcStart : xLeftTop + TINY
 
@@ -641,7 +642,6 @@ glyph-block Letter-Latin-K : begin
 			if (!fHookRight) : set-base-anchor 'armOverlay' [mix left right 0.7] (top * 0.75)
 
 		export : define [CursiveConnectedHook fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
-			# Keep the connected upper arm and the descending hooked lower leg.
 			include : intersection [MaskAbove (top / 2)] : new-glyph : glyph-proc
 				include : CursiveConnected fHookRight left right stroke top slabLT 0 null
 			include : intersection [MaskBelow (top / 2)] : new-glyph : glyph-proc
@@ -883,7 +883,7 @@ glyph-block Letter-Latin-K : begin
 					curl 0 (0 - SideJut)
 				no-shape
 
-	# Main building
+	# Main build loop
 	foreach {suffix {LegsImpl {slabLT slabLB slabLegs}}} [pairs-of UpperKConfig] : do
 		define fStraightBar : LegsImpl !== KLegs.Curly && LegsImpl !== KLegs.CurlyInverse
 
@@ -946,19 +946,17 @@ glyph-block Letter-Latin-K : begin
 				if (LegsImpl === KLegs.CursiveConnected || LegsImpl === KLegs.CursiveConnectedHook)
 				: then : include : intersection legs [MaskAbove (top / 2)]
 				: else : begin
-					# The asymmetric lower diagonal clips this arm; extend it back to the hook.
 					if (LegsImpl === KLegs.AsymmetricTop)
-					: then : include : KLegs.InverseConnected false SB RightSB Stroke top slabLT [maskOffBits slabLegs SLAB-BR]
+					: then : include : KLegs.InverseConnected false SB RightSB Stroke top slabLT [maskOffBits slabLegs SLAB-BR] null true
 					: else : if (LegsImpl === KLegs.RoundedBottom)
 						include : KLegs.RoundedBottom false SB RightSB Stroke top slabLT [maskOffBits slabLegs SLAB-BR] null true
 						begin : include legs
 					eject-contour : if ([suffix.startsWith 'roundedBottom'] || [suffix.startsWith 'curlyInverse'] || [suffix.startsWith 'inverseConnected'] || [suffix.startsWith 'asymmetricTop']) 'strokeRT' 'strokeRB'
-			# Keep the long asymmetric diagonal, but end other arms at the hook shoulder.
 			local topArm : if (LegsImpl === KLegs.AsymmetricBottom)
 				begin upper
 				intersection upper [MaskAbove (top / 2)]
 			local legacyHook : new-glyph : glyph-proc
-				include : [KLegs.Symmetric [AdviceStroke 6] Descender] false SB RightSB Stroke top slabLT 0
+				include : [KLegs.Symmetric [AdviceStroke 6] Descender [if (LegsImpl === KLegs.AsymmetricTop) (0.03 * top) 0]] false SB RightSB Stroke top slabLT 0
 				eject-contour 'strokeRT'
 			if legs.baseAnchors.overlay : set currentGlyph.baseAnchors.overlay legs.baseAnchors.overlay
 			if legs.baseAnchors.strike : set currentGlyph.baseAnchors.strike legs.baseAnchors.strike
@@ -966,10 +964,14 @@ glyph-block Letter-Latin-K : begin
 			include : VBar.l xBarLeft 0 top Stroke
 			if (LegsImpl === KLegs.AsymmetricBottom)
 			: then : begin
-				# Keep the hook on the outer side of the long upper diagonal.
 				local xStart : xBarLeft + [HSwToV : 0.5 * Stroke]
 				local xEnd : RightSB + [KBalanceRight [maskOffBits slabLegs SLAB-BR] true] - [KOvershootX [maskOffBits slabLegs SLAB-BR] true top Stroke] - [HSwToV : 0.5 * Stroke]
-				local hook : intersection legacyHook [MaskRightLine xStart (-Stroke) xEnd top 4]
+				local shiftedHook : new-glyph : glyph-proc
+					include legacyHook
+					include : Ungizmo
+					include : Translate (0.08 * (RightSB - SB)) 0
+					include : Regizmo
+				local hook : intersection shiftedHook [MaskRightLine xStart (-Stroke) xEnd top 4]
 				include : difference topArm hook
 				include hook
 			: else : begin

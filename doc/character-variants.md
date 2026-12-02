@@ -32,7 +32,8 @@ Insular T and Komi Sje follow the corresponding `capital-c` or `c` body;
 Komi Sje also retains its independent `komi-hook` serif choices.
 
 The `capital-s` and `s` selectors offer a `straight-neck` body with
-independently selectable top and bottom terminals.
+independently selectable top and bottom terminals. Their retroflex-hook forms
+use the standard lower attachment regardless of the selected bottom terminal.
 
 Latin K and k, Cyrillic ka, and Cyrillic Zhe offer `asymmetric-bottom` and
 `asymmetric-top` bodies with serif choices. The long diagonal meets the bottom

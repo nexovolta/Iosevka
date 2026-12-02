@@ -112,7 +112,7 @@ glyph-block Letter-Latin-S : begin
 		if ((!fReverse && xBot <= xTop) || (fReverse && xBot >= xTop)) : return nothing
 		return {topLeft topRight bottomLeft bottomRight halfWidth xTop xBot}
 
-	define [StraightenSStroke shape top bot stroke fReverse] : begin
+	define [StraightenSStroke shape top bot stroke fReverse preserveTop preserveBottom] : begin
 		local original : new-glyph shape
 		local actualTop bot
 		local actualBot top
@@ -147,6 +147,18 @@ glyph-block Letter-Latin-S : begin
 			if fReverse [MaskLeft topCutX] [MaskRight topCutX]
 		local botHook : new-glyph : intersection original [MaskBelow yBot]
 			if fReverse [MaskRight botCutX] [MaskLeft botCutX]
+		if (preserveTop !== nothing) : begin
+			local y : preserveTop + 0.1
+			local terminal : new-glyph : intersection original [MaskAbove y]
+			local {left right} : SJoinEdges terminal y (!fReverse)
+			set topHook : union topHook : intersection original [MaskAbove (preserveTop - TINY)]
+				if fReverse [MaskLeft (right + 1)] [MaskRight (left - 1)]
+		if (preserveBottom !== nothing) : begin
+			local y : preserveBottom - 0.1
+			local terminal : new-glyph : intersection original [MaskBelow y]
+			local {left right} : SJoinEdges terminal y fReverse
+			set botHook : union botHook : intersection original [MaskBelow (preserveBottom + TINY)]
+				if fReverse [MaskRight (left - 1)] [MaskLeft (right + 1)]
 		local body : new-glyph : difference original topHook botHook
 		local topInner : if (sign * (topInnerX - [if fReverse topLeft topRight]) > 0.01)
 			SInnerJoin original topInnerX yTop slope 1
@@ -203,7 +215,7 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
-		return : if _straightNeck [StraightenSStroke clipped top bot stroke false] clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke false [if (st === SLAB-NONE) (top - Hook) nothing] [if (sb === SLAB-NONE) (bot + Hook) nothing]] clipped
 
 	define [RevSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
@@ -236,7 +248,7 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false false
-		return : if _straightNeck [StraightenSStroke clipped top bot stroke true] clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke true [if (st === SLAB-NONE) (top - Hook) nothing] [if (sb === SLAB-NONE) (bot + Hook) nothing]] clipped
 
 	define [SmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
@@ -283,7 +295,7 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
-		return : if _straightNeck [StraightenSStroke clipped top bot stroke false] clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke false [if (st === SLAB-NONE) (top - SHook) nothing] [if (sb === SLAB-NONE) (bot + SHook) nothing]] clipped
 
 	define [RevSmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
@@ -316,7 +328,7 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false false
-		return : if _straightNeck [StraightenSStroke clipped top bot stroke true] clipped
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke true [if (st === SLAB-NONE) (top - SHook) nothing] [if (sb === SLAB-NONE) (bot + SHook) nothing]] clipped
 
 	define [SStrokeAlt] : with-params [df top hook swStart swEnd oXLeftTop offsetLT offsetRB offsetC] : begin
 		define stroke : Math.max swStart swEnd
