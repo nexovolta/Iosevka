@@ -2,7 +2,6 @@ $$include '../../meta/macros.ptl'
 
 import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
 import [MathSansSerif] from '@iosevka/glyph/relation'
-import [Vec2] from '@iosevka/geometry/point'
 
 glyph-module
 
@@ -26,6 +25,31 @@ glyph-block Letter-Latin-Lower-A : begin
 	define HOOK-DIAGONAL-CUT 7
 	define CURVED-BAR-RISING 1
 	define CURVED-BAR-FALLING (-1)
+
+	define [ABarPart df stroke diag barTop reverse mask] : begin
+		local xBowl : mix df.leftSB df.rightSB 0.42
+		local xStem : df.rightSB - [HSwToV stroke] * 0.5
+		local xBarStart : xBowl - [HSwToV : 0.02 * stroke]
+		local delta : diag * 0.09 * XH
+		local shape : if mask
+			dispiro
+				widths.lhs (1.2 * stroke)
+				flat [Math.max (xBowl + TINY) : df.rightSB - [HSwToV stroke]] (barTop + 0.1 * stroke) [heading Leftward]
+				curl xBowl (barTop + 0.1 * stroke) [heading Leftward]
+			if (diag === CURVED-BAR-RISING || diag === CURVED-BAR-FALLING)
+				dispiro
+					flat xStem (barTop + delta) [widths.lhs.heading (0.55 * stroke) Leftward]
+					bezControls 0.35 0.55 0.6 1 8
+					flat xBarStart barTop [widths.lhs.heading stroke Leftward]
+				spiro-outline
+					corner xBarStart barTop
+					corner xStem (barTop + delta)
+					corner xStem (barTop + delta - 0.55 * stroke)
+					corner xBarStart (barTop - stroke)
+		return : if reverse
+			with-transform [ApparentTranslate (2 * df.middle) 0]
+				with-transform [ApparentScaleX (-1)] shape
+			begin shape
 
 	glyph-block-export DoubleStorey
 	define DoubleStorey : namespace
@@ -92,7 +116,7 @@ glyph-block Letter-Latin-Lower-A : begin
 			local shape : [HookAndBarT spiro-outline] df hookStyle y0 sw fine
 			return : if (hookStyle === HOOK-VERTICAL-CUT) [CutArcTerminal shape df.leftSB XH y0 sw true true] shape
 
-		define [ArcT sink] : function [df kind rise stroke fine bbd diag _barTop] : glyph-proc
+		define [ArcT sink] : function [df kind rise stroke fine bbd _barTop] : glyph-proc
 			local isMask : sink == spiro-outline
 			local barTop : fallback _barTop : [mix 0 XH DesignParameters.aBarPos] + stroke * (0.5 + DesignParameters.aBarStrokeAdj)
 			local ada : df.archDepthAOf (SmallArchDepth * 0.9) stroke
@@ -101,36 +125,18 @@ glyph-block Letter-Latin-Lower-A : begin
 			local adb2 : ArchDepthBOf (SmallArchDepth * DesignParameters.aBarPos)
 			local leftSlopeS : 0.1 * (df.width / HalfUPM)
 			local leftSlope : clamp (-1) (+1) (leftSlopeS - TanSlope)
-			local rr : [fallback diag 0] * 0.09 * XH
-			local xStart : df.rightSB - [HSwToV stroke] * 0.5
 			local xEnd : mix df.leftSB df.rightSB 0.42
-			local curved : diag === CURVED-BAR-RISING || diag === CURVED-BAR-FALLING
-			local arcTop : if curved [if (diag === CURVED-BAR-FALLING) barTop (barTop - 0.35 * rr)] (barTop - rr)
-			local normalX : (-0.385) * rr
-			local normalY : (-0.35) * (xStart - xEnd)
-			local normalLength : Math.max TINY : Math.hypot normalX normalY
 			include : sink
 				widths.lhs stroke
-				if (diag === CURVED-BAR-FALLING)
-					list
-						if isMask {[corner (df.rightSB + O) (barTop - adb2 - TINY)]} {}
-						OBarRight.arcStart (top -- barTop) (left -- df.leftSB) (right -- df.rightSB) (sw -- stroke) (fine -- (0.55 * stroke)) (ada -- ada2) (adb -- adb2)
-					if curved
-						list
-							[if isMask corner flat] [if isMask (df.rightSB + O) xStart] (barTop + 0.35 * rr) [heading : new Vec2 (normalX / normalLength) (normalY / normalLength)] [widths.lhs : 0.55 * stroke]
-							bezControls 0.35 0.55 0.6 1 8
-							flat xEnd (barTop - 0.35 * rr) [heading Leftward] [widths.lhs stroke]
-							archv
-						list
-							[if isMask corner flat] [if (rr && !isMask) xStart (df.rightSB + O)] (barTop + rr) [heading : if rr [new Vec2 (-2 * rr / [Math.hypot (xEnd - xStart) (2 * rr)]) ((xEnd - xStart) / [Math.hypot (xEnd - xStart) (2 * rr)])] Leftward]
-							curl xEnd (barTop - rr)
-							archv
-				g4 (df.leftSB + OX) ([YSmoothMidL arcTop 0 ada2 adb2] - [HSwToV leftSlopeS] * SmoothAdjust) [heading {.x (+HVContrast) .y (+leftSlope)}]
+				[if isMask corner flat] (df.rightSB + O) barTop [heading Leftward]
+				curl xEnd barTop
+				archv
+				g4 (df.leftSB + OX) ([YSmoothMidL barTop 0 ada2 adb2] - [HSwToV leftSlopeS] * SmoothAdjust) [heading {.x (+HVContrast) .y (+leftSlope)}]
 				match kind
 					0 : list
 						Arch.lhs 0 (sw -- stroke) (swAfter -- fine)
 						flat (df.rightSB - bbd - [HSwToV : stroke - fine]) [Math.min (barTop - TINY - [HSwToV : Math.abs : fine * TanSlope]) (0 + ada)] [widths.lhs fine]
-						[if isMask corner curl] (df.rightSB - bbd - [HSwToV : stroke - fine]) (barTop + rr) [heading Upward]
+						[if isMask corner curl] (df.rightSB - bbd - [HSwToV : stroke - fine]) barTop [heading Upward]
 					1 : if rise
 						list
 							Arch.lhs 0 (sw -- stroke) (blendPost -- {})
@@ -144,18 +150,21 @@ glyph-block Letter-Latin-Lower-A : begin
 						flat df.rightSB [Math.min rise : YSmoothMidR barTop 0 ada2 adb2]
 						curl df.rightSB (rise + TINY + [HSwToV : Math.abs : stroke * TanSlope]) [heading Upward]
 
-		export : define [Arc df kind rise _sw _fine _bbd _diag _barTop] : [ArcT dispiro] df kind rise
-			fallback _sw : Sw df
-			fallback _fine df.shoulderFine
-			fallback _bbd 0
-			fallback _diag 0
-			fallback _barTop nothing
+		export : define [Arc df kind rise _sw _fine _bbd _diag _barTop] : begin
+			local sw : fallback _sw : Sw df
+			local barTop : fallback _barTop : [mix 0 XH DesignParameters.aBarPos] + sw * (0.5 + DesignParameters.aBarStrokeAdj)
+			local flatArc : [ArcT dispiro] df kind rise sw [fallback _fine df.shoulderFine] [fallback _bbd 0] _barTop
+			return : if _diag
+				union
+					difference flatArc : ABarPart df sw _diag barTop false true
+					ABarPart df sw _diag barTop false false
+				begin flatArc
 
-		export : define [ArcMask df kind rise _sw _fine _bbd _diag] : [ArcT spiro-outline] df kind rise
-			fallback _sw : Sw df
-			fallback _fine df.shoulderFine
-			fallback _bbd 0
-			fallback _diag 0
+		export : define [ArcMask df kind rise _sw _fine _bbd _diag] : begin
+			local sw : fallback _sw : Sw df
+			local flatArc : [ArcT spiro-outline] df kind rise sw [fallback _fine df.shoulderFine] [fallback _bbd 0] nothing
+			local barTop : [mix 0 XH DesignParameters.aBarPos] + sw * (0.5 + DesignParameters.aBarStrokeAdj)
+			return : if _diag [union flatArc : ABarPart df sw _diag barTop false false] flatArc
 
 		export : define [Serifless df hookStyle _sw cut diag _barTop] : union
 			HookAndBar df hookStyle [if (cut === 'bottomCut') HalfStroke 0] _sw
@@ -255,7 +264,7 @@ glyph-block Letter-Latin-Lower-A : begin
 			local shape : [HookAndBarT spiro-outline] df hookStyle y0 sw fine
 			return : if (hookStyle === HOOK-VERTICAL-CUT) [CutArcTerminal shape df.rightSB XH y0 sw false true] shape
 
-		define [ArcT sink] : function [df kind rise stroke fine diag] : glyph-proc
+		define [ArcT sink] : function [df kind rise stroke fine] : glyph-proc
 			local isMask : sink == spiro-outline
 			local barTop : [mix 0 XH DesignParameters.aBarPos] + stroke * (0.5 + DesignParameters.aBarStrokeAdj)
 			local ada : df.archDepthAOf (SmallArchDepth * 0.9) stroke
@@ -264,36 +273,18 @@ glyph-block Letter-Latin-Lower-A : begin
 			local adb2 : ArchDepthBOf (SmallArchDepth * DesignParameters.aBarPos)
 			local rightSlopeS : 0.1 * (df.width / HalfUPM)
 			local rightSlope : clamp (-1) (+1) (rightSlopeS + TanSlope)
-			local rr : [fallback diag 0] * 0.09 * XH
-			local xStart : df.leftSB + [HSwToV stroke] * 0.5
 			local xEnd : mix df.rightSB df.leftSB 0.42
-			local curved : diag === CURVED-BAR-RISING || diag === CURVED-BAR-FALLING
-			local arcTop : if curved [if (diag === CURVED-BAR-FALLING) barTop (barTop - 0.35 * rr)] (barTop + rr)
-			local normalX : 0.385 * rr
-			local normalY : 0.35 * (xEnd - xStart)
-			local normalLength : Math.max TINY : Math.hypot normalX normalY
 			include : sink
 				widths.rhs stroke
-				if (diag === CURVED-BAR-FALLING)
-					list
-						if isMask {[corner (df.leftSB - O) (barTop - ada2 - TINY)]} {}
-						OBarLeft.arcStart (top -- barTop) (left -- df.leftSB) (right -- df.rightSB) (sw -- stroke) (fine -- (0.55 * stroke)) (ada -- ada2) (adb -- adb2)
-					if curved
-						list
-							[if isMask corner flat] [if isMask (df.leftSB - O) xStart] (barTop + 0.35 * rr) [heading : new Vec2 (normalX / normalLength) (normalY / normalLength)] [widths.rhs : 0.55 * stroke]
-							bezControls 0.35 0.55 0.6 1 8
-							flat xEnd (barTop - 0.35 * rr) [heading Rightward] [widths.rhs stroke]
-							archv
-						list
-							[if isMask corner flat] [if (rr && !isMask) xStart (df.leftSB - O)] (barTop - rr) [heading : if rr [new Vec2 (2 * rr / [Math.hypot (xEnd - xStart) (2 * rr)]) ((xEnd - xStart) / [Math.hypot (xEnd - xStart) (2 * rr)])] Rightward]
-							curl xEnd (barTop + rr)
-							archv
-				g4 (df.rightSB - OX) ([YSmoothMidR arcTop 0 ada2 adb2] - [HSwToV rightSlopeS] * SmoothAdjust) [heading {.x (+HVContrast) .y (-rightSlope)}]
+				[if isMask corner flat] (df.leftSB - O) barTop [heading Rightward]
+				curl xEnd barTop
+				archv
+				g4 (df.rightSB - OX) ([YSmoothMidR barTop 0 ada2 adb2] - [HSwToV rightSlopeS] * SmoothAdjust) [heading {.x (+HVContrast) .y (-rightSlope)}]
 				match kind
 					0 : list
 						Arch.rhs 0 (sw -- stroke) (swAfter -- fine)
 						flat (df.leftSB + [HSwToV : stroke - fine]) [Math.min (barTop - TINY - [HSwToV : Math.abs : fine * TanSlope]) (0 + adb)] [widths.rhs fine]
-						[if isMask corner curl] (df.leftSB + [HSwToV : stroke - fine]) (barTop - rr) [heading Upward]
+						[if isMask corner curl] (df.leftSB + [HSwToV : stroke - fine]) barTop [heading Upward]
 					1 : if rise
 						list
 							Arch.rhs 0 (sw -- stroke) (blendPost -- {})
@@ -307,15 +298,21 @@ glyph-block Letter-Latin-Lower-A : begin
 						flat df.leftSB [Math.min rise : YSmoothMidL barTop 0 ada2 adb2]
 						curl df.leftSB (rise + TINY + [HSwToV : Math.abs : stroke * TanSlope]) [heading Upward]
 
-		export : define [Arc df kind rise _sw _fine _diag] : [ArcT dispiro] df kind rise
-			fallback _sw : Sw df
-			fallback _fine df.shoulderFine
-			fallback _diag 0
+		export : define [Arc df kind rise _sw _fine _diag] : begin
+			local sw : fallback _sw : Sw df
+			local barTop : [mix 0 XH DesignParameters.aBarPos] + sw * (0.5 + DesignParameters.aBarStrokeAdj)
+			local flatArc : [ArcT dispiro] df kind rise sw [fallback _fine df.shoulderFine]
+			return : if _diag
+				union
+					difference flatArc : ABarPart df sw _diag barTop true true
+					ABarPart df sw _diag barTop true false
+				begin flatArc
 
-		export : define [ArcMask df kind rise _sw _fine _diag] : [ArcT spiro-outline] df kind rise
-			fallback _sw : Sw df
-			fallback _fine df.shoulderFine
-			fallback _diag 0
+		export : define [ArcMask df kind rise _sw _fine _diag] : begin
+			local sw : fallback _sw : Sw df
+			local flatArc : [ArcT spiro-outline] df kind rise sw [fallback _fine df.shoulderFine]
+			local barTop : [mix 0 XH DesignParameters.aBarPos] + sw * (0.5 + DesignParameters.aBarStrokeAdj)
+			return : if _diag [union flatArc : ABarPart df sw _diag barTop true false] flatArc
 
 		export : define [Serifless df hookStyle _sw cut diag] : union
 			HookAndBar df hookStyle [if (cut === 'bottomCut') HalfStroke 0] _sw
