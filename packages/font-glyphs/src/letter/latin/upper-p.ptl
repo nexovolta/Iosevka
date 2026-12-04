@@ -5,6 +5,34 @@ import [MathSansSerif] from '@iosevka/glyph/relation'
 
 glyph-module
 
+glyph-block Letter-Latin-Upper-P-Shared : begin
+	glyph-block-import CommonShapes
+	glyph-block-import Letter-Shared-Metrics : BowlXDepth
+
+	glyph-block-export PBarPosY PShapeOutlineKnots PShapeSwBelowBar
+	define PShapeSwBelowBar 0.25
+	define [PBarPosY top sw bp] : [mix 0 (top - sw) bp] - sw * PShapeSwBelowBar
+	define [PShapeOutlineKnots top df mul bp overshoot sw offset _endX _endStroke _barEndX _barMinTurn] : begin
+		local bowlTop : top - offset
+		local bowlBottom : [PBarPosY top sw bp] + offset
+		local turnRadius : BowlXDepth bowlTop bowlBottom df.leftSB df.rightSB sw
+		local ada : ArchDepthAOf (ArchDepth * 0.9) df.width
+		local adb : ArchDepthBOf (ArchDepth * 0.9) df.width
+		local left : mix 0 df.leftSB mul
+		local right : df.rightSB - offset
+		local turn : YSmoothMidR bowlTop bowlBottom ada adb
+		return : list
+			flat (left - O) bowlTop [heading Rightward]
+			curl [Arch.adjust-x.top (right - turnRadius) (sw -- sw)] bowlTop
+			archv
+			g4 (right - overshoot) turn
+			if _endX
+				curl _endX bowlBottom [heading Downward] [widths.rhs _endStroke]
+				list
+					arcvh
+					flat [if _barEndX [Math.max _barMinTurn [Arch.adjust-x.bot (right - turnRadius) (sw -- sw)]] [Arch.adjust-x.bot (right - turnRadius) (sw -- sw)]] bowlBottom
+					curl [if _barEndX _barEndX (left - O)] bowlBottom [heading Leftward]
+
 glyph-block Letter-Latin-Upper-P : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
@@ -13,10 +41,10 @@ glyph-block Letter-Latin-Upper-P : begin
 	glyph-block-import Letter-Shared-Metrics : BowlXDepth
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay LeftHook FlatHookDepth SerifedArcStart InwardSlabArcStart ArcStartSerif
 	glyph-block-import Letter-Latin-Lower-E : EFlourishHook
+	glyph-block-import Letter-Latin-Upper-P-Shared : PBarPosY PShapeOutlineKnots PShapeSwBelowBar
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHook CutArcTerminal DeltaCutStart VerticalCutExtension
 
 	glyph-block-export PBarPosY
-	define [PBarPosY top sw bp] : [mix 0 (top - sw) bp] - sw * PShape.SwBelowBar
 
 	glyph-block-export SquirrelTailHook
 	define [SquirrelTailHook xTip top hookDrop xHook adaHook yBarTop hookDepth xTurn xEnd sw scaleY originY targetY endDrop endDirection] : dispiro
@@ -55,27 +83,6 @@ glyph-block Letter-Latin-Upper-P : begin
 			curl endX bowlBottom [heading Leftward]
 
 	glyph-block-export PShapeOutlineKnots
-	define [PShapeOutlineKnots top df mul bp overshoot sw offset _endX _endStroke _barEndX _barMinTurn] : begin
-		local bowlTop : top - offset
-		local bowlBottom : [PBarPosY top sw bp] + offset
-		local turnRadius : BowlXDepth bowlTop bowlBottom df.leftSB df.rightSB sw
-		local ada : ArchDepthAOf (ArchDepth * 0.9) df.width
-		local adb : ArchDepthBOf (ArchDepth * 0.9) df.width
-		local left : mix 0 df.leftSB mul
-		local right : df.rightSB - offset
-		local turn : YSmoothMidR bowlTop bowlBottom ada adb
-		return : list
-			flat (left - O) bowlTop [heading Rightward]
-			curl [Arch.adjust-x.top (right - turnRadius) (sw -- sw)] bowlTop
-			archv
-			g4 (right - overshoot) turn
-			if _endX
-				curl _endX bowlBottom [heading Downward] [widths.rhs _endStroke]
-				list
-					arcvh
-					flat [if _barEndX [Math.max _barMinTurn [Arch.adjust-x.bot (right - turnRadius) (sw -- sw)]] [Arch.adjust-x.bot (right - turnRadius) (sw -- sw)]] bowlBottom
-					curl [if _barEndX _barEndX (left - O)] bowlBottom [heading Leftward]
-
 	define [RevPshapeOutlineKnots top df mul bp overshoot sw offset] : begin
 		local bowlTop : top - offset
 		local bowlBottom : [PBarPosY top sw bp] + offset
@@ -170,7 +177,7 @@ glyph-block Letter-Latin-Upper-P : begin
 	set PShape.defaultMul 1.25
 	set PShape.defaultOvershoot : OX * 2
 	set PShape.BarPos : 1 - HBarPos
-	set PShape.SwBelowBar 0.25
+	set PShape.SwBelowBar PShapeSwBelowBar
 
 	set PShape.SlabMotion : function [top df sw mul] : glyph-proc
 		include : tagged 'serifLT' : HSerif.lt [mix 0 df.leftSB mul] top SideJut sw

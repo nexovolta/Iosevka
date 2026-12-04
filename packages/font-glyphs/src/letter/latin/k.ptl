@@ -16,6 +16,7 @@ glyph-block Letter-Latin-K : begin
 	glyph-block-import Letter-Shared-Shapes : DiagTail CyrDescender
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay PalatalHook TopHook
 	glyph-block-import Letter-Cyrillic-Zhe-Shared : ZheCursiveLegs
+	glyph-block-import Letter-Latin-Upper-P-Shared : PShapeOutlineKnots PBarPosY
 
 	glyph-block-export KLegs KInnerRtSerif
 
@@ -651,7 +652,7 @@ glyph-block Letter-Latin-K : begin
 			set-base-anchor 'strike' [mix left right 0.5] (top / 2)
 			if (!fHookRight) : set-base-anchor 'armOverlay' [mix left right 0.7] (top * 0.75)
 
-		export : define [CursiveDimen left right top stroke slabLT slabLegs] : begin
+		export : define [CursiveDimen left right top stroke slabLT slabLegs fBroken] : begin
 			define kshLeft : left + [KBalance slabLegs true]
 			define kshRight : right + [KBalanceRight slabLegs true]
 			define ox : KOvershootX slabLegs true top stroke
@@ -661,13 +662,13 @@ glyph-block Letter-Latin-K : begin
 			define arcTerminalFine : [AdviceStroke2 3 4 top] * (stroke / Stroke)
 			define expansion : Width / HalfUPM - 1
 
-			define pArcStartY : 0.460 + 0.100 * (arcStroke / Width)
+			define pArcStartY : 0.460 + 0.100 * (arcStroke / Width) - [if fBroken 0.1 0]
 			define pArcTopX : 0.625 - 0.050 * (arcStroke / Width)
 			define pArcRightX : (0.91 - TanSlope * 0.25) + ([if SLAB 0 0.05] + 0.75 * TanSlope) * (arcStroke / Width)
 			define pArcRightY : 0.575 - 0.625 * (arcStroke / Width) - 0.25 * expansion * (arcStroke / HalfUPM)
 			define pArcTerminalX : 0.200 - 2.250 * (arcStroke / Width)
 			define pArcBottomX : 0.150 + 0.000 * (arcStroke / Width)
-			define pArcBottomY : 0.450 + 0.500 * (arcStroke / Width)
+			define pArcBottomY : 0.450 + 0.500 * (arcStroke / Width) - [if fBroken 0.1 0]
 
 			define arcRightSlope : 0.05 + 0.2 * (arcStroke / Width) + 0.5 * expansion * (arcStroke / HalfUPM)
 
@@ -677,13 +678,13 @@ glyph-block Letter-Latin-K : begin
 			define arcBottomX : mix arcStartX kshRight pArcBottomX
 			define arcBottomY : mix 0 top pArcBottomY
 			define arcTerminalY : arcBottomY - O + arcStroke * 0.125
-			define arcRightX : kshRight * pArcRightX + [HSwToV : 0.2 * stroke]
+			define arcRightX : kshRight * pArcRightX + [HSwToV : 0.2 * stroke] + [if fBroken ((0.03 + [clamp 0 0.075 : StrokeWidthBlend 0 0.075 stroke]) * (right - left)) 0]
 			define arcRightY : mix arcBottomY top pArcRightY
 
 			return : object ox arcStartX arcStartY arcFine arcRightX arcRightY arcRightSlope arcStroke arcBottomX arcBottomY arcTerminalX arcTerminalY arcTerminalFine kshLeft kshRight pArcTopX
 
-		define [CursiveLoopT sink offset left right stroke top slabLT slabLegs] : begin
-			define dim : CursiveDimen left right top stroke slabLT slabLegs
+		define [CursiveLoopT sink offset left right stroke top slabLT slabLegs fBroken] : begin
+			define dim : CursiveDimen left right top stroke slabLT slabLegs fBroken
 			return : sink
 				g4.up.start (dim.arcStartX + offset) dim.arcStartY [widths.rhs.heading dim.arcFine Upward]
 				Arch.rhs (top - offset)
@@ -691,12 +692,35 @@ glyph-block Letter-Latin-K : begin
 					swBefore -- dim.arcFine
 					swAfter -- dim.arcStroke
 					p -- dim.pArcTopX
-
 				g4.down.mid (dim.arcRightX - offset) (dim.arcRightY - [HSwToV : dim.arcRightSlope * 0.5 * dim.arcStroke])
 					heading {.y dim.arcRightSlope .x HVContrast}
 				arcvh
 				g4 dim.arcBottomX (dim.arcBottomY - dim.arcStroke + offset) [widths.rhs.heading dim.arcTerminalFine Leftward]
 				g4 dim.arcStartX (dim.arcTerminalY - dim.arcStroke + offset) [widths.rhs.heading dim.arcStroke Leftward]
+
+		define [CursiveFlatDf dim] : object
+			width Width
+			leftSB dim.arcStartX
+			rightSB : dim.arcRightX + O
+			middle : mix dim.arcStartX (dim.arcRightX + O) 0.5
+
+		define [CursiveBowl fFlat fMask left right stroke top slabLT slabLegs fBroken] : begin
+			if (!fFlat) : return : CursiveLoopT [if fMask spiro-outline dispiro] [if fMask (-O) 0] left right stroke top slabLT slabLegs fBroken
+			local dim : CursiveDimen left right top stroke slabLT slabLegs fBroken
+			local df : CursiveFlatDf dim
+			return : [if fMask spiro-outline dispiro]
+				widths.rhs stroke
+				PShapeOutlineKnots top df 1 (1 - HBarPos - [if fBroken 0.1 0]) O stroke [if fMask (-O) 0]
+
+		define [CursiveUpperBowl dim top] : dispiro
+			g4.up.start dim.arcStartX dim.arcStartY [widths.rhs.heading dim.arcFine Upward]
+			Arch.rhs top
+				sw -- dim.arcStroke
+				swBefore -- dim.arcFine
+				swAfter -- dim.arcStroke
+				p -- dim.pArcTopX
+			g4.down.end dim.arcRightX (dim.arcRightY - [HSwToV : dim.arcRightSlope * 0.5 * dim.arcStroke])
+				heading {.y dim.arcRightSlope .x HVContrast}
 
 		export : define [Cursive fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
 			define dim : CursiveDimen left right top stroke slabLT slabLegs
@@ -729,10 +753,12 @@ glyph-block Letter-Latin-K : begin
 						maskRT	 -- no-shape
 						maskRB	 -- BotSerifMask
 
-		export : define [CursiveTailed fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+		export : define [CursiveTailed fHookRight left right stroke top slabLT slabLegs attachment] : CursiveTailedImpl false fHookRight left right stroke top slabLT slabLegs attachment
+		define [CursiveTailedImpl fFlat fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
 			define dim : CursiveDimen left right top stroke slabLT slabLegs
+			define yBowl : if fFlat ([PBarPosY top stroke (1 - HBarPos)] + stroke / 2) dim.arcTerminalY
 
-			include : CursiveLoopT dispiro 0 left right stroke top slabLT slabLegs
+			include : CursiveBowl fFlat false left right stroke top slabLT slabLegs
 
 			define swDiagTail : AdviceStroke 2 (1 - (dim.kshLeft - SB) / Width)
 			define swDiagTailAdj : swDiagTail / [mix 1 HVContrast 0.375]
@@ -744,14 +770,118 @@ glyph-block Letter-Latin-K : begin
 
 			set-base-anchor 'overlay' [mix left right 0.5] (dim.arcBottomY - dim.arcStroke + dim.arcTerminalFine / 2)
 			set-base-anchor 'strike' [mix left right 0.5] (dim.arcBottomY - dim.arcStroke + dim.arcTerminalFine / 2)
-			set-base-anchor 'legOverlay' [mix xDTStart xDTEnd : StrokeWidthBlend 0.65 0.75] [mix dim.arcTerminalY 0 : StrokeWidthBlend 0.6 0.65]
+			set-base-anchor 'legOverlay' [mix xDTStart xDTEnd : StrokeWidthBlend 0.65 0.75] [mix yBowl 0 : StrokeWidthBlend 0.6 0.65]
 			define innerX : xDTEnd + 0.5 * swDiagTailAdj
 			include : difference
 				dispiro
-					flat xDTStart dim.arcTerminalY [widths.center swDiagTailAdj]
+					flat xDTStart yBowl [widths.center swDiagTailAdj]
 					curl innerX (0.9 * swDiagTail + 0.5 * dtInnerRadius) [widths.rhs swDiagTailAdj]
 					DiagTail.F 1 innerX 0 dtInnerRadius tailAngle (Hook - 0.6 * swDiagTail) swDiagTail
-				CursiveLoopT spiro-outline (-O) left right stroke top slabLT slabLegs
+				CursiveBowl fFlat true left right stroke top slabLT slabLegs
+
+		export : define [CursiveVariant fFlat leg tail] : function [fHookRight left right stroke top slabLT slabLegs attachment] : glyph-proc
+			if (leg === 'diagonal')
+			: then : begin
+				include : CursiveTailedImpl fFlat fHookRight left right stroke top slabLT slabLegs attachment
+				if attachment : include : attachment.rSideJut
+					x -- (right - 2 * OX)
+					y -- 0
+					jut -- Jut
+			: else : begin
+				local fOpen : leg === 'open'
+				local fBroken : leg === 'broken'
+				local dim : CursiveDimen left right top stroke slabLT slabLegs fBroken
+				local df : CursiveFlatDf dim
+				local xStem : dim.kshLeft + [HSwToV stroke]
+				local xRef : Math.max xStem (df.middle - [HSwToV : 0.5 * stroke])
+				local xEnd : right - 2 * OX
+				local yBowl : if fFlat ([PBarPosY top stroke (1 - HBarPos - [if fBroken 0.1 0])] + stroke / 2) dim.arcTerminalY
+				local xStart : if fBroken xStem : if fFlat xRef dim.arcTerminalX
+				local yStart : if fBroken [mix yBowl 0 ((xStart - xRef) / (xEnd - xRef))] yBowl
+				local bowl : CursiveBowl fFlat false left right stroke top slabLT slabLegs fBroken
+				define [BotSerifMask] : HalfRectTriangle (xEnd - TINY) 0 (xStart - TINY) yStart
+				local brokenStraight : intersection [Rect top 0 (xStart - TINY) (+VERY-FAR)] : ExtLineLhs xStart yStart (xEnd - [HSwToV stroke]) 0 stroke 1
+				define [RoundedLeg] : begin
+					local halfInk : HSwToV : stroke / 2
+					local xOuter : xEnd - halfInk
+					local xBend : mix xStart xOuter 0.35
+					return : intersection [Rect yStart 0 (-VERY-FAR) (+VERY-FAR)] : dispiro
+						widths.center stroke
+						flat xStart yStart [heading Rightward]
+						curl xBend yStart [heading Rightward]
+						archv
+						flat xOuter 0 [heading Downward]
+						curl xOuter (-TINY) [heading Downward]
+				local xLineEnd : xEnd - [Math.max [HSwToV stroke] (0.28 * (right - left))]
+				local slope : (xLineEnd - xStart) / yStart
+				define [FlatTail] : begin
+					local diagInk : HSwToV : stroke * [DiagCor yStart (xLineEnd - xStart)]
+					local norm : Math.hypot slope 1
+					local tanHalf : 1 / (norm + slope)
+					local innerCorner : xLineEnd - slope * stroke + diagInk
+					local innerRadius : Math.max TINY : Math.min TightBendInnerRadius ((xEnd - innerCorner - TINY) / tanHalf) ((xEnd - xLineEnd - TINY) / tanHalf - stroke) ((yStart - stroke - TINY) * norm / tanHalf)
+					local outerDistance : (innerRadius + stroke) * tanHalf
+					local innerDistance : innerRadius * tanHalf
+					local outerY : outerDistance / norm
+					local innerY : stroke + innerDistance / norm
+					local outerStart : xLineEnd - slope * outerY
+					local outerEnd : xLineEnd + outerDistance
+					local innerEnd : innerCorner + innerDistance
+					local innerStart : xLineEnd - slope * innerY + diagInk
+					return : intersection [Rect [if fBroken top yStart] 0 [if fBroken (xStart - TINY) (-VERY-FAR)] (+VERY-FAR)] : spiro-outline
+						corner (xLineEnd - slope * top) top
+						curl outerStart outerY
+						quadControls ((xLineEnd - outerStart) / (outerEnd - outerStart)) 1 16
+						flat outerEnd 0
+						corner xEnd 0
+						corner xEnd stroke
+						curl innerEnd stroke
+						quadControls ((innerCorner - innerEnd) / (innerStart - innerEnd)) 0 16
+						flat innerStart innerY
+						corner (xLineEnd - slope * top + diagInk) top
+						close
+				local legShape : if (tail === 'flat')
+					FlatTail
+					if (leg === 'rounded')
+						RoundedLeg
+						if (leg === 'curly')
+							dispiro
+								widths.center stroke
+								flat xStart yStart
+								g4 [mix xStart xEnd 0.65] [mix yStart 0 0.55]
+								curl (xEnd - [HSwToV : 0.5 * stroke]) 0 [heading Downward]
+							if fBroken
+								begin brokenStraight
+								intersection [Rect yStart 0 (-VERY-FAR) (+VERY-FAR)] : ExtLineLhsToRhs xStart yStart xEnd 0 stroke 0.2
+				include : union
+					difference
+						union
+							if fBroken [intersection bowl [MaskAboveLine xStart yStart [if (tail === 'flat') xLineEnd (xEnd - [HSwToV stroke])] 0 2]] bowl
+							if fBroken legShape [difference legShape [CursiveBowl fFlat true left right stroke top slabLT slabLegs fBroken]]
+							if (tail === 'serif')
+								if (leg === 'rounded')
+									HSerif.rb xEnd 0 SideJut stroke
+									KLegSlabs
+										mode -- SLAB-BR
+										top -- top
+										left -- left
+										right -- right
+										swRef -- stroke
+										fStraightBar -- true
+										maskRB -- BotSerifMask
+							: else : no-shape
+						if fOpen
+							VBar.l (dim.arcStartX + TINY) 0 (yStart + 0.5 * stroke) : VSwToH ((dim.arcRightX - dim.arcStartX) * 0.22)
+							no-shape
+					if (fOpen && !fFlat) [intersection bowl [CursiveUpperBowl dim top]] [no-shape]
+					if fBroken [VBar.l dim.kshLeft 0 top stroke] [no-shape]
+				if attachment : include : attachment.rSideJut
+					x -- xEnd
+					y -- 0
+					jut -- Jut
+				set-base-anchor 'overlay' [mix left right 0.5] yStart
+				set-base-anchor 'strike' [mix left right 0.5] yStart
+				set-base-anchor 'legOverlay' [mix xStart xEnd 0.6] [mix yStart 0 0.6]
 
 	define CyrlVbGap : (RightSB - SB) * 0.375
 	define CyrlVbSplitGap : (RightSB - SB) * 0.1
@@ -1081,6 +1211,30 @@ glyph-block Letter-Latin-K : begin
 			topLeftAndTopRightMiddleAndBottomRightSerifed {1 0 [bitOr SLAB-TL [bitOr SLAB-TR-L [bitOr SLAB-TR-R SLAB-BR]]]}
 			serifed {1 1 [bitOr SLAB-TL [bitOr SLAB-TR-R SLAB-BR]]}
 			fullSerifed {1 1 [bitOr SLAB-TL [bitOr SLAB-TR-L [bitOr SLAB-TR-R SLAB-BR]]]}
+
+	define CursiveKConfig : SuffixCfg.weave
+		object # bowl
+			cursive false
+			cursiveFlat true
+		object # leg
+			straight 'straight'
+			curly 'curly'
+			open 'open'
+			broken 'broken'
+			rounded 'rounded'
+			diagonalTailed 'diagonal'
+		object # ending
+			plain 'plain'
+			flatTailed 'flat'
+			bottomRightSerifed 'serif'
+		object # ascender
+			serifless {0 0 0}
+			topLeftSerifed {1 0 SLAB-TL}
+			serifed {1 1 SLAB-TL}
+
+	foreach {suffix {fFlat leg tail slabs}} [pairs-of CursiveKConfig] : do
+		if ((leg !== 'diagonal' || tail === 'plain') && (leg !== 'rounded' || tail !== 'flat'))
+			set LowerKConfig.(suffix) : list [KLegs.CursiveVariant fFlat leg tail] slabs
 
 	foreach {suffix {LegsImpl {slabLT slabLB slabLegs}}} [pairs-of LowerKConfig] : do
 		define fStraightBar : LegsImpl !== KLegs.Curly && LegsImpl !== KLegs.CurlyInverse
