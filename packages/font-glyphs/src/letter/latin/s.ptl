@@ -196,6 +196,7 @@ glyph-block Letter-Latin-S : begin
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true false
 		return : if _straightNeck [StraightenSStroke clipped top bot stroke false [if (st === SLAB-NONE) (top - Hook) nothing] [if (sb === SLAB-NONE) (bot + Hook) nothing]] clipped
 
+	glyph-block-export RevSStrokeImpl
 	define [RevSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
 		local archDepth : AdviceSArchDepth (top - bot) (+1) stroke
@@ -227,7 +228,8 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false false
-		return : if _straightNeck [StraightenSStroke clipped top bot stroke true [if (st === SLAB-NONE) (top - Hook) nothing] [if (sb === SLAB-NONE) (bot + Hook) nothing]] clipped
+		local terminalTilt : Math.abs (TanSlope * [HSwToV stroke])
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke true [if (st === SLAB-NONE) (top - Hook - terminalTilt) nothing] [if (sb === SLAB-NONE) (bot + Hook + terminalTilt) nothing]] clipped
 
 	define [SmallSStrokeImpl df top bot st sb stroke refSwEss _unclipped _straightNeck] : begin
 		local ess : if _straightNeck stroke (refSwEss * (stroke / Stroke))
@@ -318,7 +320,8 @@ glyph-block Letter-Latin-S : begin
 		local clipped shape
 		if (st === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.leftSB top bot stroke true true
 		if (sb === SLAB-VERTICAL-CUT && (!(_unclipped))) : set clipped : CutArcTerminal clipped df.rightSB top bot stroke false false
-		return : if _straightNeck [StraightenSStroke clipped top bot stroke true [if (st === SLAB-NONE) (top - SHook) nothing] [if (sb === SLAB-NONE) (bot + SHook) nothing]] clipped
+		local terminalTilt : Math.abs (TanSlope * [HSwToV stroke])
+		return : if _straightNeck [StraightenSStroke clipped top bot stroke true [if (st === SLAB-NONE) (top - SHook - terminalTilt) nothing] [if (sb === SLAB-NONE) (bot + SHook + terminalTilt) nothing]] clipped
 
 	define [SStrokeAlt] : with-params [df top hook swStart swEnd oXLeftTop offsetLT offsetRB offsetC] : begin
 		define stroke : Math.max swStart swEnd
@@ -354,6 +357,7 @@ glyph-block Letter-Latin-S : begin
 		[Just SLAB-CORNER-HOOK] : VBar.l ([MakeCornerHookBase df.leftSB df.rightSB 0 bot (sw -- sw)].xLHook - [SItalicCornerHookStubOffset sw]) bot (bot + [CornerHookDepth hook sw]) sw
 		__ : glyph-proc
 
+	glyph-block-export RevSAutoSlabStart RevSAutoSlabEnd
 	define [RevSAutoSlabStart df st top sw hook] : match st
 		[Just SLAB-CLASSICAL] : ArcStartSerif.L df.leftSB top sw hook
 		[Just SLAB-INWARD] : ArcStartSerif.InwardL df.leftSB top sw hook
@@ -386,6 +390,7 @@ glyph-block Letter-Latin-S : begin
 		unilateralInwardSerifedCornerHook {SLAB-INWARD SLAB-CORNER-HOOK}
 		bottomSerifedCornerHook {SLAB-CORNER-HOOK SLAB-CLASSICAL}
 
+	glyph-block-export SArcTypes
 	define SArcTypes : object
 		Rounded SLAB-NONE
 		Serifed SLAB-CLASSICAL

@@ -19,7 +19,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 	glyph-block-import Letter-Shared-Shapes : RoundedBendTailBot RoundedTailReverseKnots StemCutY ApplyDiagCut
 	glyph-block-import Letter-Shared-Shapes : UpwardHookShape RhoticHookShape KomiHookSerifs KomiHookSerif
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHookBase CornerHookDepth CutArcTerminal DeltaCutStart DeltaCutEnd VerticalCutExtension
-	glyph-block-import Letter-Latin-S : AdviceSArchDepth SNeck
+	glyph-block-import Letter-Latin-S : AdviceSArchDepth SNeck SConfig SArcTypes SJoinEdges RevSStrokeImpl RevSAutoSlabStart RevSAutoSlabEnd
 	glyph-block-import Digits-Three : ThreeFlatHookTop ThreeFlatHookBrokenTop
 
 	define SLAB-NONE 0
@@ -763,21 +763,44 @@ glyph-block Letter-Cyrillic-Ze : begin
 	derive-composites 'latn/revepsilonRetroflexHook' 0x1D94 'latn/revepsilon/descBase'
 		RetroflexHook.l SB 0 (refSw -- [AdviceStroke2 2 3 XH])
 
-	create-glyph 'voicedLaryngealSpirant' 0x1D24 : glyph-proc
+	define [VoicedSpirantMidGap] : Math.max
+		[mix 0 Ascender 0.000] + [AdviceStroke2 3 12 (Ascender - 0)]
+		[mix 0 Ascender 0.125] - [AdviceStroke2 3 6 (XH - 0)]
+
+	define [VoicedSpirantSlab style] : match style
+		[Just SArcTypes.Rounded] SLAB-NONE
+		[Just SArcTypes.Serifed] SLAB-CLASSICAL
+		[Just SArcTypes.InwardSerifed] SLAB-INWARD
+		[Just SArcTypes.FlatHook] SLAB-FLAT-HOOK
+		[Just SArcTypes.CornerHook] SLAB-CORNER-HOOK
+		[Just SArcTypes.VerticalCut] CUT-VERTICAL
+		[Just SArcTypes.DiagonalCut] CUT-DIAGONAL
+		__ : throw : new Error "Unknown spirant terminal style \(style)"
+
+	define [SpirantBend part x y direction] : begin
+		local bend nothing
+		foreach contour [items-of : part.geometry.toBezArcs] : foreach arc [items-of contour] : begin
+			local a : part.gizmo.unapply arc.a
+			local d : part.gizmo.unapply arc.d
+			local other : if ([Math.abs (a.x - x)] < 0.01 && [Math.abs (a.y - y)] < 0.01) d
+				if ([Math.abs (d.x - x)] < 0.01 && [Math.abs (d.y - y)] < 0.01) a nothing
+			if (other && direction * (other.y - y) > 0.01) : set bend other
+		if (!bend) : throw : new Error "Cannot locate spirant bend at \(x), \(y)"
+		return bend
+
+	define [VoicedSpirantCurved topStyle bottomStyle] : glyph-proc
 		include : MarkSet.b
 		local blend 0.505
-		local midGap : Math.max
-			[mix 0 Ascender 0.000] + [AdviceStroke2 3 12 (Ascender - 0)]
-			[mix 0 Ascender 0.125] - [AdviceStroke2 3 6 (XH - 0)]
+		local midGap : VoicedSpirantMidGap
 		local strokeV : AdviceStroke 4
-		local ze : CyrZe SLAB-NONE SLAB-NONE Ascender midGap
+		local ze : CyrZe [VoicedSpirantSlab topStyle] SLAB-NONE Ascender midGap
 			blend -- blend
 			hook -- Hook
 			ada -- ArchDepthA
 			adb -- ArchDepthB
 		local dimUpper : ze.Dim
 
-		local revZe : CyrRevZe SLAB-NONE SLAB-NONE (Ascender - midGap) 0
+		local revZe : CyrRevZe SLAB-NONE [VoicedSpirantSlab bottomStyle] (Ascender - midGap) 0
 			blend -- blend
 			hook -- Hook
 			ada -- ArchDepthA
@@ -788,6 +811,78 @@ glyph-block Letter-Cyrillic-Ze : begin
 			dimLower.midy - dimLower.stroke / 2
 			Middle - [HSwToV : 0.5 * strokeV]
 			Middle + [HSwToV : 0.5 * strokeV]
+		include : ze.AutoStartSerifL
+		include : revZe.AutoEndSerifR
+
+	define [VoicedSpirantStraight topStyle bottomStyle] : glyph-proc
+		include : MarkSet.b
+		local df : DivFrame 1
+		local shift : VoicedSpirantMidGap
+		local height : Ascender - shift
+		local stroke : df.adviceStroke2 2 3 height
+		local source : new-glyph : RevSStrokeImpl df height 0 SArcTypes.Rounded SArcTypes.Rounded stroke EssUpper false true
+		local sourceLower : if (bottomStyle === SArcTypes.Rounded) source
+			new-glyph : RevSStrokeImpl df height 0 SArcTypes.Rounded bottomStyle stroke EssUpper false true
+		local sourceUpper : if (topStyle === SArcTypes.Rounded) source
+			new-glyph : RevSStrokeImpl df height 0 topStyle SArcTypes.Rounded stroke EssUpper false true
+		local cut : height / 2
+		local yLower : 0.35 * height
+		local yUpper : 0.65 * height
+		local lower : new-glyph : intersection sourceLower [MaskBelow yLower]
+		local upper : new-glyph : intersection sourceUpper [MaskAbove yUpper]
+		local middle : new-glyph : intersection source [MaskBelow cut]
+		local {lowerLeft lowerRight} : SJoinEdges lower yLower false
+		local {upperLeft upperRight} : SJoinEdges upper yUpper true
+		local {midLeft midRight} : SJoinEdges middle cut false
+		local center : (midLeft + midRight) / 2
+		local halfWidth : HSwToV : 0.5 * [AdviceStroke 4]
+		local lowerLeftJoin : SpirantBend lower lowerLeft yLower (-1)
+		local lowerRightJoin : SpirantBend lower lowerRight yLower (-1)
+		local upperLeftJoin : SpirantBend upper upperLeft yUpper 1
+		local upperRightJoin : SpirantBend upper upperRight yUpper 1
+		local lowerMaskLeft : if (lowerLeftJoin.x < lowerRightJoin.x) lowerLeftJoin lowerRightJoin
+		local lowerMaskRight : if (lowerLeftJoin.x < lowerRightJoin.x) lowerRightJoin lowerLeftJoin
+		local upperMaskLeft : if (upperLeftJoin.x < upperRightJoin.x) upperLeftJoin upperRightJoin
+		local upperMaskRight : if (upperLeftJoin.x < upperRightJoin.x) upperRightJoin upperLeftJoin
+		local terminalExtent : Hook + [Math.abs (TanSlope * [HSwToV stroke])] + TINY
+		local lowerBody : intersection sourceLower : spiro-outline
+			corner (0 - Width * 2) (0 - height * 2)
+			corner (Width * 3) (0 - height * 2)
+			corner (Width * 3) (lowerMaskRight.y + TINY)
+			corner lowerMaskRight.x (lowerMaskRight.y + TINY)
+			corner lowerMaskLeft.x (lowerMaskLeft.y + TINY)
+			corner (0 - Width * 2) (lowerMaskLeft.y + TINY)
+		local upperBody : intersection sourceUpper : spiro-outline
+			corner (0 - Width * 2) (height * 3)
+			corner (Width * 3) (height * 3)
+			corner (Width * 3) (upperMaskRight.y - TINY)
+			corner upperMaskRight.x (upperMaskRight.y - TINY)
+			corner upperMaskLeft.x (upperMaskLeft.y - TINY)
+			corner (0 - Width * 2) (upperMaskLeft.y - TINY)
+		include : union
+			begin lowerBody
+			with-transform [ApparentTranslate 0 shift] upperBody
+			intersection sourceLower : Rect [Math.min yLower terminalExtent] (0 - height * 2) (center + halfWidth) (Width * 3)
+			with-transform [ApparentTranslate 0 shift] : intersection sourceUpper : Rect (height * 3) [Math.max yUpper (height - terminalExtent)] (0 - Width * 2) (center - halfWidth)
+			spiro-outline
+				corner lowerLeftJoin.x (lowerLeftJoin.y - TINY)
+				corner lowerRightJoin.x (lowerRightJoin.y - TINY)
+				corner (center + halfWidth) (cut + TINY)
+				corner (center - halfWidth) (cut + TINY)
+			Rect (cut + shift + TINY) (cut - TINY) (center - halfWidth) (center + halfWidth)
+			spiro-outline
+				corner (center - halfWidth) (cut + shift - TINY)
+				corner (center + halfWidth) (cut + shift - TINY)
+				corner upperRightJoin.x (upperRightJoin.y + shift + TINY)
+				corner upperLeftJoin.x (upperLeftJoin.y + shift + TINY)
+		include : with-transform [ApparentTranslate 0 shift] : RevSAutoSlabStart df topStyle height stroke Hook
+		include : RevSAutoSlabEnd df bottomStyle 0 stroke Hook
+
+	foreach {suffix {topStyle bottomStyle fStraightNeck}} [Object.entries SConfig] : do
+		create-glyph "voicedLaryngealSpirant.\(suffix)" : if fStraightNeck
+			VoicedSpirantStraight topStyle bottomStyle
+			VoicedSpirantCurved topStyle bottomStyle
+	select-variant 'voicedLaryngealSpirant' 0x1D24 (follow -- 's')
 
 	do 'Closed Epsilon'
 		create-glyph 'latn/epsilonClosed' 0x29A : glyph-proc

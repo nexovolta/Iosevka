@@ -47,16 +47,6 @@ To create a custom build, you need:
 
 Configuration of build plans are organized under `[buildPlans.<plan name>]` sections in the `private-build-plans.toml`. You can use [the Customizer](https://be5invis.github.io/Iosevka/customizer) to create the build plan, and/or manually edit them, following the instructions below. It is recommended to use PascalCase in the plan names.
 
-For asymmetric bowls, `capital-b` supports `big-top-bowl` and `big-bottom-bowl` with the usual serif and bar options. `lower-beta` and `cyrl-ve` support `big-top-bowl` and `big-bottom-bowl`; `cyrl-ve` also has tall variants.
-
-The big-top and big-bottom bowl forms use a narrower bottom and top bowl respectively. Tall `cyrl-ze` variants leave Cyrillic reversed ze (`ԑ`) at x-height.
-
-For the extended lower-beta combinations, use `<body>-<crossing>[-<asymmetric-symmetry>]`, for example `descending-motion-serifed-broken-rising-big-top-bowl`. The bodies are `descending`, `descending-serifed`, `descending-motion-serifed`, and `cursive`; the crossings are `closed`, `open`, `broken-rising`, and `broken-falling`. Symmetric bowls remain supported and are selected when the symmetry affix is omitted; use `big-bottom-bowl` or `big-top-bowl` for asymmetric bowls.
-
-For the extended Cyrillic lower ve combinations, use `<ear>-<tooth>-<crossing>[-<asymmetric-symmetry>]-<height>`, for example `earless-rounded-flat-bottom-serifed-open-big-bottom-bowl-tall`. The ears are `earless-rounded`, `earless-corner`, `flat-top`, and `flat-top-serifed`; the teeth are `toothless-rounded`, `toothless-corner`, `flat-bottom`, and `flat-bottom-serifed`; the crossings are the same as for lower beta. Symmetric bowls remain supported and are selected when the symmetry affix is omitted; use `big-bottom-bowl` or `big-top-bowl` for asymmetric bowls. Heights are `short` and `tall`. These variants span two OpenType features because a single feature can hold at most 255 alternates.
-
-For Cyrillic capital `Э` and `Є`, `cyrl-capital-e` independently combines `top-{rounded,serifed,inward-serifed,flat-hooked,corner-hooked}` and `bottom-{rounded,serifed,inward-serifed,flat-hooked,corner-hooked}`, with an optional `diagonal-crossbar-rising` or `diagonal-crossbar-falling` prefix and an optional `middle-serifed` suffix.
-
 Inside the plan, top-level properties include:
 
 - `family`: String, defines the family name of your custom variant.
@@ -237,51 +227,9 @@ Subsection `ligations` is used to customize the ligation set assigned to `calt` 
 
 <!-- END Section-Cherry-Picking-Ligation-Sets -->
 
-`thin-backslash` is enabled in the default `calt` and discretionary ligation sets. It adjusts
-spacing alongside `|`, `/`, `.`, `!`, `:`, `,`, and `;`, but replaces `/\` and `\/` logic
-ligatures involving backslashes. Use `disables = ["thin-backslash"]` to retain those ligatures,
-or disable both `calt` and `dlig` when shaping.
-
 #### Configuring Character Variants
 
 Subsection `variants` is used to configure character variants in the font. Properties include:
-
-The `x` and `capital-x` designs include rounded variants with optional serifs,
-and a serifless `rounded-chancery` variant.
-The `capital-omega` design includes a `serifed` Greek Omega, selected by default
-in slab builds.
-The `komi-hook` design independently controls the hooks on ԂԃԄԅԈԉԊԋԌԍԎԏǶƕ:
-`serifless`, `motion-serifed`, or `serifed`. It defaults to `serifless` in sans
-builds and `serifed` in slab builds.
-
-The tooth-bearing `ampersand` shapes support `bottom-cut`, `toothed-tailed`,
-and `flat-bottom-serifed` terminals, for example `et-bottom-cut` or
-`flat-top-flat-bottom-serifed-serifless`. The existing `et-tailed` and
-`et-toothed-tailed` choices use the same toothed tail.
-
-Broken-bowl options are available for `capital-b`, `capital-p`, `capital-thorn`,
-`cyrl-capital-be`, and `cyrl-ve`. For example,
-`capital-b = 'standard-broken-rising-serifless'` and
-`cyrl-ve = 'rounded-top-broken-falling-serifless'`.
-The `capital-b` join also controls the phonotypic (`PTMN`) forms of ꞚꞛꞜꞝꞞꞟ,
-without changing their ordinary forms. `lower-beta` offers `broken-rising` and
-`broken-falling` choices for β and ꞵ, as well as flat-bottom versions.
-The crossbars of Ꟈꟈ follow the `capital-h` crossbar direction.
-Greek heta (Ͱͱ) follows the left half-H shapes controlled by `capital-h`;
-capital sampi (Ϡ) follows `capital-lambda`.
-
-The `cyrl-capital-yeri` and `cyrl-yeri` designs also combine a bowl
-(`flat`, `rounded`, `open`, `broken-rising`, or `broken-falling`), a bottom
-(`flat-bottom`, `flat`, `toothless-corner`, or `toothless-rounded`), and a
-top (`serifless` or `serifed`), as in
-`cyrl-yeri = 'broken-rising-toothless-rounded-serifless'`. The corresponding
-`cyrl-capital-yery` and `cyrl-yery` designs add I-stem choices; for example,
-`cyrl-yery = 'broken-falling-flat-serifless-tailed-i-serifless'`.
-Existing short variant names remain available.
-The same `cyrl-yeri` choices also control the yer component of ꭠ.
-The `cyrl-yery` OpenType alternatives use `VXCV` for the first 255 choices and
-`VXFX` for the remaining choices, numbered from 1. Enable only one of these
-two features at a time for the same characters.
 
 <!-- BEGIN Section-Stylistic-Sets -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
@@ -310,49 +258,6 @@ two features at a time for the same characters.
   - Other build plans’ configuration, using `inherits = "buildPlans.<Plan name>"`.
 
 <!-- END Section-Stylistic-Sets -->
-
-The `capital-k`, `k`, `cyrl-capital-ka`, and `cyrl-ka` selectors support the
-`rounded` body with their existing serif choices, for example
-`capital-k = 'rounded-serifless'`. Capital K and both Cyrillic ka selectors
-also offer `rounded-top`, `rounded-bottom`, and `curly-inverse` bodies with
-serif choices, plus a `rounded-connected` body based on cursive Zhe.
-Latin `k` also offers `rounded-top`, `rounded-bottom`, and `curly-inverse`
-with serif choices.
-The Cyrillic selectors are independent of `capital-k` and of each other.
-Greek Tsan follows `cyrl-capital-i` and `cyrl-i`; the latter also offers
-`standard-tailed` and `asymmetric-tailed` bodies.
-The `capital-y`, `cyrl-capital-ue`, and
-`cyrl-ue` selectors also support rounded bodies, for example
-`cyrl-ue = 'rounded-serifless'`. Cyrillic capital Ү/Ұ and lowercase ү/ұ are
-configured independently through `cyrl-capital-ue` and `cyrl-ue`, respectively;
-they no longer follow `capital-y` automatically.
-
-For Greek lowercase kappa, `lower-kappa = 'rounded-serifless'` selects rounded
-arms; `rounded-top` and `rounded-bottom` also support the kappa serif choices.
-Cyrillic Zhe's `rounded-top`, `rounded-bottom`, and `rounded` bodies support
-independent outer-corner serif combinations.
-
-For Cyrillic lowercase te, `cyrl-te = 'cursive-single-arch-serifless'` selects
-the toothed single-arch shape, with the same cut, leg, tail, and serif options as
-the Latin `m` single-arch variants.
-
-For Greek lowercase digamma, `lower-digamma` supports `flat-top` (the default),
-`flat-top-bend`, `flat-top-upturn`, `toothless-rounded`, and `toothless-corner`.
-All five include a middle bar. The former `straight` choice is now named
-`flat-top`.
-
-The `tittle`, `diacritic-dot`, `punctuation-dot`, and `braille-dot` selectors
-support `hexagon`. The `diacritic-comma` and `punctuation-comma` selectors
-independently support `hexagon`, `corner`, and `bottom-cut`; horn diacritics
-follow `diacritic-comma`, with `bottom-cut` sharing the diagonally cut tick horn.
-The `capital-latin-upsilon` and `latin-upsilon` selectors independently control
-`Ʊ` and `ʊ`; both support `serifless` and `serifed`. This split shifts the
-OpenType feature tags assigned to subsequent selectors.
-
-The `capital-latin-alpha` and `latin-alpha` selectors independently control
-`Ɑ` and `ɑ`. Both support `single-storey`, which follows the corresponding
-single-storey `a` design, and `crossing`. They are independent of Greek
-`lower-alpha`.
 
 <!-- BEGIN Section-Cherry-Picking-Styles -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
