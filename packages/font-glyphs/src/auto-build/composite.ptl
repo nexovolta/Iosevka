@@ -1661,21 +1661,10 @@ glyph-block Autobuild-Ligatures : begin
 glyph-block Autobuild-Pnonetic-Ligatures : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
-	glyph-block-import Recursive-Build : Thinner
+	glyph-block-import Recursive-Build : Thinner PhoneticDimensions
 	glyph-block-import Autobuild-Enclosure-Shared : CircNameNoCheck CollectJobs CreateDerivedFontFromJobs EnsureComponentGlyphT applyRelations
 	glyph-block-import Autobuild-Transformed-Shared : ToSuperscript ToSubscript
 	glyph-block-import Letter-Latin-Lower-F : FengTrillConfig
-
-	define [PhoneticDimensions tfm adws mockNParts _shrink kKern] : begin
-		local ww0 : Width * adws
-		local wwM : ww0 / [fallback tfm.crowdAdjScale 1]
-		local shrink : clamp 0 1 _shrink
-		local kern 0
-		foreach [cycle : range 0 8] : begin
-			set kern : kKern * (2 * SB * shrink + (HalfStroke * [HSwToV shrink] - OX * 2))
-			local tmpShrink : (wwM + kern * (mockNParts - 1)) / (mockNParts * Width)
-			set shrink : Math.max _shrink : clamp 0 1 tmpShrink
-		return : list ww0 wwM shrink kern
 
 	define [createPhoneticLigatures tfm prefix adws mockNParts _shrink kKern demands] : begin
 		local {ww0 wwM shrink kern} : PhoneticDimensions tfm adws mockNParts _shrink kKern

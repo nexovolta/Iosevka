@@ -915,6 +915,7 @@ glyph-block Letter-Latin-Ezh : begin
 	do 'TZ'
 		glyph-block-import Letter-Latin-Upper-T : TConfig TShape
 		glyph-block-import Letter-Latin-Lower-T : SmallTConfig
+		glyph-block-import Recursive-Build : Thinner PhoneticDimensions
 
 		define tzAdws : Math.min para.advanceScaleMM 1.5
 		define [TzStroke df] : if (tzAdws < 1.5) [df.adviceStroke 3.75] Stroke
@@ -936,39 +937,51 @@ glyph-block Letter-Latin-Ezh : begin
 				set-base-anchor 'cvDecompose' 0 0
 				include : Style.Body subDf sym top 0 [TzStroke df] true
 
-		define [TzEzhGlyph xJoin fSerifed hookStyle] : glyph-proc
+		foreach hookStyle [items-of PhoneticEzhHooks] : do
+			create-glyph ".tz/ezhSource.\(hookStyle)" : glyph-proc
+				include [refer-glyph "ezh/phoneticRight.straightSerifless.\(hookStyle)"] AS_BASE ALSO_METRICS
+				set-base-anchor 'tzBar' (SB + 0.75 * OX) [AdviceStroke2 2 3 (XH - Descender)]
+
+		local neededSources {}
+		foreach {suffix {fCursive fSerifed}} [pairs-of LegacyEzhConfig] : do
+			foreach hookStyle [items-of PhoneticEzhHooks] : do
+				if ([glyph-is-needed "TZ/ezh.\(suffix).\(hookStyle)"] || [glyph-is-needed "tz/ezh.\(suffix).\(hookStyle)"])
+					if (![neededSources.includes ".tz/ezhSource.\(hookStyle)"])
+						neededSources.push ".tz/ezhSource.\(hookStyle)"
+		local thinFont nothing
+		local kern 0
+		if neededSources.length : begin
+			local stdShrink : clamp 0.625 0.9 : StrokeWidthBlend 0.625 0.9
+			local {_ww0 _wwM shrink phoneticKern} : PhoneticDimensions {.} tzAdws 2 stdShrink 1
+			set kern phoneticKern
+			set thinFont : Thinner neededSources shrink true
+
+		define [TzEzhGlyph xJoin hookStyle] : glyph-proc
 			set-width 0
 			set-mark-anchor 'cvDecompose' 0 0
 			local df : DivFrame tzAdws 3
-			local ezhDf : DivFrame ((df.width - xJoin) / Width) 2
-			local stroke : ezhDf.adviceStroke2 2 3 (XH - Descender)
-			local origBar : if (tzAdws < 1.5) stroke : AdviceStroke 2
-			define ezh : Ezh ezhDf XH Descender
-				fCursive -- false
-				fSerifed -- fSerifed
-				hookStyle -- hookStyle
-				cornerHookInset -- [Math.min [HSwToV : origBar + stroke] : 0.25 * (ezhDf.rightSB - ezhDf.leftSB)]
-				pxMidLeft -- (4/15)
-				pyMidLeft -- (55 / 100)
-				stroke -- stroke
-				hook -- SHook
-				origBar -- origBar
-				ada -- [ezhDf.archDepthAOf SmallArchDepth stroke]
-				adb -- [ezhDf.archDepthBOf SmallArchDepth stroke]
-			include : with-transform [ApparentTranslate (xJoin - ezhDf.leftSB) 0] : glyph-proc
-				include : ezh.Shape
+			currentGlyph.dependsOn : query-glyph ".tz/ezhSource.\(hookStyle)"
+			local source : thinFont.queryByNameEnsured ".tz/ezhSource.\(hookStyle)"
+			local compress : Math.min 1 (df.width / (2 * source.advanceWidth - kern))
+			local dx : df.rightSB - compress * (source.advanceWidth - SB)
+			local bar : source.gizmo.unapply source.baseAnchors.tzBar
+			local barEnd : dx + compress * bar.x
+			include : with-transform [ApparentTranslate dx 0]
+				with-transform [ApparentScaleX compress] source
+			if (barEnd > xJoin) : include : HBar.t xJoin (barEnd + TINY) XH bar.y
+			set-base-anchor 'tzBarJoin' xJoin bar.y
 
 		foreach {suffix {fCursive fSerifed}} [pairs-of LegacyEzhConfig] : do
 			foreach hookStyle [items-of PhoneticEzhHooks] : do
 				create-glyph "TZ/ezh.\(suffix).\(hookStyle)" : glyph-proc
 					local df : DivFrame tzAdws 3
 					local subDf : df.slice 3 2
-					include : TzEzhGlyph (subDf.middle + [HSwToV : 0.5 * [TzStroke df]] - [TzJoinOverlap df]) fSerifed hookStyle
+					include : TzEzhGlyph (subDf.middle + [HSwToV : 0.5 * [TzStroke df]] - [TzJoinOverlap df]) hookStyle
 				create-glyph "tz/ezh.\(suffix).\(hookStyle)" : glyph-proc
 					local df : DivFrame tzAdws 3
 					local subDf : df.slice 3 2
 					local xBarLeft : subDf.middle - subDf.adws * (subDf.adws * TBalance) - [HSwToV HalfStroke]
-					include : TzEzhGlyph (xBarLeft + [HSwToV : TzStroke df] - [TzJoinOverlap df]) fSerifed hookStyle
+					include : TzEzhGlyph (xBarLeft + [HSwToV : TzStroke df] - [TzJoinOverlap df]) hookStyle
 
 		select-variant 'TZ/T' (follow -- 'T')
 		select-variant 'tz/t' (follow -- 't')
@@ -986,7 +999,14 @@ glyph-block Letter-Latin-Ezh : begin
 			local df : include : DivFrame tzAdws 3
 			include : df.markSet.bp
 			define {te ezhg} srcs
-			include : union [refer-glyph te] [refer-glyph ezhg]
+			local t : query-glyph te
+			local ezh : query-glyph ezhg
+			local stem : t.gizmo.unapply t.baseAnchors.hooktopAttach
+			local bar : ezh.gizmo.unapply ezh.baseAnchors.tzBarJoin
+			include : union
+				refer-glyph te
+				refer-glyph ezhg
+				if (stem.x < bar.x) [HBar.t stem.x (bar.x + TINY) XH bar.y] [no-shape]
 
 	select-multi-dimensional-variant 'ezh/phoneticRight' (follows -- {'ezh/phoneticRight' 'ezh/phoneticHook'})
 	select-variant 'ezhCurlyTail/phoneticRight' (follow -- 'ezh/phoneticRight')

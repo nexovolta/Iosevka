@@ -5,6 +5,18 @@ import [mix clamp fallback] from '@iosevka/util'
 glyph-module
 
 glyph-block Recursive-Build : begin
+	glyph-block-export PhoneticDimensions
+	define [PhoneticDimensions tfm adws mockNParts _shrink kKern] : begin
+		local ww0 : Width * adws
+		local wwM : ww0 / [fallback tfm.crowdAdjScale 1]
+		local shrink : clamp 0 1 _shrink
+		local kern 0
+		foreach [cycle : range 0 8] : begin
+			set kern : kKern * (2 * SB * shrink + (HalfStroke * [HSwToV shrink] - OX * 2))
+			local tmpShrink : (wwM + kern * (mockNParts - 1)) / (mockNParts * Width)
+			set shrink : Math.max _shrink : clamp 0 1 tmpShrink
+		return : list ww0 wwM shrink kern
+
 	define [Fork gs ps] : begin
 		local glyphs {}
 		foreach [glyphid : items-of gs] : begin
