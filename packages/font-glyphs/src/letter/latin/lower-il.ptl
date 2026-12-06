@@ -24,6 +24,7 @@ glyph-block Letter-Latin-Lower-I : begin
 
 	define MODE-I 0 # `i`-like letters
 	define MODE-L 1 # `l`-like letters
+	define DigraphTailFactor 0.6
 
 	define [XMiddleT mode] : namespace
 		define [HookyImpl df doST doSB] : df.middle + ([boole doST] - [boole doSB]) * [IBalance2 df]
@@ -64,18 +65,20 @@ glyph-block Letter-Latin-Lower-I : begin
 			include : VBar.m xMiddle bot top stroke
 			set-base-anchor 'trailing' (xMiddle + [HSwToV : 0.5 * stroke]) bot
 
-		export : define [HookyBottom df top bot xMiddle _stroke] : glyph-proc
+		export : define [HookyBottom df top bot xMiddle _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			include : VBar.m xMiddle bot top stroke
 			local jut : Math.max Jut : mix [HSwToV : 0.5 * stroke] LongJut df.adws
+			if _compact : set jut : Math.max [HSwToV : 0.5 * stroke] : Math.min jut (0.15 * Width)
 			include : tagged 'serifRB' : HSerif.rb xMiddle bot jut Stroke stroke
 			set-base-anchor 'trailing' (xMiddle + jut) bot
 			set-base-anchor 'palatalHookAttach' (xMiddle + jut) bot
 
-		export : define [HookyBottomLeft df top bot xMiddle _stroke] : glyph-proc
+		export : define [HookyBottomLeft df top bot xMiddle _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			include : VBar.m xMiddle bot top stroke
 			local jut : Math.max Jut : mix [HSwToV : 0.5 * stroke] LongJut df.adws
+			if _compact : set jut : Math.max [HSwToV : 0.5 * stroke] : Math.min jut (0.15 * Width)
 			include : tagged 'serifLB' : HSerif.lb xMiddle bot jut Stroke stroke
 			set-base-anchor 'trailing' (xMiddle + [HSwToV : 0.5 * stroke]) bot
 			set-base-anchor 'palatalHookAttach' (xMiddle + [HSwToV : 0.5 * stroke]) bot
@@ -88,31 +91,33 @@ glyph-block Letter-Latin-Lower-I : begin
 			set-base-anchor 'trailing' (df.middle + jut) bot
 			set-base-anchor 'palatalHookAttach' (df.middle + jut) bot
 
-		export : define [Tailed df top bot xMiddle _stroke] : glyph-proc
+		export : define [Tailed df top bot xMiddle _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			local fine : [AdviceStroke 3] * (stroke / Stroke)
 			local left : xMiddle - [HSwToV : 0.5 * stroke]
 			local right : mix df.leftSB df.rightSB (1.1 - [TailedDotlessIShift df])
 			local rightTerm : Math.max right (left + [HSwToV stroke] + [Math.max HookX : HSwToV : 1.1 * fine])
+			if _compact : set rightTerm : Math.min rightTerm (left + [HSwToV stroke] + [Math.max (0.52 * HookX) : HSwToV : 1.1 * fine])
 			local middle : mix left right (0.55 * df.adws)
 			local hookDepth : Math.max (stroke * 0.9) (Hook * [StrokeWidthBlend 0.85 1] * df.adws)
 			include : dispiro
 				widths.lhs stroke
 				flat left top [heading Downward]
 				curl left (bot + SmallArchDepthB * 0.8)
-				HookEnd bot (sw -- stroke) (swTerminal -- fine) (isTail -- true)
+				HookEnd bot (sw -- stroke) (swTerminal -- fine) (isTail -- true) (suppressSwash -- _compact)
 				g4 rightTerm (bot + hookDepth) [widths.lhs fine]
 
 			set-base-anchor 'trailing' [mix left rightTerm 0.5] bot
 			set-base-anchor 'palatalHookAttach' [mix left rightTerm 0.5] bot
 			set-base-anchor 'palatalHookMask' [mix left rightTerm 0.5] (bot + O + HalfStroke)
 
-		export : define [DiagonalCut df top bot xMiddle _stroke] : glyph-proc
+		export : define [DiagonalCut df top bot xMiddle _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			local fine : [AdviceStroke 3] * (stroke / Stroke)
 			local left : xMiddle - [HSwToV : 0.5 * stroke]
 			local right : mix df.leftSB df.rightSB (1.1 - [TailedDotlessIShift df])
 			local rightTerm : Math.max right (left + [HSwToV stroke] + [Math.max HookX : HSwToV : 1.1 * fine])
+			if _compact : set rightTerm : Math.min rightTerm (left + [HSwToV stroke] + [Math.max (0.4 * HookX) : HSwToV : 0.8 * fine])
 			local hookDepth : Math.max (stroke * 0.9) (Hook * [StrokeWidthBlend 0.85 1] * df.adws)
 			include : dispiro
 				widths.lhs stroke
@@ -123,30 +128,35 @@ glyph-block Letter-Latin-Lower-I : begin
 			set-base-anchor 'palatalHookAttach' [mix left rightTerm 0.5] bot
 			set-base-anchor 'palatalHookMask' [mix left rightTerm 0.5] (bot + O + HalfStroke)
 
-		export : define [FlatTailed df top bot xMiddle _stroke] : glyph-proc
+		export : define [FlatTailed df top bot xMiddle _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			local tailLength : LongJut * 1.05 * [mix 1 df.adws 0.75]
 			local hd : FlatHookDepth df
+			local hookX : if _compact [Math.max [HSwToV : 0.5 * stroke] (DigraphTailFactor * hd.x)] hd.x
+			if _compact : set tailLength : DigraphTailFactor * tailLength
 
-			define xFinal : xMiddle + [Math.max tailLength : hd.x - [HSwToV : 0.5 * stroke] + 1] + 0.5 * stroke * TanSlope
+			define xFinal : xMiddle + [Math.max tailLength : hookX - [HSwToV : 0.5 * stroke] + 1] + 0.5 * stroke * TanSlope
 			include : dispiro
 				widths.center stroke
 				flat xMiddle top [heading Downward]
 				curl xMiddle (bot + hd.y)
 				arcvh.superness DesignParameters.tightHookSuperness
-				flat (xMiddle + hd.x - [HSwToV : 0.5 * stroke]) (bot + 0.5 * stroke)
+				flat (xMiddle + hookX - [HSwToV : 0.5 * stroke]) (bot + 0.5 * stroke)
 				curl xFinal (bot + 0.5 * stroke)
 
 			set-base-anchor 'trailing' xFinal bot
 			set-base-anchor 'palatalHookAttach' xFinal bot
 
-		export : define [SemiTailed df top bot xMiddle _stroke] : glyph-proc
+		export : define [SemiTailed df top bot xMiddle _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			local tailLength : LongJut * 1.05 * [mix 1 df.adws 0.75]
 			local hookScaleX : mix 1 df.adws 0.50
 			local hookScaleY : mix 1 df.adws 1.25
 			local x0 : mix (0.5 * stroke) (0.5 * stroke + (Hook - stroke + 1) * 0.85 * df.adws + [IBalance2 df]) hookScaleX
 			local x1 : mix (0.5 * stroke) ([Math.max tailLength : Hook - 0.5 * stroke + 1] + [IBalance2 df]) hookScaleX
+			if _compact : begin
+				set x0 : mix (0.5 * stroke) x0 DigraphTailFactor
+				set x1 : Math.max (x0 + TINY) : mix (0.5 * stroke) x1 DigraphTailFactor
 			include : dispiro
 				widths.center stroke
 				flat xMiddle top [heading Downward]
@@ -163,9 +173,10 @@ glyph-block Letter-Latin-Lower-I : begin
 			local stroke : fallback _stroke Stroke
 			include : RightwardTailedBar (xMiddle + [HSwToV : 0.5 * stroke]) bot top stroke
 
-		export : define [DiagTailed df top bot xMiddle _stroke] : glyph-proc
+		export : define [DiagTailed df top bot xMiddle _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			local depth : [DiagTail.StdDepth df stroke] - (df.middle - xMiddle) - 0.5 * stroke
+			if _compact : set depth : Math.max (0.25 * stroke + TINY) (DigraphTailFactor * depth)
 			include : dispiro
 				widths.center stroke
 				flat xMiddle top [heading Downward]
@@ -221,28 +232,28 @@ glyph-block Letter-Latin-Lower-I : begin
 			[Just 'diagonal'] DiagTailed
 			[Just 'diagonalCut'] DiagonalCut
 
-		define [CasualFlippedHalf df yJoin bot xMiddle kind stroke] : new-glyph : glyph-proc
-			include : [CasualTailBody kind] df yJoin bot xMiddle stroke
+		define [CasualFlippedHalf df yJoin bot xMiddle kind stroke _compact] : new-glyph : glyph-proc
+			include : [CasualTailBody kind] df yJoin bot xMiddle stroke _compact
 			include : FlipAround xMiddle yJoin
 			include : clear-anchors
 
-		export : define [DoubleTailBody df top bot xMiddle topKind botKind _stroke] : glyph-proc
+		export : define [DoubleTailBody df top bot xMiddle topKind botKind _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			local yJoin : mix bot top 0.5
-			include : [CasualTailBody botKind] df yJoin bot xMiddle stroke
-			include : CasualFlippedHalf df yJoin bot xMiddle topKind stroke
+			include : [CasualTailBody botKind] df yJoin bot xMiddle stroke _compact
+			include : CasualFlippedHalf df yJoin bot xMiddle topKind stroke _compact
 
-		export : define [CasualTopBetween df top bot xMiddle kind _stroke] : glyph-proc
+		export : define [CasualTopBetween df top bot xMiddle kind _stroke _compact] : glyph-proc
 			local stroke : fallback _stroke Stroke
 			local yJoin : mix bot top 0.5
-			include : CasualFlippedHalf df yJoin bot xMiddle kind stroke
+			include : CasualFlippedHalf df yJoin bot xMiddle kind stroke _compact
 
 		export : define [CasualTop df top xMiddle kind _stroke] : CasualTopBetween df top 0 xMiddle kind _stroke
 
-		export : define [DoubleTailed df top bot xMiddle _stroke] : DoubleTailBody df top bot xMiddle 'tailed' 'tailed' _stroke
-		export : define [DoubleFlat df top bot xMiddle _stroke] : DoubleTailBody df top bot xMiddle 'flat' 'flat' _stroke
-		export : define [DoubleSemi df top bot xMiddle _stroke] : DoubleTailBody df top bot xMiddle 'semi' 'semi' _stroke
-		export : define [DoubleDiagonal df top bot xMiddle _stroke] : DoubleTailBody df top bot xMiddle 'diagonal' 'diagonal' _stroke
+		export : define [DoubleTailed df top bot xMiddle _stroke _compact] : DoubleTailBody df top bot xMiddle 'tailed' 'tailed' _stroke _compact
+		export : define [DoubleFlat df top bot xMiddle _stroke _compact] : DoubleTailBody df top bot xMiddle 'flat' 'flat' _stroke _compact
+		export : define [DoubleSemi df top bot xMiddle _stroke _compact] : DoubleTailBody df top bot xMiddle 'semi' 'semi' _stroke _compact
+		export : define [DoubleDiagonal df top bot xMiddle _stroke _compact] : DoubleTailBody df top bot xMiddle 'diagonal' 'diagonal' _stroke _compact
 
 	define ILJut : namespace
 		export : define [None df top bot xMiddle _stroke] : HSwToV : 0.5 * [fallback _stroke Stroke]
@@ -385,17 +396,17 @@ glyph-block Letter-Latin-Lower-I : begin
 	define [ILStageVariantConfig mode top bottom] : begin
 		local {topSerifs topTail topShift topHasSerif} top
 		local {bottomBody bottomTail bottomShift} bottom
-		local Body : lambda [df top bot xMiddle stroke] : glyph-proc
-			if (topTail && bottomTail) : include : ILBody.DoubleTailBody df top bot xMiddle topTail bottomTail stroke
+		local Body : lambda [df top bot xMiddle stroke compact] : glyph-proc
+			if (topTail && bottomTail) : include : ILBody.DoubleTailBody df top bot xMiddle topTail bottomTail stroke compact
 			: else : begin
 				if topTail : begin
 					local yJoin : mix bot top 0.5
 					include : difference
 						new-glyph : glyph-proc
-							include : bottomBody df top bot xMiddle stroke
+							include : bottomBody df top bot xMiddle stroke compact
 						MaskAbove (yJoin + HalfStroke)
-					include : ILBody.CasualTopBetween df top bot xMiddle topTail stroke
-				: else : include : bottomBody df top bot xMiddle stroke
+					include : ILBody.CasualTopBetween df top bot xMiddle topTail stroke compact
+				: else : include : bottomBody df top bot xMiddle stroke compact
 		local xMiddleT : lambda [df] : begin
 			if (topTail && bottomTail) : return : [XMiddleT mode].Casual df
 			if bottomTail : begin
@@ -425,13 +436,13 @@ glyph-block Letter-Latin-Lower-I : begin
 	define [CasualTopBetween df top bot xMiddle kind _stroke] : ILBody.CasualTopBetween df top bot xMiddle kind _stroke
 	define [CasualBottom df top bot xMiddle kind _stroke] : [ILBody.CasualTailBody kind] df top bot xMiddle _stroke
 
-	define [ILWithCasualTop kind Body] : lambda [df top bot xMiddle _stroke] : glyph-proc
+	define [ILWithCasualTop kind Body] : lambda [df top bot xMiddle _stroke _compact] : glyph-proc
 		local yJoin : mix 0 top 0.5
 		include : difference
 			new-glyph : glyph-proc
-				include : Body df top bot xMiddle _stroke
+				include : Body df top bot xMiddle _stroke _compact
 			MaskAbove (yJoin + HalfStroke)
-		include : CasualTop df top xMiddle kind _stroke
+		include : ILBody.CasualTopBetween df top 0 xMiddle kind _stroke _compact
 
 	define [DoubleTailKindOf Body] : match Body
 		[Just ILBody.DoubleTailed] 'tailed'
@@ -466,8 +477,14 @@ glyph-block Letter-Latin-Lower-I : begin
 			set-mark-anchor 'cvDecompose' 0 0
 			local xMiddle : xMiddleT subDf
 			local ieSw : df.adviceThinnerStroke 2 0.75
-			include : Body subDf XH 0 xMiddle ieSw
-			include : Serifs subDf XH 0 xMiddle ieSw
+			local compactBase : !para.isQuasiProportional && (Body === ILBody.Serifed || [suffix.endsWith 'BottomBaseSerifed'])
+			include : new-glyph : glyph-proc
+				include : Body subDf XH 0 xMiddle ieSw (!para.isQuasiProportional)
+				if compactBase : eject-contour 'serifMB'
+			if compactBase : include : HSerif.mb xMiddle 0 [Math.min (0.15 * df.width) [ILJut.Center subDf XH 0 xMiddle ieSw]]
+			include : if para.isQuasiProportional
+				Serifs subDf XH 0 xMiddle ieSw
+				intersection [Serifs subDf XH 0 xMiddle ieSw] : Rect VERY-FAR (-VERY-FAR) (xMiddle - 0.15 * df.width) (xMiddle + 0.15 * df.width)
 
 		if (suffix === ieSuffix) : create-glyph 'oi/i' : glyph-proc
 			local df : DivFrame para.advanceScaleM 3
@@ -479,10 +496,19 @@ glyph-block Letter-Latin-Lower-I : begin
 			local oiGap : 0.375 * (df.rightSB - df.leftSB) - [HSwToV : 0.25 * oiSw] + oiSw / 16
 			local oDf : DivFrame [Math.min ((df.width - oiGap) / Width) (0.75 * df.adws)] 2
 			local shift : df.width - subI.width
+			local compactBase : !para.isQuasiProportional && (Body === ILBody.Serifed || [suffix.endsWith 'BottomBaseSerifed'])
+			local doubleTail : if (stageTopTail && stageBottomTail) stageBottomTail [DoubleTailKindOf Body]
 			include : with-transform [ApparentTranslate shift 0] : glyph-proc
-				include : Body subI XH 0 xMiddle oiSw
+				include : if doubleTail
+					[ILBody.CasualTailBody doubleTail] subI XH 0 xMiddle oiSw (!para.isQuasiProportional)
+					Body subI XH 0 xMiddle oiSw (!para.isQuasiProportional)
 				include : Serifs subI XH 0 xMiddle oiSw
 				eject-contour 'serifLT'
+				eject-contour 'serifRT'
+				eject-contour 'serifMT'
+				if compactBase : begin
+					eject-contour 'serifMB'
+					include : HSerif.mb xMiddle 0 [Math.min (0.15 * df.width) [ILJut.Center subI XH 0 xMiddle oiSw]]
 			include : HBar.t oDf.middle (xMiddle + shift) XH (0.88 * oiSw)
 		create-glyph "dotlessiRetroflexHook.\(suffix)" : glyph-proc
 			local safeSuffix : [suffix.replace 'topDiagonalCut' 'topTailed'].replace 'BottomDiagonalCut' 'BottomTailed'
