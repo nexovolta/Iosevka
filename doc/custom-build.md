@@ -6434,6 +6434,10 @@ Subsection `variants` is used to configure character variants in the font. Prope
 
 <!-- END Section-Cherry-Picking-Styles -->
 
+Cuatrillo bodies follow `four`; their hooks follow `capital-j` and `j` independently.
+The `capital-o-bar` and `lower-o-bar` choices independently control the bar
+directions of Ɵ/ɵ, PTMN Ʉ/ʉ, and Ꟈ/ꟈ. Ordinary Ʉ/ʉ retain horizontal bars.
+
 #### Configuring Weights, Widths and Slopes
 
 Subsection `weights` is used to change the weight grades that the custom family needs. It is a dictionary from the filename suffix (in PascalCase) to either...

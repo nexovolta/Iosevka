@@ -249,9 +249,12 @@ glyph-block Letter-Latin-U : begin
 			include : Base df CAP Stroke nothing nothing cut
 			include : Slabs df CAP Stroke
 
-		create-glyph "UBar.phonotypic.\(suffix)" : glyph-proc
-			include [refer-glyph "U.\(suffix)"] AS_BASE ALSO_METRICS
-			include : HBar.m (SB + [HSwToV : 0.5 * Stroke]) (RightSB - [HSwToV : 0.5 * Stroke]) (CAP / 2) Stroke
+		foreach {barSuffix diag} {{'standard' 0} {'diagonalCrossbar' 1} {'diagonalCrossbarFalling' (-1)}} : do
+			create-glyph "UBar.phonotypic.\(suffix).\(barSuffix)" : glyph-proc
+				include [refer-glyph "U.\(suffix)"] AS_BASE ALSO_METRICS
+				include : if diag
+					DiagonalHBar (SB + [HSwToV : 0.5 * Stroke]) (RightSB - [HSwToV : 0.5 * Stroke]) (CAP / 2) (diag * 0.16 * CAP) Stroke
+					HBar.m (SB + [HSwToV : 0.5 * Stroke]) (RightSB - [HSwToV : 0.5 * Stroke]) (CAP / 2) Stroke
 
 		create-glyph "U/withTonos.\(suffix)" : glyph-proc
 			include [refer-glyph "U.\(suffix)"] AS_BASE ALSO_METRICS
@@ -368,9 +371,12 @@ glyph-block Letter-Latin-U : begin
 			include : UBase df XH Stroke
 			include : Slabs df XH Stroke
 
-		create-glyph "uBar.phonotypic.\(suffix)" : glyph-proc
-			include [refer-glyph "u.\(suffix)"] AS_BASE ALSO_METRICS
-			include : HBar.m (SB + [HSwToV : 0.5 * Stroke]) (RightSB - [HSwToV : 0.5 * Stroke]) (XH / 2) Stroke
+		foreach {barSuffix diag} {{'standard' 0} {'diagonalCrossbar' 1} {'diagonalCrossbarFalling' (-1)}} : do
+			create-glyph "uBar.phonotypic.\(suffix).\(barSuffix)" : glyph-proc
+				include [refer-glyph "u.\(suffix)"] AS_BASE ALSO_METRICS
+				include : if diag
+					DiagonalHBar (SB + [HSwToV : 0.5 * Stroke]) (RightSB - [HSwToV : 0.5 * Stroke]) (XH / 2) (diag * 0.16 * XH) Stroke
+					HBar.m (SB + [HSwToV : 0.5 * Stroke]) (RightSB - [HSwToV : 0.5 * Stroke]) (XH / 2) Stroke
 
 		create-glyph "uReversed.\(suffix)" : glyph-proc
 			local df : include : DivFrame 1
@@ -532,7 +538,7 @@ glyph-block Letter-Latin-U : begin
 				include : Translate 0 (SB / 2)
 
 	select-variant 'U' 'U'
-	select-variant 'UBar.phonotypic' (follow -- 'U')
+	select-multi-dimensional-variant 'UBar.phonotypic' (follows -- {'U' 'OBar'})
 	select-variant 'turnmCap.phonotypic' (follow -- 'U')
 	link-reduced-variant 'U/sansSerif' 'U' MathSansSerif
 	select-variant 'U/withTonos' (follow -- 'U')
@@ -542,7 +548,7 @@ glyph-block Letter-Latin-U : begin
 	select-variant 'UReversed' 0x1DF7E
 
 	select-variant 'u' 'u'
-	select-variant 'uBar.phonotypic' (follow -- 'u')
+	select-multi-dimensional-variant 'uBar.phonotypic' (follows -- {'u' 'oBar'})
 	select-variant 'latn/ou' 0x1DF5F (follow -- 'u')
 	link-reduced-variant 'u/sansSerif' 'u' MathSansSerif
 	select-variant 'u/descBase' (shapeFrom -- 'u')

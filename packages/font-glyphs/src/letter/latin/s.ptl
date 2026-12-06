@@ -485,17 +485,29 @@ glyph-block Letter-Latin-S : begin
 			local df : include DfUpper
 			include : df.markSet.capital
 			local sw : df.adviceStroke2 2 3 (CAP - 0)
-			include : RevSStrokeImpl df CAP 0 doTS doBS sw EssUpper false fStraightNeck
-			include : RevSAutoSlabStart df doTS CAP sw Hook
-			include : RevSAutoSlabEnd df doBS 0 sw Hook
+			if fStraightNeck
+				then : include : with-transform [FlipAround df.middle 0 (-1) 1] : union
+					SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing false true
+					SAutoSlabStart df doTS CAP sw Hook
+					SAutoSlabEnd df doBS 0 sw Hook
+				else : begin
+					include : RevSStrokeImpl df CAP 0 doTS doBS sw EssUpper false false
+					include : RevSAutoSlabStart df doTS CAP sw Hook
+					include : RevSAutoSlabEnd df doBS 0 sw Hook
 
 		create-glyph "revs.\(suffix)" : glyph-proc
 			local df : include DfLower
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (XH - 0)
-			include : RevSmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
-			include : RevSAutoSlabStart df doTS XH sw Hook
-			include : RevSAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
+			if fStraightNeck
+				then : include : with-transform [FlipAround df.middle 0 (-1) 1] : union
+					SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false true
+					SAutoSlabStart df doTS XH sw Hook
+					SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
+				else : begin
+					include : RevSmallSStrokeImpl df XH 0 doTS doBS sw EssLower false false
+					include : RevSAutoSlabStart df doTS XH sw Hook
+					include : RevSAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
 
 		define [UpperSBaseWithAttach df sw] : glyph-proc
 			local start nothing
