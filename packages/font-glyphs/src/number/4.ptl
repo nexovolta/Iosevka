@@ -9,7 +9,8 @@ glyph-block Digits-Four : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Letter-Shared : CreateSideCommaComposition
-	glyph-block-import Letter-Shared-Shapes : EngHook
+	glyph-block-import Letter-Shared-Shapes : FlatHookDepth LeftwardDiagTailedBar
+	glyph-block-import Letter-Arc-Hook : CornerHookDepth CornerHookEnd CutArcTerminal DeltaCutEnd VerticalCutExtension
 	glyph-block-import Digits-Shared : OnumHeight OnumMarks ShiftDown CodeLnum CodeOnum
 
 	define [FourStdShape] : with-params [top open crossing [fine [AdviceStroke 3]] [sw Stroke] [bbd 0] [slab SLAB] [diag 0]] : glyph-proc
@@ -108,19 +109,6 @@ glyph-block Digits-Four : begin
 			include : body CAP crossing slab diag
 			include : ShiftDown
 
-		if (!slab) : begin
-			create-glyph "Cuatrillo.\(suffix)" : glyph-proc
-				include : MarkSet.capDesc
-				define [object swVBar xVertBar yBarBot] : include : body CAP crossing slab diag
-				include : EngHook xVertBar 0 Descender (sw -- swVBar)
-				set-base-anchor 'bottomRight' xVertBar yBarBot
-
-			create-glyph "cuatrillo.\(suffix)" : glyph-proc
-				include : MarkSet.p
-				define [object swVBar xVertBar yBarBot] : include : body XH crossing slab diag
-				include : EngHook xVertBar 0 Descender (sw -- swVBar)
-				set-base-anchor 'bottomRight' xVertBar yBarBot
-
 	select-variant 'four.lnum' [CodeLnum '4'] (follow -- 'four')
 	select-variant 'four.onum' [CodeOnum '4'] (follow -- 'four')
 
@@ -135,8 +123,61 @@ glyph-block Digits-Four : begin
 	link-reduced-variant 'four/sansSerif.lnum' 'four.lnum' MathSansSerif (follow -- 'four/sansSerif')
 	link-reduced-variant 'four/sansSerif.onum' 'four.onum' MathSansSerif (follow -- 'four/sansSerif')
 
-	select-variant 'Cuatrillo' 0xA72C (follow -- 'four/sansSerif')
-	select-variant 'cuatrillo' 0xA72D (follow -- 'four/sansSerif')
+	define [CuatrilloBentHook sx sw ada narrow] : dispiro
+		widths.rhs sw
+		flat sx (TINY + [HSwToV : Math.max 0 : TanSlope * sw]) [heading Downward]
+		curl sx [Math.min 0 (Descender + ada)]
+		HookEnd Descender (sw -- sw)
+		g4 [if narrow [mix sx SB 0.8] SB] (Descender + SHook)
+			if narrow [widths.rhs : mix sw [AdviceStroke 2.75] 0.35] nothing
+
+	define [CuatrilloFlatHook sx sw cornered] : begin
+		local hd : FlatHookDepth [DivFrame 1] (9 / 8)
+		local xTerminal : Math.min (sx - hd.x - TINY + [Math.min 0 : TanSlope * sw]) : mix SB sx (1 / 5)
+		return : dispiro
+			widths.rhs sw
+			flat sx (TINY + [HSwToV : Math.max 0 : TanSlope * sw]) [heading Downward]
+			curl sx [Math.min 0 (Descender + hd.y)]
+			arcvh.superness DesignParameters.tightHookSuperness
+			flat (sx - hd.x) Descender
+			if cornered
+				CornerHookEnd xTerminal Descender [CornerHookDepth Hook sw] sw (-1) 1
+				list [curl xTerminal Descender]
+
+	define [CuatrilloCutHook sx sw ada top diagonal] : begin
+		local shape : dispiro
+			widths.rhs sw
+			flat sx (TINY + [HSwToV : Math.max 0 : TanSlope * sw]) [heading Downward]
+			curl sx [Math.min 0 (Descender + ada)]
+			if diagonal
+				DeltaCutEnd [mix SB sx 0.5] SB (Descender + O) (Descender + 0.2 * SHook) sw
+				list [HookEnd Descender (sw -- sw)] [g4 (SB - [VerticalCutExtension SHook sw]) (Descender + SHook)]
+		return : if diagonal shape [CutArcTerminal shape SB top Descender sw true false]
+
+	define [CuatrilloHook style sx sw ada top] : match style
+		[Just 'bentHook'] : CuatrilloBentHook sx sw ada false
+		[Just 'narrowBentHook'] : CuatrilloBentHook sx sw ada true
+		[Just 'flatHook'] : CuatrilloFlatHook sx sw false
+		[Just 'cornerHook'] : CuatrilloFlatHook sx sw true
+		[Just 'verticalCut'] : CuatrilloCutHook sx sw ada top false
+		[Just 'diagonalCut'] : CuatrilloCutHook sx sw ada top true
+		[Just 'diagonalTailed'] : LeftwardDiagTailedBar (sx - [HSwToV sw]) Descender TINY sw
+		[Just 'straight'] : VBar.r sx Descender TINY sw
+		__ : throw : new Error "Unknown cuatrillo hook \(style)"
+
+	foreach {name top mark ada styles} {
+		{'Cuatrillo' CAP 'capDesc' ArchDepthA {'bentHook' 'flatHook' 'cornerHook' 'verticalCut' 'diagonalCut'}}
+		{'cuatrillo' XH 'p' SmallArchDepthA {'bentHook' 'narrowBentHook' 'flatHook' 'cornerHook' 'verticalCut' 'diagonalCut' 'diagonalTailed' 'straight'}}
+	} : do
+		foreach {suffix {body crossing slab diag}} [pairs-of FourConfig] : if (!slab) : do
+			foreach style [items-of styles] : create-glyph "\(name).\(suffix).\(style)" : glyph-proc
+				include : MarkSet.(mark)
+				define [object swVBar xVertBar yBarBot] : include : body top crossing slab diag
+				include : CuatrilloHook style xVertBar swVBar ada top
+				set-base-anchor 'bottomRight' xVertBar yBarBot
+
+	select-multi-dimensional-variant 'Cuatrillo' 0xA72C (follows -- {'four/sansSerif' 'Cuatrillo/hook'})
+	select-multi-dimensional-variant 'cuatrillo' 0xA72D (follows -- {'four/sansSerif' 'cuatrillo/hook'})
 
 	CreateSideCommaComposition 'CuatrilloComma' 0xA72E 'Cuatrillo'
 	CreateSideCommaComposition 'cuatrilloComma' 0xA72F 'cuatrillo'
