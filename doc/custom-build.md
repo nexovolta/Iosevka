@@ -6707,3 +6707,5 @@ It also supplies a double-tailed Ɩ, a double-hooked ꭒ, a Ɯ made from two joi
 unmirrored U shapes, and reversed turned-M forms for ꟽ and ꟺ. The PTMN form of
 ẟ has a dot fused to its upper hook. Barred and superscript small-cap I forms
 (ᵻᶦᶧ) follow the PTMN small-cap I; ᵼ follows the PTMN lowercase iota.
+Its capital Ð has an upper crossed spur and a plain baseline; Ƭ has its
+hook on the right.

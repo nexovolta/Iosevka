@@ -49,7 +49,7 @@ glyph-block Letter-Latin-Upper-D : begin
 					flat [Arch.adjust-x.bot (right - bsmooth)] offset
 					[if offset corner curl] (df.leftSB - O) offset [heading Leftward]
 
-	define [DDiamondArcShapeT sink df top right offset sw fToothed] : glyph-proc
+	define [DDiamondArcShapeT sink df top right offset sw fToothed fInsularTop] : glyph-proc
 		local body : fallback sw df.mvs
 		local fine : [AdviceStroke 3] * (body / Stroke)
 		local xLeft df.leftSB
@@ -57,7 +57,7 @@ glyph-block Letter-Latin-Upper-D : begin
 		local yTop : top - offset
 		local yBot offset
 		local mxt : Arch.adjust-x.top [mix (xLeft - OX) (xRight + OX) 0.5] (sw -- body)
-		local mxb : Arch.adjust-x.bot [mix (xLeft - OX) (xRight + OX) 0.5] (sw -- body)
+		local mxb : Arch.adjust-x.bot [mix (xLeft - OX) (xRight + OX) [if fInsularTop 0.35 0.5]] (sw -- body)
 		local myr : YSmoothMidR yTop yBot
 		local p1 : 0.45 + 0.8 * (fine / (xRight - xLeft))
 		local p2 : 0.15 + 0.5 * (fine / (yTop - yBot))
@@ -86,15 +86,34 @@ glyph-block Letter-Latin-Upper-D : begin
 				else : list
 					[if offset corner curl] (xLeft - O) yBot [heading Leftward]
 
-	define [DShape df top right bodyKind smooth slabTop slabBot fBaselineHook] : glyph-proc
+	define [DShape df top right bodyKind smooth slabTop slabBot fBaselineHook fInsularTop _spurLength] : glyph-proc
+		local spurLength : fallback _spurLength 0
+		local spurStart : if fInsularTop (df.leftSB - spurLength) (df.leftSB - O)
+		local stemTop : top - [if fInsularTop (0.75 * df.mvs) 0]
 		# Raise the palatal hook's terminal to the baseline.
-		include : if fBaselineHook
-			PalatalHook.lExt df.leftSB (-Descender - O) (yAttach -- top) (sw -- df.mvs)
-			VBar.l df.leftSB 0 top df.mvs
-		if (bodyKind === BODY-DIAMOND) : include : DDiamondArcShapeT dispiro df top right 0 df.mvs fBaselineHook
+		if fInsularTop
+		: then : begin
+			local shoulderDepth : Math.min (0.3 * top) df.archDepthA
+			local shoulderStart : Math.min [Arch.adjust-x.top df.middle]
+				df.leftSB + [HSwToV df.mvs] + 0.2 * (df.rightSB - df.leftSB - [HSwToV : 2 * df.mvs])
+			include : VBar.l df.leftSB 0 (top - shoulderDepth) df.mvs
+			include : dispiro
+				widths.lhs df.shoulderFine
+				straight.left.start shoulderStart (top - df.mvs + df.shoulderFine)
+				archv
+				flat df.leftSB (top - shoulderDepth) [widths.lhs df.mvs]
+				curl df.leftSB (top - 1.5 * shoulderDepth) [heading Downward]
+		: else : include : if fBaselineHook
+			PalatalHook.lExt df.leftSB (-Descender - O) (yAttach -- stemTop) (sw -- df.mvs)
+			VBar.l df.leftSB 0 stemTop df.mvs
+		if (bodyKind === BODY-DIAMOND) : include : DDiamondArcShapeT dispiro df top right 0 df.mvs fBaselineHook fInsularTop
 		: else : include : DArcShapeT dispiro df top right 0 df.mvs (bodyKind === BODY-MORE-ROUNDED) smooth fBaselineHook
 		if slabTop : include : tagged 'serifLT' : HSerif.lt df.leftSB top SideJut
 		if slabBot : include : tagged 'serifLB' : HSerif.lb df.leftSB 0 SideJut
+		if fInsularTop : begin
+			include : HBar.t spurStart (df.leftSB + [HSwToV df.mvs]) top df.mvs
+			local spurStroke : Math.min OverlayStroke [VSwToH : 0.65 * spurLength]
+			include : VBar.m (spurStart + 0.5 * spurLength) (top - df.mvs - 0.08 * top) (top + 0.08 * top) spurStroke
 
 	define DConfig : SuffixCfg.weave
 		object # body
@@ -127,6 +146,17 @@ glyph-block Letter-Latin-Upper-D : begin
 			include : df.markSet.capital
 			include : with-transform [ApparentTranslate shift 0]
 				DShape bodyDf CAP bodyDf.rightSB bodyKind nothing fSlabTop false true
+
+		create-glyph "Eth.phonotypic.\(suffix)" : glyph-proc
+			local df : include : DivFrame para.advanceScaleT
+			local bodyDf : DivFrame (0.9 * para.advanceScaleT)
+			local shift : df.width - bodyDf.width
+			local spurLength : Math.min (bodyDf.leftSB + shift - 0.04 * df.width)
+				Math.max (0.22 * bodyDf.width) (0.9 * [HSwToV bodyDf.mvs])
+			include : df.markSet.capital
+			local shape : union : DShape bodyDf CAP bodyDf.rightSB bodyKind nothing false fSlabBot false true spurLength
+			include : with-transform [ApparentTranslate shift 0]
+				begin shape
 
 		create-glyph "currency/emiratiDirhamSign/base.\(suffix)" : glyph-proc
 			local df : include : DivFrame 1 3.5 1.25
@@ -166,6 +196,7 @@ glyph-block Letter-Latin-Upper-D : begin
 
 	select-variant 'D' 'D'
 	select-variant 'DInsular.phonotypic' (follow -- 'D')
+	select-variant 'Eth.phonotypic' (follow -- 'D')
 	select-variant 'currency/emiratiDirhamSign/base' (follow -- 'D')
 	select-variant 'romanFiveThousand' 0x2181 (follow -- 'D')
 	select-variant 'romanFiftyThousand' 0x2187 (follow -- 'D')

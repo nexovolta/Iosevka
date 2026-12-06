@@ -159,6 +159,12 @@ glyph-block Letter-Latin-Upper-T : begin
 			eject-contour 'strokeLT'
 			include : LeftHook (df.leftSB + LeftHook.extension) CAP df.middle
 
+		create-glyph "THookLeft.phonotypic.\(suffix)" : glyph-proc
+			local df : include : DivFrame adws
+			include : df.markSet.capital
+			include : with-transform [FlipAround df.middle 0 (-1) 1] : union
+				refer-glyph "THookLeft.\(suffix)"
+
 		create-glyph "TRTail.\(suffix)" : glyph-proc
 			local df : DivFrame adws
 			include [refer-glyph "T.\(suffix)"] AS_BASE ALSO_METRICS
@@ -315,6 +321,7 @@ glyph-block Letter-Latin-Upper-T : begin
 	select-variant 'smcpT' 0x1D1B (follow -- 'T')
 	select-variant 'TStroke' 0x166 (follow -- 'T')
 	select-variant 'THookLeft' 0x1AC (follow -- 'T')
+	select-variant 'THookLeft.phonotypic' (follow -- 'T')
 	select-variant 'TRTail' 0x1AE (follow -- 'T/rTailBase')
 	select-multi-dimensional-variant 'TRTail.phonotypic' (follows -- {'T/rTailBase' 'J/rTailBase'})
 
