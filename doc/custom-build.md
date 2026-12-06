@@ -3290,17 +3290,17 @@ Subsection `variants` is used to configure character variants in the font. Prope
       `asymmetric-open-serifed`.
     <details><summary>6 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'serifless'</code>, <code>cv65 = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'serifless'</code>, <code>cv71 = 1</code></td></tr>
     <tr><td>Capital Thorn (<code>Þ</code>) without serifs (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'motion-serifed'</code>, <code>cv65 = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'motion-serifed'</code>, <code>cv71 = 2</code></td></tr>
     <tr><td>Capital Thorn (<code>Þ</code>) with motion serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'serifed'</code>, <code>cv65 = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'serifed'</code>, <code>cv71 = 3</code></td></tr>
     <tr><td>Capital Thorn (<code>Þ</code>) with serifs (default for Slab)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-asymmetric-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-asymmetric-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'asymmetric-serifless'</code>, <code>cv65 = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-asymmetric-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-asymmetric-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'asymmetric-serifless'</code>, <code>cv71 = 7</code></td></tr>
     <tr><td>Capital Thorn (<code>Þ</code>) with asymmetric shape; without serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-asymmetric-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-asymmetric-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'asymmetric-motion-serifed'</code>, <code>cv65 = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-asymmetric-motion-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-asymmetric-motion-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'asymmetric-motion-serifed'</code>, <code>cv71 = 8</code></td></tr>
     <tr><td>Capital Thorn (<code>Þ</code>) with asymmetric shape, and motion serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-asymmetric-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-asymmetric-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'asymmetric-serifed'</code>, <code>cv65 = 6</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-thorn-asymmetric-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-thorn-asymmetric-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-thorn = 'asymmetric-serifed'</code>, <code>cv71 = 9</code></td></tr>
     <tr><td>Capital Thorn (<code>Þ</code>) with asymmetric shape, and serifs</td></tr>
     </table></details>
   - Styles for `þ` (Lowercase Thorn (`þ`))
@@ -6437,6 +6437,13 @@ Subsection `variants` is used to configure character variants in the font. Prope
 Cuatrillo bodies follow `four`; their hooks follow `capital-j` and `j` independently.
 The `capital-o-bar` and `lower-o-bar` choices independently control the bar
 directions of Ɵ/ɵ, PTMN Ʉ/ʉ, and Ꟈ/ꟈ. Ordinary Ʉ/ʉ retain horizontal bars.
+Capital Thorn also accepts combinations such as
+`capital-thorn = 'top-open-bottom-broken-rising-high-motion-serifed'`:
+choose `closed`, `open`, `broken-rising`, or `broken-falling` independently
+for each bowl end, `low`, `mid`, or `high` for its height, and `serifless`,
+`motion-serifed`, or `serifed` for the stem. Greek capital Sho follows the
+bowl-end and stem choices but not the height; stroked Thorns keep their
+existing bowl positions.
 
 #### Configuring Weights, Widths and Slopes
 

@@ -68,6 +68,46 @@ glyph-block Letter-Latin-Upper-Thorn : begin
 		yThornBowlAsymmetricTop top slabBot
 		begin fOpen
 
+	define [ThornIndependentShape top slabTop slabBot yBowlBot yBowlTop topStyle botStyle _right] : glyph-proc
+		local right : fallback _right RightSB
+		local xTurn : Math.max
+			right - [BowlXDepth yBowlTop yBowlBot xThornBarLeft right Stroke]
+			xThornBarLeft + [HSwToV Stroke]
+		local topDiag : if (topStyle === true) 0 topStyle
+		local botDiag : if (botStyle === true) 0 botStyle
+		local topJoin : if topDiag [BrokenBarJoin xThornBarLeft Width Stroke [Arch.adjust-x.top xTurn] (yBowlBot + Stroke) (-topDiag)] null
+		local botJoin : if botDiag [BrokenBarJoin xThornBarLeft Width Stroke [Arch.adjust-x.bot xTurn] (yBowlBot + Stroke) botDiag] null
+		local gap : PShape.OpenGap
+			top -- yBowlTop
+			bot -- (yBowlBot - 0.5 * Stroke - TINY)
+			bp -- ((yBowlBot + Stroke * PShape.SwBelowBar) / (yBowlTop - Stroke))
+			sw -- Stroke
+		local base : new-glyph : glyph-proc
+			include : dispiro
+					widths.rhs
+					flat [if topDiag topJoin.xCut xThornBarLeft] yBowlTop [heading Rightward]
+					curl [if topDiag [Math.max topJoin.minTurn [Arch.adjust-x.top xTurn]] [Arch.adjust-x.top xTurn]] yBowlTop
+					archv
+					g4 (right - OX) [YSmoothMidR yBowlTop yBowlBot ArchDepthA ArchDepthB]
+					arcvh
+					flat [if botDiag [Math.max botJoin.minTurn [Arch.adjust-x.bot xTurn]] [Arch.adjust-x.bot xTurn]] yBowlBot
+					curl [if botDiag botJoin.xCut xThornBarLeft] yBowlBot [heading Leftward]
+			include : VBar.l xThornBarLeft 0 top
+			if botDiag : include botJoin.shape
+			if slabTop : begin
+				local sf : SerifFrame top 0 xThornBarLeft right
+				if slabBot
+					then : include : composite-proc sf.lt.fullSide sf.lb.fullSide
+					else : include sf.lt.outer
+		include : difference
+			union
+				begin base
+				if topDiag [with-transform [FlipAround 0 ((yBowlTop + yBowlBot) / 2) 1 (-1)] topJoin.shape] [no-shape]
+			if (botStyle === true) gap [no-shape]
+			if (topStyle === true) [with-transform [FlipAround 0 ((yBowlTop + yBowlBot) / 2) 1 (-1)] gap] [no-shape]
+		include : LeaningAnchor.Above.VBar.l xThornBarLeft
+		include : LeaningAnchor.Below.VBar.l xThornBarLeft
+
 	define ThornConfig : SuffixCfg.weave
 		object # symmetry
 			'' ThornShape
@@ -86,6 +126,11 @@ glyph-block Letter-Latin-Upper-Thorn : begin
 		create-glyph "Thorn.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			include : Body CAP doST doSB fOpen
+
+		create-glyph "Sho.\(suffix)" : glyph-proc
+			include : MarkSet.capital
+			local bottom : [mix 0 CAP 0.12] + [if doSB 0.8 0] * Stroke
+			include : ThornIndependentShape CAP doST doSB bottom (CAP - bottom) false fOpen (RightSB + 0.08 * Width)
 
 		if (Body !== ThornAsymmetricShape)
 		: then : begin
@@ -108,7 +153,49 @@ glyph-block Letter-Latin-Upper-Thorn : begin
 					bot -- [if doSB Stroke 0]
 					top -- [yThornBowlAsymmetricBot CAP doSB]
 
+	foreach {topSuffix topStyle} {{'TopClosed' false} {'TopOpen' true} {'TopBrokenRising' 1} {'TopBrokenFalling' (-1)}} : do
+		foreach {botSuffix botStyle} {{'BottomClosed' false} {'BottomOpen' true} {'BottomBrokenRising' 1} {'BottomBrokenFalling' (-1)}} : do
+			foreach {serifSuffix {doST doSB}} {{'Serifless' {false false}} {'MotionSerifed' {true false}} {'Serifed' {true true}}} : do
+				local suffix "independent\(topSuffix)\(botSuffix)"
+				create-glyph "Sho.\(suffix)\(serifSuffix)" : glyph-proc
+					include : MarkSet.capital
+					local bottom : [mix 0 CAP 0.12] + [if doSB 0.8 0] * Stroke
+					include : ThornIndependentShape CAP doST doSB bottom (CAP - bottom) topStyle botStyle (RightSB + 0.08 * Width)
+				create-glyph "ThornStroke.\(suffix)\(serifSuffix)" : glyph-proc
+					include : MarkSet.capital
+					include : ThornIndependentShape CAP doST doSB
+						CAP - [yThornBowlAsymmetricTop CAP doSB]
+						CAP - [yThornBowlAsymmetricBot CAP doST]
+						begin topStyle
+						begin botStyle
+					include : LetterBarOverlay.l.in
+						x -- xThornBarLeft
+						top -- (CAP - [if doST Stroke 0])
+						bot -- (CAP - [yThornBowlAsymmetricBot CAP doST])
+				create-glyph "ThornStrokeBottom.\(suffix)\(serifSuffix)" : glyph-proc
+					include : MarkSet.capital
+					include : ThornIndependentShape CAP doST doSB
+						yThornBowlAsymmetricBot CAP doSB
+						yThornBowlAsymmetricTop CAP doSB
+						begin topStyle
+						begin botStyle
+					include : LetterBarOverlay.l.in
+						x -- xThornBarLeft
+						bot -- [if doSB Stroke 0]
+						top -- [yThornBowlAsymmetricBot CAP doSB]
+				foreach {heightSuffix shift} {{'Low' (-0.08)} {'Mid' 0} {'High' 0.08}} : do
+					create-glyph "Thorn.\(suffix)\(heightSuffix)\(serifSuffix)" : glyph-proc
+						include : MarkSet.capital
+						local bottom : [yThornBowlBot CAP doSB] + shift * CAP
+						local bowlTop : [yThornBowlTop CAP doSB] + shift * CAP
+						include : ThornIndependentShape CAP doST doSB
+							begin bottom
+							begin bowlTop
+							begin topStyle
+							begin botStyle
+					alias "Sho.\(suffix)\(heightSuffix)\(serifSuffix)" null "Sho.\(suffix)\(serifSuffix)"
+
 	select-variant 'Thorn' 0xDE
-	select-variant 'grek/Sho' 0x3F7 (shapeFrom -- 'Thorn') (follow -- 'Thorn')
+	select-variant 'grek/Sho' 0x3F7 (shapeFrom -- 'Sho') (follow -- 'Thorn')
 	select-variant 'ThornStroke' 0xA764
 	select-variant 'ThornStrokeBottom' 0xA766
