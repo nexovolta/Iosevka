@@ -41,6 +41,7 @@ test("reversed S straight necks mirror S with independent terminals", async () =
 				featureControl: { noCvSs: true, noLigation: true },
 				metricOverride: { essRatio: 1 },
 			});
+
 			const { glyphStore: store } = buildGlyphs(para, {
 				blockIsNeeded: (id) => id === "Letter-Latin-S",
 				glyphIsNeeded: (id) => names.includes(id),
@@ -53,11 +54,12 @@ test("reversed S straight necks mirror S with independent terminals", async () =
 					const curvedContours = new Geometry.SimplifyGeometry(curved.geometry, curved.gizmo, true).toBezArcs();
 					assert.equal(reversedContours.length, 1, `${slope} ${weight} ${name} ${topStyle}/${bottomStyle}: disconnected outline (source: ${curvedContours.length})`);
 					for (const [y, straight, edge] of [[hook * 0.453, false, -1], [hook * 0.803, false, -1], [top * 0.501, true, null], [top - hook * 0.803, false, 0], [top - hook * 0.453, false, 0]]) {
-						const original = store.queryByNameEnsured(`${source}.${straight ? "straightNeckTop" : "top"}${topStyle}Bottom${bottomStyle}`);
+						const nativeBottom = edge === -1 && bottomStyle === "Rounded";
+						const original = store.queryByNameEnsured(`${nativeBottom ? name : source}.${straight ? "straightNeckTop" : "top"}${topStyle}Bottom${bottomStyle}`);
 						const originalContours = new Geometry.SimplifyGeometry(original.geometry, original.gizmo, true).toBezArcs();
 						const lines = [crossings(original, originalContours, y), crossings(reversed, reversedContours, y)];
 						assert.ok(lines.every((line) => line.length >= 2), `${slope} ${weight} ${name} ${topStyle}/${bottomStyle}: missing outline at ${y} (${lines})`);
-						const expected = lines[0].map((x) => original.advanceWidth - x).reverse();
+						const expected = nativeBottom ? lines[0] : lines[0].map((x) => original.advanceWidth - x).reverse();
 						if (edge === null) {
 							assert.equal(lines[1].length, expected.length, `${slope} ${weight} ${name}: diagonal outline differs`);
 							assert.ok(expected.every((x, i) => Math.abs(x - lines[1][i]) < 3), `${slope} ${weight} ${name}: diagonal not mirrored`);
@@ -66,5 +68,44 @@ test("reversed S straight necks mirror S with independent terminals", async () =
 						}
 					}
 				}
+		}
+});
+
+test("italic reversed S keeps its rounded lower terminal", async () => {
+	await Geometry.Init();
+	const make = await getParametersT({ paramsDir });
+	for (const width of [400, 586])
+		for (const weight of [260, 530, 930]) {
+			const para = make({
+				shape: { serifs: "sans", spacing: "term", weight, width, slope: "italic", slopeAngle: 10 },
+				menu: { family: "Reversed S test", version: "34.9.0", width: 5, slope: "italic", weight },
+				featureControl: { noCvSs: true, noLigation: true },
+			});
+			const names = ["revS", "revs"].flatMap((name) => [
+				`${name}.topRoundedBottomRounded`,
+				`${name}.straightNeckTopRoundedBottomRounded`,
+			]);
+			const { glyphStore: store } = buildGlyphs(para, {
+				blockIsNeeded: (id) => id === "Letter-Latin-S",
+				glyphIsNeeded: (id) => names.includes(id),
+			});
+			for (const [name, hook] of [["revS", para.hook], ["revs", para.shook]]) {
+				const glyphs = ["top", "straightNeckTop"].map((prefix) =>
+					store.queryByNameEnsured(`${name}.${prefix}RoundedBottomRounded`),
+				);
+				const contours = glyphs.map((g) => new Geometry.SimplifyGeometry(g.geometry, g.gizmo, true).toBezArcs());
+				assert.equal(contours[1].length, 1, `${width} ${weight} ${name}: disconnected outline`);
+				let checked = 0;
+				for (const y of [0.5 * hook, 0.75 * hook, hook - 0.08 * para.stroke, hook + 0.01 * para.stroke, hook + 0.08 * para.stroke]) {
+					const lines = glyphs.map((g, i) =>
+						crossings(g, contours[i], y).filter((x) => x > g.advanceWidth / 2 + 0.1),
+					);
+					if (!lines[0].length) continue;
+					checked++;
+					assert.equal(lines[1].length, lines[0].length, `${width} ${weight} ${name}: missing rounded terminal`);
+					assert.ok(lines[0].every((x, i) => Math.abs(x - lines[1][i]) < 0.5), `${width} ${weight} ${name}: clipped rounded terminal`);
+				}
+				assert.ok(checked, `${width} ${weight} ${name}: no terminal slice measured`);
+			}
 		}
 });

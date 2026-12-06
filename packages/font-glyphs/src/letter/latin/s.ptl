@@ -407,6 +407,14 @@ glyph-block Letter-Latin-S : begin
 	define DfUpper : DivFrame 1
 	define DfLower : DivFrame 1
 
+	define [RestoreRevSRoundedBottom mirrored original df top hook stroke] : begin
+		local terminalTop : Math.max (top * 0.25) (hook + [Math.abs (TanSlope * [HSwToV stroke])] + TINY)
+		local terminalMask : Rect terminalTop (0 - top) df.middle (df.width * 2)
+		# Replace the terminal without covering the mirrored diagonal.
+		return : union
+			difference mirrored terminalMask
+			intersection original terminalMask
+
 	foreach {suffix {doTS doBS fStraightNeck}} [Object.entries SConfig] : do
 		local fDesc : doTS !== doBS
 
@@ -486,10 +494,14 @@ glyph-block Letter-Latin-S : begin
 			include : df.markSet.capital
 			local sw : df.adviceStroke2 2 3 (CAP - 0)
 			if fStraightNeck
-				then : include : with-transform [FlipAround df.middle 0 (-1) 1] : union
-					SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing false true
-					SAutoSlabStart df doTS CAP sw Hook
-					SAutoSlabEnd df doBS 0 sw Hook
+				then : begin
+					local mirrored : new-glyph : with-transform [FlipAround df.middle 0 (-1) 1] : union
+						SStrokeImpl df CAP 0 doTS doBS sw EssUpper nothing false true
+						SAutoSlabStart df doTS CAP sw Hook
+						SAutoSlabEnd df doBS 0 sw Hook
+					if (doBS === SLAB-NONE)
+						then : include : RestoreRevSRoundedBottom mirrored [new-glyph : RevSStrokeImpl df CAP 0 doTS doBS sw EssUpper false false] df CAP Hook sw
+						else : include mirrored
 				else : begin
 					include : RevSStrokeImpl df CAP 0 doTS doBS sw EssUpper false false
 					include : RevSAutoSlabStart df doTS CAP sw Hook
@@ -500,10 +512,14 @@ glyph-block Letter-Latin-S : begin
 			include : df.markSet.e
 			local sw : df.adviceStroke2 2 3 (XH - 0)
 			if fStraightNeck
-				then : include : with-transform [FlipAround df.middle 0 (-1) 1] : union
-					SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false true
-					SAutoSlabStart df doTS XH sw Hook
-					SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
+				then : begin
+					local mirrored : new-glyph : with-transform [FlipAround df.middle 0 (-1) 1] : union
+						SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false true
+						SAutoSlabStart df doTS XH sw Hook
+						SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
+					if (doBS === SLAB-NONE)
+						then : include : RestoreRevSRoundedBottom mirrored [new-glyph : RevSmallSStrokeImpl df XH 0 doTS doBS sw EssLower false false] df XH SHook sw
+						else : include mirrored
 				else : begin
 					include : RevSmallSStrokeImpl df XH 0 doTS doBS sw EssLower false false
 					include : RevSAutoSlabStart df doTS XH sw Hook
