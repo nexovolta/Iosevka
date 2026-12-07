@@ -1239,18 +1239,24 @@ glyph-block Letter-Latin-K : begin
 	foreach {suffix {LegsImpl {slabLT slabLB slabLegs}}} [pairs-of LowerKConfig] : do
 		define fStraightBar : LegsImpl !== KLegs.Curly && LegsImpl !== KLegs.CurlyInverse
 
-		define [kBaseShape attachment] : glyph-proc
+		define [kBaseShape attachment reversedTop] : glyph-proc
 			local xBarLeft : SB + [KBalance slabLT fStraightBar]
 			include : LeaningAnchor.Above.VBar.l xBarLeft
 			include : VBar.l xBarLeft 0 Ascender
 			include : LegsImpl false SB RightSB Stroke XH slabLT slabLegs attachment
-			if slabLT : include : HSerif.lt xBarLeft Ascender SideJut
+			if slabLT : include : if reversedTop
+				HSerif.rt (xBarLeft + [HSwToV Stroke]) Ascender SideJut
+				HSerif.lt xBarLeft Ascender SideJut
 			if slabLB : include : tagged 'serifLB'
 				HSerif.mb (xBarLeft + [HSwToV HalfStroke]) 0 Jut
 
 		create-glyph "k.\(suffix)" : glyph-proc
 			include : MarkSet.b
 			include : kBaseShape
+
+		create-glyph "kReversedSource.\(suffix)" : glyph-proc
+			include : MarkSet.b
+			include : kBaseShape null true
 
 		create-glyph "kDescender.\(suffix)" : glyph-proc
 			include : MarkSet.b
@@ -1324,6 +1330,7 @@ glyph-block Letter-Latin-K : begin
 	select-variant 'cyrl/KaHook' 0x4C3 (shapeFrom -- 'KKaHook') (follow -- 'cyrl/KaHook')
 
 	select-variant 'k' 'k'
+	select-variant 'kReversedSource' (follow -- 'k')
 	link-reduced-variant 'k/sansSerif' 'k' MathSansSerif
 	select-variant 'kHookTop' 0x199
 	select-variant 'kDescender' 0x2C6A
