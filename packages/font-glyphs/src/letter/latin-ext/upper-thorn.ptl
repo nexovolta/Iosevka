@@ -1,6 +1,6 @@
 $$include '../../meta/macros.ptl'
 
-import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
+import [mix linreg clamp SuffixCfg] from '@iosevka/util'
 
 glyph-module
 
@@ -21,12 +21,34 @@ glyph-block Letter-Latin-Upper-Thorn : begin
 	define [yThornBowlAsymmetricBot top slab] : [mix 0 top 0.25] + [if slab 0.125 0] * Stroke
 	define [yThornBowlAsymmetricTop top slab] : top - [mix 0 [yThornBowlAsymmetricBot top slab] 0.7] + [if slab (-0.125) (+0.250)] * Stroke
 
+	define [FitThornBowl top yBot yTop right topDiag botDiag] : begin
+		if (!topDiag && !botDiag) : return {yBot yTop}
+		local bottom yBot
+		local upper yTop
+		local inset : 0.1 * top
+		local overshoot : 0.5 * Stroke * ([Math.sqrt (1 + 0.6 * 0.6)] - 1)
+		local offset : overshoot / 0.6
+		local start : xThornBarLeft + [HSwToV : 0.5 * Stroke]
+		# Bowl depth changes the join position, so refit after adjusting each end.
+		for [local i 0] (i < 6) [inc i] : begin
+			local turn : Math.max
+				right - [BowlXDepth upper bottom xThornBarLeft right Stroke]
+				xThornBarLeft + [HSwToV Stroke]
+			if botDiag : begin
+				local join : BrokenBarJoin xThornBarLeft Width Stroke [Arch.adjust-x.bot turn] (bottom + Stroke) botDiag
+				set bottom : Math.max bottom (inset + 0.6 * botDiag * (join.xCut + offset - start) + overshoot)
+			if topDiag : begin
+				local join : BrokenBarJoin xThornBarLeft Width Stroke [Arch.adjust-x.top turn] (bottom + Stroke) (-topDiag)
+				set upper : Math.min upper (top - inset + 0.6 * topDiag * (join.xCut + offset - start) - overshoot)
+		return {bottom upper}
+
 	glyph-block-export ThornShapeImpl
-	define [ThornShapeImpl top slabTop slabBot yBowlBot yBowlTop fOpen] : glyph-proc
+	define [ThornShapeImpl top slabTop slabBot _yBowlBot _yBowlTop fOpen] : glyph-proc
+		local diag : if (fOpen === true) 0 fOpen
+		local {yBowlBot yBowlTop} : FitThornBowl top _yBowlBot _yBowlTop RightSB 0 diag
 		local xTurn : Math.max
 			RightSB - [BowlXDepth yBowlTop yBowlBot xThornBarLeft RightSB Stroke]
 			xThornBarLeft + [HSwToV Stroke]
-		local diag : if (fOpen === true) 0 fOpen
 		local join : if diag [BrokenBarJoin xThornBarLeft Width Stroke [Arch.adjust-x.bot xTurn] (yBowlBot + Stroke) diag] null
 
 		include : difference
@@ -68,13 +90,14 @@ glyph-block Letter-Latin-Upper-Thorn : begin
 		yThornBowlAsymmetricTop top slabBot
 		begin fOpen
 
-	define [ThornIndependentShape top slabTop slabBot yBowlBot yBowlTop topStyle botStyle _right] : glyph-proc
-		local right : fallback _right RightSB
+	define [ThornIndependentShape top slabTop slabBot _yBowlBot _yBowlTop topStyle botStyle] : glyph-proc
+		local right RightSB
+		local topDiag : if (topStyle === true) 0 topStyle
+		local botDiag : if (botStyle === true) 0 botStyle
+		local {yBowlBot yBowlTop} : FitThornBowl top _yBowlBot _yBowlTop right topDiag botDiag
 		local xTurn : Math.max
 			right - [BowlXDepth yBowlTop yBowlBot xThornBarLeft right Stroke]
 			xThornBarLeft + [HSwToV Stroke]
-		local topDiag : if (topStyle === true) 0 topStyle
-		local botDiag : if (botStyle === true) 0 botStyle
 		local topJoin : if topDiag [BrokenBarJoin xThornBarLeft Width Stroke [Arch.adjust-x.top xTurn] (yBowlBot + Stroke) (-topDiag)] null
 		local botJoin : if botDiag [BrokenBarJoin xThornBarLeft Width Stroke [Arch.adjust-x.bot xTurn] (yBowlBot + Stroke) botDiag] null
 		local gap : PShape.OpenGap
@@ -130,7 +153,7 @@ glyph-block Letter-Latin-Upper-Thorn : begin
 		create-glyph "Sho.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			local bottom : [mix 0 CAP 0.12] + [if doSB 0.8 0] * Stroke
-			include : ThornIndependentShape CAP doST doSB bottom (CAP - bottom) false fOpen (RightSB + 0.08 * Width)
+			include : ThornIndependentShape CAP doST doSB bottom (CAP - bottom) false fOpen
 
 		if (Body !== ThornAsymmetricShape)
 		: then : begin
@@ -160,7 +183,7 @@ glyph-block Letter-Latin-Upper-Thorn : begin
 				create-glyph "Sho.\(suffix)\(serifSuffix)" : glyph-proc
 					include : MarkSet.capital
 					local bottom : [mix 0 CAP 0.12] + [if doSB 0.8 0] * Stroke
-					include : ThornIndependentShape CAP doST doSB bottom (CAP - bottom) topStyle botStyle (RightSB + 0.08 * Width)
+					include : ThornIndependentShape CAP doST doSB bottom (CAP - bottom) topStyle botStyle
 				create-glyph "ThornStroke.\(suffix)\(serifSuffix)" : glyph-proc
 					include : MarkSet.capital
 					include : ThornIndependentShape CAP doST doSB
