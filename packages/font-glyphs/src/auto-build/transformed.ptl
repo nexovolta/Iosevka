@@ -39,15 +39,19 @@ glyph-block Autobuild-Transformed-Shared : begin
 		return amended
 
 	glyph-block-export extendRelatedGlyphs
-	define [extendRelatedGlyphs groupID records] : begin
+	define [extendRelatedGlyphs groupID records _withoutLocl] : begin
 		local relatedRecords {}
 		local relSets {}
 		local targetNameMap {.}
 
-		local TraverseGrList : list
-			* AnyLocalizedForm
-			* DotlessOrNot
-			* AnyCvOrCherryPicking
+		local TraverseGrList : if _withoutLocl
+			list
+				* DotlessOrNot
+				* AnyCvOrCherryPicking
+			list
+				* AnyLocalizedForm
+				* DotlessOrNot
+				* AnyCvOrCherryPicking
 
 		foreach [record : items-of records] : begin
 			local srcName record.1
@@ -349,7 +353,7 @@ glyph-block Autobuild-Transformed-Mathematical : begin
 	glyph-block-import Recursive-Build-ParaTfm : ForkTfm
 
 	define [createMathDerivedSeriesImpl groupName tfm _records postProcessing] : begin
-		local {records relSets targetNameMap} : extendRelatedGlyphs groupName _records
+		local {records relSets targetNameMap} : extendRelatedGlyphs groupName _records true
 		local pendingGlyphs : records.map : [record] => record.1
 		local forkedPara : para.createFork tfm
 		local forked : Fork pendingGlyphs forkedPara

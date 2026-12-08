@@ -259,6 +259,11 @@ Subsection `variants` is used to configure character variants in the font. Prope
 
 <!-- END Section-Stylistic-Sets -->
 
+Descending base-serif variants include `f = 'extended-serifed'`,
+`long-s = 'bent-hook-descending-bottom-serifed'`, and
+`lower-eszet = 'traditional-descending-bottom-serifed'`. The traditional
+base serif extends only to the left.
+
 <!-- BEGIN Section-Cherry-Picking-Styles -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 

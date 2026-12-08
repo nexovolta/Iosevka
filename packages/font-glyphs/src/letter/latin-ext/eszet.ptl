@@ -32,9 +32,10 @@ glyph-block Letter-Latin-Lower-Eszet : begin
 	define SERIF-DUAL-XH : SERIF-BOT + SERIF-MID-XH
 	define SERIF-DUAL-HALF-ASC : SERIF-BOT + SERIF-MID-HALF-ASC
 
-	define [EszetSerifs df fTraditional slab] : glyph-proc
+	define [EszetSerifs df fTraditional slab _bottomY] : glyph-proc
 		local sf : SerifFrame.fromDf df ySmallFBarPos 0
-		if [maskBits slab SERIF-BOT] : include sf.lb.[if fTraditional 'full' 'outer']
+		local sfBottom : SerifFrame.fromDf df ySmallFBarPos [fallback _bottomY 0]
+		if [maskBits slab SERIF-BOT] : include sfBottom.lb.[if fTraditional 'full' 'outer']
 		if [maskBits slab SERIF-MID] : include sf.lt.outer
 
 		if [maskBits slab SERIF-MID-XH] : begin
@@ -92,7 +93,7 @@ glyph-block Letter-Latin-Lower-Eszet : begin
 			corner tl (tm - Stroke) [heading Upward]
 			corner (RightSB - HalfStroke * 1.2 - OX) t [heading Upward]
 
-		include : EszetSerifs [DivFrame 1] true slab
+		include : EszetSerifs [DivFrame 1] (term !== TERMINAL-DESCENDING) slab [if (term === TERMINAL-DESCENDING) Descender 0]
 		include : match term
 			[Just TERMINAL-DESCENDING] : VBar.l SB Descender 0
 			[Just TERMINAL-TAILED] : PalatalHook.lExt SB 0
@@ -130,7 +131,7 @@ glyph-block Letter-Latin-Lower-Eszet : begin
 			flat xMiddleBot 0 [heading Leftward]
 			curl xFinal 0 [heading Leftward]
 
-		include : EszetSerifs [DivFrame 1] false slab
+		include : EszetSerifs [DivFrame 1] (term === TERMINAL-DESCENDING) slab [if (term === TERMINAL-DESCENDING) Descender 0]
 		include : match term
 			[Just TERMINAL-DESCENDING] : VBar.l SB Descender 0
 			[Just TERMINAL-TAILED] : PalatalHook.lExt SB 0
@@ -169,7 +170,7 @@ glyph-block Letter-Latin-Lower-Eszet : begin
 			flat [Arch.adjust-x.bot ([clamp (sEndX + TINY + TanSlope * swInner) (RightSB - adb) : mix sEndX RightSB 0.375] + TanSlope * swInner) (swInner / 2)] 0
 			curl sEndX 0 [heading Leftward]
 
-		include : EszetSerifs [DivFrame 1] false slab
+		include : EszetSerifs [DivFrame 1] (term === TERMINAL-DESCENDING) slab [if (term === TERMINAL-DESCENDING) Descender 0]
 		include : match term
 			[Just TERMINAL-DESCENDING] : VBar.l SB Descender 0 swOuter
 			[Just TERMINAL-TAILED] : PalatalHook.lExt SB 0 (sw -- swOuter)
@@ -236,7 +237,7 @@ glyph-block Letter-Latin-Lower-Eszet : begin
 
 	define [ScotsSLeftTerminal fTraditional slab term _sw] : glyph-proc
 		local sw : fallback _sw Stroke
-		include : EszetSerifs [DivFrame 1] fTraditional slab
+		include : EszetSerifs [DivFrame 1] fTraditional slab [if (term === TERMINAL-DESCENDING) Descender 0]
 		include : match term
 			[Just TERMINAL-DESCENDING] : VBar.l SB Descender 0 sw
 			[Just TERMINAL-TAILED] : PalatalHook.lExt SB 0 (sw -- sw)
@@ -254,22 +255,22 @@ glyph-block Letter-Latin-Lower-Eszet : begin
 			curl (RightSB + O) top [heading Rightward]
 		include : VBar.r (RightSB + O) (top - Stroke) (0 + top)
 
-	define [FlatTopScotsS slab term] : glyph-proc
+	define [FlatTopScotsS fullDescending] : function [slab term] : glyph-proc
 		include : MarkSet.b
 		local yBot : ScotsSTildeClearance Stroke
 		include : ScotsSFlatTopArch Ascender SmallArchDepthA
 		include : ScotsHangingTilde (RightSB + O) (Ascender - HalfStroke) yBot
-		include : ScotsSLeftTerminal false slab term
+		include : ScotsSLeftTerminal (fullDescending && term === TERMINAL-DESCENDING) slab term
 
 	define MiddleScotsSConfig : SuffixCfg.weave
 		object # body
-			traditionalBentHook FlatTopScotsS
-			traditionalFlatHook FlatTopScotsS
-			traditionalCornerHook FlatTopScotsS
-			traditionalVerticalCut FlatTopScotsS
-			traditionalDiagonalCut FlatTopScotsS
-			sulzbacher FlatTopScotsS
-			longSSLig FlatTopScotsS
+			traditionalBentHook [FlatTopScotsS false]
+			traditionalFlatHook [FlatTopScotsS false]
+			traditionalCornerHook [FlatTopScotsS false]
+			traditionalVerticalCut [FlatTopScotsS false]
+			traditionalDiagonalCut [FlatTopScotsS false]
+			sulzbacher [FlatTopScotsS true]
+			longSSLig [FlatTopScotsS true]
 		object # terminal
 			'' TERMINAL-BASELINE
 			descending TERMINAL-DESCENDING
