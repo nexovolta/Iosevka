@@ -10,7 +10,7 @@ glyph-block Letter-Latin-Lower-N : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Letter-Shared : CreateAccentedComposition ThreeQuarterDf PhonotypicPackFraction
-	glyph-block-import Letter-Shared-Shapes : CurlyTail nShoulder RightwardTailedBar
+	glyph-block-import Letter-Shared-Shapes : CurlyTail nShoulder RightwardTailedBar FlatEaredStem
 	glyph-block-import Letter-Shared-Shapes : MidHook CyrDescender PalatalHook RetroflexHook
 	glyph-block-import Letter-Shared-Shapes : VerticalHook EngHook SerifFrame
 	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
@@ -91,6 +91,22 @@ glyph-block Letter-Latin-Lower-N : begin
 		set-base-anchor 'overlay' [mix left right 0.5] (top / 2)
 		set-base-anchor 'strike' [mix left right 0.5] (top / 2)
 
+	define [FlatEaredBody top left right yBR sw cut _ada _adb] : glyph-proc
+		local ada : fallback _ada SmallArchDepthA
+		local adb : fallback _adb SmallArchDepthB
+		include : nShoulder.earlessCorner
+			left -- (left - [HSwToV : 0.1 * sw])
+			right -- right
+			top -- top
+			bottom -- yBR
+			ada -- ada
+			adb -- adb
+			stroke -- sw
+			rise -- 0
+		include : FlatEaredStem left right top 0 sw
+		set-base-anchor 'overlay' [mix left right 0.5] (top / 2)
+		set-base-anchor 'strike' [mix left right 0.5] (top / 2)
+
 	define [EarlessCornerBody top left right yBR sw cut _ada _adb] : glyph-proc
 		include : NLeftBar left 0 (top - DToothlessRise) sw cut
 		local ada : fallback _ada SmallArchDepthA
@@ -135,8 +151,9 @@ glyph-block Letter-Latin-Lower-N : begin
 			earlessRounded EarlessRoundedBody
 			earlessCornerHTB EarlessCornerBody
 			earlessRoundedHTB EarlessRoundedBody
+			flatEared FlatEaredBody
 		function [ear] : begin
-			if (ear === 'earlessCorner' || ear === 'earlessRounded' || ear === 'earlessCornerHTB' || ear === 'earlessRoundedHTB') : return : object
+			if (ear === 'earlessCorner' || ear === 'earlessRounded' || ear === 'earlessCornerHTB' || ear === 'earlessRoundedHTB' || ear === 'flatEared') : return : object
 				'' ''
 			return : object
 				'' ''
@@ -148,35 +165,35 @@ glyph-block Letter-Latin-Lower-N : begin
 			serifless {nothing nothing nothing}
 			topLeftSerifed : list
 				match ear
-					([Just 'earlessCorner'] || [Just 'earlessRounded']) nothing
+					([Just 'earlessCorner'] || [Just 'earlessRounded'] || [Just 'flatEared']) nothing
 					([Just 'earlessCornerHTB'] || [Just 'earlessRoundedHTB']) NHTB
 					__ NTopLeftSerif
 				begin nothing
 				begin nothing
 			motionSerifed : list
 				match ear
-					([Just 'earlessCorner'] || [Just 'earlessRounded']) nothing
+					([Just 'earlessCorner'] || [Just 'earlessRounded'] || [Just 'flatEared']) nothing
 					([Just 'earlessCornerHTB'] || [Just 'earlessRoundedHTB']) NHTB
 					__ NTopLeftSerif
 				begin nothing
 				if (tail != 'tailed') NBottomRightSerifItalic
 			serifed : list
 				match ear
-					([Just 'earlessCorner'] || [Just 'earlessRounded']) nothing
+					([Just 'earlessCorner'] || [Just 'earlessRounded'] || [Just 'flatEared']) nothing
 					([Just 'earlessCornerHTB'] || [Just 'earlessRoundedHTB']) NHTB
 					__ NTopLeftSerif
 				begin NBottomLeftSerif
 				if (tail != 'tailed') NBottomRightSerifUpright
 			serifedItalicYatCorner : list
 				match ear
-					([Just 'earlessCorner'] || [Just 'earlessRounded']) nothing
+					([Just 'earlessCorner'] || [Just 'earlessRounded'] || [Just 'flatEared']) nothing
 					([Just 'earlessCornerHTB'] || [Just 'earlessRoundedHTB']) NHTB
 					__ NTopLeftSerif
 				begin NBottomLeftYatSerif
 				begin NBottomRightYatSerif
 			serifedItalicYatCursive : list
 				match ear
-					([Just 'earlessCorner'] || [Just 'earlessRounded']) nothing
+					([Just 'earlessCorner'] || [Just 'earlessRounded'] || [Just 'flatEared']) nothing
 					([Just 'earlessCornerHTB'] || [Just 'earlessRoundedHTB']) NHTB
 					__ NTopLeftSerif
 				begin NBottomLeftYatSerif

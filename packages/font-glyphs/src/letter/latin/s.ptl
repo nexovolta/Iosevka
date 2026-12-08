@@ -1,6 +1,6 @@
 $$include '../../meta/macros.ptl'
 
-import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
+import [mix linreg clamp fallback SuffixCfg joinCamel] from '@iosevka/util'
 import [DependentSelector MathSansSerif] from '@iosevka/glyph/relation'
 
 glyph-module
@@ -50,12 +50,16 @@ glyph-block Letter-Latin-S : begin
 
 	glyph-block-export SJoinEdges
 	define [SJoinEdges part y fRight] : begin
-		local hits {}
-		foreach contour [items-of : part.geometry.toBezArcs] : foreach arc [items-of contour] : begin
-			local a : part.gizmo.unapply arc.a
-			local d : part.gizmo.unapply arc.d
-			if ([Math.abs (a.y - y)] < 0.01 && [Math.abs (d.y - y)] > 0.01) : hits.push a.x
-			if ([Math.abs (d.y - y)] < 0.01 && [Math.abs (a.y - y)] > 0.01) : hits.push d.x
+		define [FindHits tolerance] : begin
+			local hits {}
+			foreach contour [items-of : part.geometry.toBezArcs] : foreach arc [items-of contour] : begin
+				local a : part.gizmo.unapply arc.a
+				local d : part.gizmo.unapply arc.d
+				if ([Math.abs (a.y - y)] < tolerance && [Math.abs (d.y - y)] > tolerance) : hits.push a.x
+				if ([Math.abs (d.y - y)] < tolerance && [Math.abs (a.y - y)] > tolerance) : hits.push d.x
+			return hits
+		local hits : FindHits 0.01
+		if (hits.length < 2 || hits.length % 2 !== 0) : set hits : FindHits 1e-5
 		hits.sort : lambda [a b] : a - b
 		if (hits.length < 2 || hits.length % 2 !== 0)
 			throw : new Error "Cannot measure straight S neck at \(y): \(hits.length) intersections"
@@ -415,6 +419,8 @@ glyph-block Letter-Latin-S : begin
 			difference mirrored terminalMask
 			intersection original terminalMask
 
+	define [CursiveGheCrossbar] : FlatSlashShape Middle (XH / 2) (OverlayStroke / 2) (-0.65) (+0.35)
+
 	foreach {suffix {doTS doBS fStraightNeck}} [Object.entries SConfig] : do
 		local fDesc : doTS !== doBS
 
@@ -524,6 +530,18 @@ glyph-block Letter-Latin-S : begin
 					include : RevSmallSStrokeImpl df XH 0 doTS doBS sw EssLower false false
 					include : RevSAutoSlabStart df doTS XH sw Hook
 					include : RevSAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
+
+		local cursiveSuffix : joinCamel 'cursive' suffix
+		alias "cyrl/ghe/form.\(cursiveSuffix)" null "revs.\(suffix)"
+		derive-composites "cyrl/ghayn/form.\(cursiveSuffix)" null "revs.\(suffix)" : CursiveGheCrossbar
+		derive-composites "cyrl/gheDescender/form.\(cursiveSuffix)" null "revs.\(suffix)" : CyrDescender.r DfLower.rightSB 0
+			yAttach -- DToothlessRise
+			refSw -- [AdviceStroke2 2 3 XH]
+		derive-composites "cyrl/gheStrokeHook/form.\(cursiveSuffix)" null "revs.\(suffix)"
+			PalatalHook.r DfLower.rightSB 0
+				yAttach -- DToothlessRise
+				refSw -- [AdviceStroke2 2 3 XH]
+			CursiveGheCrossbar
 
 		define [UpperSBaseWithAttach df sw] : glyph-proc
 			local start nothing
@@ -647,8 +665,8 @@ glyph-block Letter-Latin-S : begin
 		yAttach -- DToothlessRise
 		refSw -- [AdviceStroke2 2 3 XH]
 
-	derive-composites 'cyrl/ghayn.italic' null 'cyrl/ghe.italic' : FlatSlashShape Middle (XH / 2) (OverlayStroke / 2) (-0.2) (+0.75)
-	derive-composites 'cyrl/gheStrokeHook.italic' null 'cyrl/gheHook.italic' : FlatSlashShape Middle (XH / 2) (OverlayStroke / 2) (-0.2) (+0.75)
+	derive-composites 'cyrl/ghayn.italic' null 'cyrl/ghe.italic' : CursiveGheCrossbar
+	derive-composites 'cyrl/gheStrokeHook.italic' null 'cyrl/gheHook.italic' : CursiveGheCrossbar
 
 	derive-composites 'sPalatalHook' 0x1D8A 's/palatalBase' : PalatalHook.r
 		x -- [mix [Arch.adjust-x.bot Middle] DfLower.rightSB 0.75]

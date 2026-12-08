@@ -1,6 +1,7 @@
 $$include '../../meta/macros.ptl'
 
 import [mix fallback SuffixCfg joinCamel] from '@iosevka/util'
+import [ContourSetGeometry SimplifyGeometry] from '@iosevka/geometry'
 import [MathSansSerif] from '@iosevka/glyph/relation'
 
 glyph-module
@@ -12,7 +13,7 @@ glyph-block Letter-Latin-U : begin
 	glyph-block-import Mark-Shared-Metrics : markMiddle
 	glyph-block-import Mark-Adjustment : LeaningAnchor ExtendBelowBaseAnchors
 	glyph-block-import Letter-Shared : CreateAccentedComposition SetGrekUpperTonos
-	glyph-block-import Letter-Shared-Shapes : uBowl RightwardTailedBar SerifFrame
+	glyph-block-import Letter-Shared-Shapes : uBowl RightwardTailedBar FlatEaredStem SerifFrame
 	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
 	glyph-block-import Letter-Shared-Shapes : CyrDescender CyrTailDescender CyrCurlDescender
 	glyph-block-import Letter-Shared-Shapes : RetroflexHook TopHook
@@ -83,6 +84,24 @@ glyph-block Letter-Latin-U : begin
 					adb -- adb
 					rise -- 0
 				tagged 'strokeR' : URightBar df.rightSB 0 yTR sw cut
+			if fHookLeft : include : TopHook.toLeft.lBarInner df.leftSB [Math.min (adb + TINY) (yTL - 0)] top (sw -- sw)
+			set-base-anchor 'strike' df.middle (top / 2)
+			set-base-anchor 'overlay' df.middle (top / 2)
+
+		export : define [ToothedFlat df top sw fHookLeft fShortLeg cut] : glyph-proc
+			local yTL : top - [if fHookLeft (TailY + HalfStroke) 0]
+			local yTR : if fShortLeg [mix [Math.min ada : YSmoothMidR top 0 ada adb] top 0.5] top
+			include : union
+				uBowl.toothlessCorner
+					top -- yTL
+					bottom -- 0
+					left -- df.leftSB
+					right -- (df.rightSB + [HSwToV : 0.1 * sw])
+					stroke -- sw
+					ada -- ada
+					adb -- adb
+					rise -- 0
+				tagged 'strokeR' : with-transform [FlipAround df.middle (top / 2)] : FlatEaredStem df.leftSB df.rightSB top (top - yTR) sw
 			if fHookLeft : include : TopHook.toLeft.lBarInner df.leftSB [Math.min (adb + TINY) (yTL - 0)] top (sw -- sw)
 			set-base-anchor 'strike' df.middle (top / 2)
 			set-base-anchor 'overlay' df.middle (top / 2)
@@ -221,10 +240,11 @@ glyph-block Letter-Latin-U : begin
 			toothed {shapeGroup.Toothed RightSB 0}
 			tailed {shapeGroup.Tailed (RightSB + SideJut) 0}
 			flatBottom {shapeGroup.FlatBottom RightSB 0}
+			toothedFlat {shapeGroup.ToothedFlat RightSB 0}
 			toothlessCorner {shapeGroup.ToothlessCorner RightSB DToothlessRise}
 			toothlessRounded {shapeGroup.ToothlessRounded null null}
 		function [body] : begin
-			if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded') : return : object
+			if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded' || body === 'toothedFlat') : return : object
 				'' ''
 			return : object
 				'' ''
@@ -317,11 +337,12 @@ glyph-block Letter-Latin-U : begin
 			toothed {shapeGroup.Toothed RightSB 0}
 			tailed {shapeGroup.Tailed (RightSB + SideJut) 0}
 			flatBottom {shapeGroup.FlatBottom RightSB 0}
+			toothedFlat {shapeGroup.ToothedFlat RightSB 0}
 			toothlessCorner {shapeGroup.ToothlessCorner RightSB DToothlessRise}
 			toothlessRounded {shapeGroup.ToothlessRounded null null}
 			descBase {shapeGroup.Toothed RightSB 0}
 		function [tooth] : begin
-			if (tooth === 'tailed' || tooth === 'toothlessCorner' || tooth === 'toothlessRounded') : return : object
+			if (tooth === 'tailed' || tooth === 'toothlessCorner' || tooth === 'toothlessRounded' || tooth === 'toothedFlat') : return : object
 				'' ''
 			return : object
 				'' ''
@@ -364,6 +385,11 @@ glyph-block Letter-Latin-U : begin
 	foreach {suffix {{Base xRB yRB} cut Slabs}} [Object.entries : SmallUConfigT ULower] : do
 		local revBody : ReversedUBody ULower Base suffix
 		local revSlabs : ReversedUSerifs Slabs
+		local descenderAttach : piecewise
+			(Base === ULower.ToothlessCorner) DToothlessRise
+			(Base === ULower.ToothlessRounded) (SmallArchDepthA / 4)
+			true 0
+		local descenderLink : if (Base === ULower.ToothlessRounded) [mix Middle RightSB 0.7] nothing
 		define [UBase df top sw fHL fSL] : Base df top sw fHL fSL cut
 		create-glyph "u.\(suffix)" : glyph-proc
 			local df : include : DivFrame 1
@@ -403,7 +429,7 @@ glyph-block Letter-Latin-U : begin
 			include : UBase df XH Stroke
 			include : Slabs df XH Stroke
 			eject-contour 'serifRB'
-			include : CyrDescender.rSideJut df.rightSB 0
+			include : CyrDescender.rSideJut df.rightSB 0 (yAttach -- descenderAttach) (xLink -- descenderLink) (fTailed -- (Base === ULower.Tailed))
 
 		create-glyph "cyrl/tse.upright.\[joinCamel 'cursive' suffix]" : glyph-proc
 			include [refer-glyph "cyrl/tse.italic.\(suffix)"] AS_BASE ALSO_METRICS
@@ -411,7 +437,7 @@ glyph-block Letter-Latin-U : begin
 		create-glyph "cyrl/dzhe.upright.\[joinCamel 'cursive' suffix]" : glyph-proc
 			include [refer-glyph "u.\(suffix)"] AS_BASE ALSO_METRICS
 			local desc : (-LongVJut) + QuarterStroke
-			include : VBar.m Middle desc Stroke VJutStroke
+			include : VBar.m Middle desc HalfStroke VJutStroke
 			include : ExtendBelowBaseAnchors desc
 
 		create-glyph "cyrl/tswe.italic.\(suffix)" : glyph-proc
@@ -420,7 +446,7 @@ glyph-block Letter-Latin-U : begin
 			include : UBase df XH Stroke
 			include : Slabs df XH Stroke
 			eject-contour 'serifRB'
-			include : CyrCurlDescender.rSideJut df.rightSB 0
+			include : CyrCurlDescender.rSideJut df.rightSB 0 (yAttach -- descenderAttach) (xLink -- descenderLink) (fTailed -- (Base === ULower.Tailed))
 
 		create-glyph "cyrl/tswe.upright.\[joinCamel 'cursive' suffix]" : glyph-proc
 			include [refer-glyph "cyrl/tswe.italic.\(suffix)"] AS_BASE ALSO_METRICS
@@ -431,12 +457,22 @@ glyph-block Letter-Latin-U : begin
 			include : union
 				new-glyph : glyph-proc
 					include [refer-glyph "cyrl/tse.italic.\(suffix)"]
-					include : FlipAround df.middle 0 (-1) 1
-					eject-contour 'serifLT'
-					eject-contour 'serifRT'
-					eject-contour 'serifLB'
-					eject-contour 'serifRB'
-				VBar.l df.leftSB 0 XH Stroke
+					if (Base === ULower.ToothlessRounded) : then : begin
+						eject-contour 'serifLT'
+						eject-contour 'serifRT'
+						eject-contour 'serifLB'
+						eject-contour 'serifRB'
+						local contours : [new SimplifyGeometry currentGlyph.geometry currentGlyph.gizmo true].toContours
+						foreach contour [items-of contours] : contour.reverse
+						set currentGlyph.geometry : new ContourSetGeometry contours
+						include : FlipAround df.middle 0 (-1) 1
+					: else : begin
+						include : FlipAround df.middle 0 (-1) 1
+						eject-contour 'serifLT'
+						eject-contour 'serifRT'
+						eject-contour 'serifLB'
+						eject-contour 'serifRB'
+				if (Base === ULower.ToothlessRounded) [no-shape] [VBar.l df.leftSB 0 XH Stroke]
 			include : revSlabs df XH Stroke
 			eject-contour 'serifLB'
 

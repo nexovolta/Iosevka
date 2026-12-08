@@ -12,7 +12,7 @@ glyph-block Letter-Latin-Lower-D : begin
 	glyph-block-import Mark-Shared-Metrics : markExtend
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Letter-Shared : CreateAccentedComposition CreateCommaCaronComposition ThreeQuarterDf PhonotypicPackFraction
-	glyph-block-import Letter-Shared-Shapes : OBarRight RightwardTailedBar CurlyTail
+	glyph-block-import Letter-Shared-Shapes : OBarRight RightwardTailedBar CurlyTail FlatEaredStem
 	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay SerifFrame UpwardHookShape KomiHookSerifs KomiHookSerif
 	glyph-block-import Letter-Shared-Shapes : PalatalHook RetroflexHook TopHook
@@ -82,6 +82,27 @@ glyph-block Letter-Latin-Lower-D : begin
 			rise -- 0
 		DBar df yTop cut
 
+	define [ToothedFlatBody df yTop fFlat cut _bowlTop] : union
+		if fFlat
+		: then : OBarRight.flatTopAndBottom
+			top -- [fallback _bowlTop XH]
+			left -- df.leftSB
+			right -- df.rightSB
+			sw -- df.mvs
+			fine -- df.shoulderFine
+			ada -- df.smallArchDepthA
+			adb -- df.smallArchDepthB
+		: else : OBarRight.toothlessCorner
+			top -- [fallback _bowlTop XH]
+			left -- df.leftSB
+			right -- df.rightSB
+			sw -- df.mvs
+			fine -- df.shoulderFine
+			ada -- df.smallArchDepthA
+			adb -- df.smallArchDepthB
+			rise -- 0
+		tagged 'strokeR' : with-transform [FlipAround df.middle (yTop / 2)] : FlatEaredStem df.leftSB df.rightSB yTop 0 df.mvs
+
 	define [ToothlessCornerBody df yTop fFlat cut _bowlTop] : union
 		if fFlat
 		: then : OBarRight.toothlessCornerFlat
@@ -150,7 +171,7 @@ glyph-block Letter-Latin-Lower-D : begin
 
 	define [BaseSerif df yTop] : tagged 'serifRB' : HSerif.rb df.rightSB 0 SideJut df.mvs
 
-	glyph-block-export ToothedBody TailedBody FlatBottomBody ToothlessCornerBody ToothlessCornerRTBBody ToothlessRoundedBody TopSerif BaseSerif
+	glyph-block-export ToothedBody TailedBody FlatBottomBody ToothedFlatBody ToothlessCornerBody ToothlessCornerRTBBody ToothlessRoundedBody TopSerif BaseSerif
 
 	define DConfig : SuffixCfg.weave
 		object # tooth
@@ -160,8 +181,9 @@ glyph-block Letter-Latin-Lower-D : begin
 			toothlessCorner ToothlessCornerBody
 			toothlessCornerRTB ToothlessCornerRTBBody
 			toothlessRounded ToothlessRoundedBody
+			toothedFlat ToothedFlatBody
 		function [tooth] : begin
-			if (tooth === 'tailed' || tooth === 'toothlessCorner' || tooth === 'toothlessCornerRTB' || tooth === 'toothlessRounded') : return : object
+			if (tooth === 'tailed' || tooth === 'toothlessCorner' || tooth === 'toothlessCornerRTB' || tooth === 'toothlessRounded' || tooth === 'toothedFlat') : return : object
 				'' ''
 			return : object
 				'' ''

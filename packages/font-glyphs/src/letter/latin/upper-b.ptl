@@ -10,7 +10,7 @@ glyph-block Letter-Latin-Upper-B : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Letter-Shared-Metrics : BowlXDepth
-	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay SerifFrame LeftHook PalatalHook
+	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay SerifFrame LeftHook PalatalHook FlatToothedLeftStem
 	glyph-block-import Letter-Latin-Lower-E : EFlourishHook
 
 	glyph-block-export BShape
@@ -82,8 +82,11 @@ glyph-block Letter-Latin-Upper-B : begin
 		local-parameter : serifBot -- false
 		local-parameter : df -- [DivFrame 1]
 		local-parameter : diag -- 0
+		local-parameter : flatTooth -- false
 
-		include : VBar.l df.leftSB 0 top stroke
+		include : if flatTooth
+			FlatToothedLeftStem df.leftSB df.rightSB top stroke
+			VBar.l df.leftSB 0 top stroke
 		local dims : include : [BShapeArcsT dispiro 0] top
 			stroke -- stroke
 			barPos -- barPos
@@ -487,6 +490,7 @@ glyph-block Letter-Latin-Upper-B : begin
 			match tooth
 				[Just 'rounded'] : include : CursiveCyrVeShape top (stroke -- sw) (barPos -- barPos) (topArcShift -- outerShift) (topArcInnerShift -- innerShift) (diag -- diag)
 				[Just 'corner'] : include : RoundedTopCyrVeShape top (stroke -- sw) (barPos -- barPos) (topArcShift -- outerShift) (topArcInnerShift -- innerShift) (diag -- diag) (rise -- DToothlessRise)
+				[Just 'toothedFlat'] : include : BShape top (stroke -- sw) (barPos -- barPos) (topArcShift -- outerShift) (topArcInnerShift -- innerShift) (diag -- diag) (flatTooth -- true)
 				__ : include : BShape top (stroke -- sw) (barPos -- barPos) (topArcShift -- outerShift) (topArcInnerShift -- innerShift) (diag -- diag)
 		include : difference
 			union
@@ -498,7 +502,7 @@ glyph-block Letter-Latin-Upper-B : begin
 		if (tooth === 'flatBottomSerifed') : include sf.lb.outer
 		set-base-anchor 'strike' Middle mid
 
-	foreach ear {'earlessRounded' 'earlessCorner' 'flatTop' 'flatTopSerifed'} : foreach tooth {'rounded' 'corner' 'flatBottom' 'flatBottomSerifed'} : foreach {cross diag closed} {
+	foreach ear {'earlessRounded' 'earlessCorner' 'flatTop' 'flatTopSerifed'} : foreach tooth {'rounded' 'corner' 'flatBottom' 'flatBottomSerifed' 'toothedFlat'} : foreach {cross diag closed} {
 			{'closed' 0 true}
 			{'open' 0 false}
 			{'brokenRising' 1 false}

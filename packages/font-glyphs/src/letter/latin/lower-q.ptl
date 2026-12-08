@@ -71,6 +71,34 @@ glyph-block Letter-Latin-Lower-Q : begin
 				rise -- 0
 		include : QStem terminal df top bottom top bottom cut
 
+	define [FlatEaredBody terminal df top bottom fFlat cut _ada _adb] : glyph-proc
+		local ada : fallback _ada df.smallArchDepthA
+		local adb : fallback _adb df.smallArchDepthB
+		local sw : df.mvs + 0
+		local taper : Math.min [HSwToV : 0.35 * sw] [Math.max 0 : 0.3 * (df.rightSB - df.leftSB - [HSwToV : 2 * sw])]
+		local yJoin : Math.max (bottom + TINY) : top - sw - 0.25 * (top - bottom)
+		local stemBottom : if (terminal === TERMINAL-NORMAL) bottom [Math.max bottom : yJoin - sw]
+		set-base-anchor 'overlay' df.middle (top / 2)
+		set-base-anchor 'strike' df.middle (top / 2)
+		include : if fFlat
+			then : OBarRight.flatTopAndBottom top 0 df.leftSB df.rightSB
+				ada -- ada
+				adb -- adb
+				sw -- sw
+				fine -- df.shoulderFine
+			else : OBarRight.earlessCorner top 0 df.leftSB df.rightSB
+				ada -- ada
+				adb -- adb
+				sw -- sw
+				fine -- df.shoulderFine
+				rise -- 0
+		include : dispiro
+			flat df.rightSB stemBottom [widths.lhs.heading sw Upward]
+			curl df.rightSB yJoin [heading Upward]
+			flat (df.rightSB - taper) (top - sw + TINY) [heading Upward]
+		if (terminal !== TERMINAL-NORMAL) : include : QStem terminal df (yJoin + TINY) bottom top bottom cut
+		else : set-base-anchor 'trailing' df.rightSB Descender
+
 	define [EarlessCornerBody terminal df top bottom fFlat cut _ada _adb] : glyph-proc
 		local ada : fallback _ada df.smallArchDepthA
 		local adb : fallback _adb df.smallArchDepthB
@@ -117,7 +145,7 @@ glyph-block Letter-Latin-Lower-Q : begin
 	define [RtSerifAuto df y] : NeedSlab SLAB : RtSerif df y
 	define [RbSerifAuto df y] : NeedSlab SLAB : RbSerif df y
 
-	glyph-block-export QStem EaredBody FlatTopBody EarlessCornerBody EarlessRoundedBody RtSerif RbSerif RbSerifOuter
+	glyph-block-export QStem EaredBody FlatTopBody FlatEaredBody EarlessCornerBody EarlessRoundedBody RtSerif RbSerif RbSerifOuter
 
 	define QConfig : SuffixCfg.weave
 		object # ear
@@ -125,8 +153,9 @@ glyph-block Letter-Latin-Lower-Q : begin
 			flatTop FlatTopBody
 			earlessCorner EarlessCornerBody
 			earlessRounded EarlessRoundedBody
+			flatEared FlatEaredBody
 		function [ear] : begin
-			if (ear === 'earlessCorner' || ear === 'earlessRounded') : return : object
+			if (ear === 'earlessCorner' || ear === 'earlessRounded' || ear === 'flatEared') : return : object
 				'' ''
 			return : object
 				'' ''

@@ -264,6 +264,20 @@ Descending base-serif variants include `f = 'extended-serifed'`,
 `lower-eszet = 'traditional-descending-bottom-serifed'`. The traditional
 base serif extends only to the left.
 
+Flat-tapered terminals include `r = 'flat-eared-serifless'`,
+`cyrl-tse = 'cursive-toothed-flat-serifless'`, and
+`cyrl-sha = 'cursive-toothed-flat-single-arch-serifless'`. For single-storey
+`a`, the ear and tooth can be chosen independently: use
+`single-storey-flat-eared-serifless`, `single-storey-toothed-flat`, or
+`single-storey-flat-eared-toothed-flat`. Double-storey `a` has tooth choices
+such as `double-storey-toothed-flat`, but no ear choices. The left `a` in
+digraphs remains toothless when a flat tooth is selected.
+
+`cyrl-ghe` independently selects cursive reversed-s forms for `г`, `ғ`, `ӷ`,
+and `ӻ`, for example `cursive-top-rounded-bottom-rounded` or
+`cursive-straight-neck-top-rounded-bottom-rounded`. Descender forms use an
+attachment-compatible bottom terminal.
+
 <!-- BEGIN Section-Cherry-Picking-Styles -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 

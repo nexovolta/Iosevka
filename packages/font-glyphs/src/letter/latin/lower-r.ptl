@@ -12,7 +12,7 @@ glyph-block Letter-Latin-Lower-R : begin
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Mark-Above : MeasureGlyphBounds
 	glyph-block-import Letter-Shared : CreateAccentedComposition CreateTurnedLetter
-	glyph-block-import Letter-Shared-Shapes : CurlyTail FlatHookDepth PalatalHook RetroflexHook
+	glyph-block-import Letter-Shared-Shapes : CurlyTail FlatHookDepth PalatalHook RetroflexHook FlatEaredStem
 	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
 	glyph-block-import Letter-Arc-Hook : CornerHookOutset CutArcTerminal DeltaCutStart VerticalCutExtension
 	glyph-block-import Letter-Latin-Lower-I : CasualTop ILTopStageConfig
@@ -323,6 +323,16 @@ glyph-block Letter-Latin-Lower-R : begin
 			if doBottomSerif : include : rBottomLeftSerif bottom
 			if (doTopSerif && kind === 'flat') : include : rTopLeftSerif top
 
+		define [FlatEaredImpl Body] : function [df md top bottom doTopSerif doBottomSerif cut] : glyph-proc
+			define [object rBarLeftX rHookRightX] : RDim df md nothing nothing nothing (+1)
+			include : Body df md top bottom false doBottomSerif cut
+			eject-contour 'strokeL'
+			include : tagged 'strokeL' : FlatEaredStem rBarLeftX rHookRightX top bottom Stroke
+
+		export : define FlatEared : FlatEaredImpl FlatTop
+		export : define FlatEaredVerticalCut : FlatEaredImpl [CutEarless 'flat' false]
+		export : define FlatEaredDiagonalCut : FlatEaredImpl [CutEarless 'flat' true]
+
 		define [HooklessFlapImpl doHookSerif] : function [df md top bottom doTopSerif doBottomSerif] : glyph-proc
 			define [object rBarLeftX rBottomLeftSerif rArchMiddleX rHookRightX rCorX rArchTopShiftY rArchDepthA] : RDim df md nothing nothing nothing (+1)
 			define [ArcKnots] : list
@@ -467,6 +477,7 @@ glyph-block Letter-Latin-Lower-R : begin
 		object # ear
 			'' 'eared'
 			flatTop 'flatTop'
+			flatEared 'flatEared'
 			earlessCorner 'earlessCorner'
 			earlessCornerHTB 'earlessCornerHTB'
 			earlessRounded 'earlessRounded'
@@ -492,6 +503,10 @@ glyph-block Letter-Latin-Lower-R : begin
 				'' {SmallRShape.FlatTop dfN RMode.Earless RMode.EarlessSerifed}
 				verticalCut {[SmallRShape.CutEarless 'flat' false] dfN RMode.Earless RMode.EarlessSerifed}
 				diagonalCut {[SmallRShape.CutEarless 'flat' true] dfN RMode.Earless RMode.EarlessSerifed}
+			if (ear === 'flatEared') : return : object
+				'' {SmallRShape.FlatEared dfN RMode.Earless RMode.EarlessSerifed}
+				verticalCut {SmallRShape.FlatEaredVerticalCut dfN RMode.Earless RMode.EarlessSerifed}
+				diagonalCut {SmallRShape.FlatEaredDiagonalCut dfN RMode.Earless RMode.EarlessSerifed}
 			if (ear === 'earlessCorner') : return : object
 				'' {SmallRShape.EarlessCorner dfN RMode.Earless RMode.EarlessSerifed}
 				verticalCut {[SmallRShape.CutEarless 'corner' false] dfN RMode.Earless RMode.EarlessSerifed}
@@ -503,7 +518,7 @@ glyph-block Letter-Latin-Lower-R : begin
 				verticalCut {[SmallRShape.CutEarless 'rounded' false] dfN RMode.Earless RMode.EarlessSerifed}
 				diagonalCut {[SmallRShape.CutEarless 'rounded' true] dfN RMode.Earless RMode.EarlessSerifed}
 		function [ear body] : begin
-			if (ear === 'earlessCorner' || ear === 'earlessCornerHTB' || ear === 'earlessRounded') : return : object
+			if (ear === 'earlessCorner' || ear === 'earlessCornerHTB' || ear === 'earlessRounded' || ear === 'flatEared') : return : object
 				'' ''
 			if (body === 'earlessRoundedHookless' || body === 'earlessRoundedCornerHooked' || body === 'earlessRoundedCompact' || body === 'earlessRoundedNarrowHook') : return : object
 				'' ''
@@ -760,20 +775,27 @@ glyph-block Letter-Latin-Lower-R : begin
 			if doTopSerif : include : rTopLeftSerif top
 
 		export : define [FlatTop df md top bottom doTopSerif doBottomSerif cut _sw] : glyph-proc
-			define [object rBarLeftX rBottomLeftSerif rTopLeftSerif rHookRightX rHookDepthY] : RDim df md
+			define [object rBarLeftX rBottomLeftSerif rTopLeftSerif rHookRightX] : RDim df md
 			local sw : fallback _sw Stroke
-			local xHookRight : rHookRightX + 0.12 * HookX
-			local yHookDepth : rHookDepthY + 0.10 * RHook
+			local xHookRight : Math.max (rHookRightX + 0.12 * HookX) (rBarLeftX + [HSwToV : 1.5 * sw])
+			local yHookDepth : Math.min (top - bottom - TINY) : Math.max (RHook + 0.5 * sw) (1.75 * sw)
 			local xArchMid : mix rBarLeftX xHookRight 0.5
-			include : dispiro
+			include : tagged 'flatRHook' : dispiro
 				widths.lhs sw
 				g4.up.start xHookRight (top - yHookDepth) [heading Upward]
 				arcvh nothing DesignParameters.rHookSuperness
-				flat [Arch.adjust-x.top xArchMid] top
+				flat [Math.min (xHookRight - [HSwToV : 0.5 * sw]) : Arch.adjust-x.top xArchMid] top
 				curl (rBarLeftX - O) top [heading Leftward]
 			include : RLeftBar rBarLeftX bottom top cut sw
 			if doBottomSerif : include : rBottomLeftSerif bottom
 			if doTopSerif : include : rTopLeftSerif top
+
+		export : define [FlatEared df md top bottom doTopSerif doBottomSerif cut _sw] : glyph-proc
+			define [object rBarLeftX rHookRightX] : RDim df md
+			local sw : fallback _sw Stroke
+			include : FlatTop df md top bottom false doBottomSerif cut sw
+			eject-contour 'strokeL'
+			include : tagged 'strokeL' : FlatEaredStem rBarLeftX rHookRightX top bottom sw
 
 		export : define [EarlessCorner df md top bottom doTopSerif doBottomSerif cut] : glyph-proc
 			define [object rBarLeftX rBottomLeftSerif rHookRightX] : RDim df md
@@ -800,6 +822,7 @@ glyph-block Letter-Latin-Lower-R : begin
 		object # Body
 			'' HalfRShape.Standard
 			flatTop HalfRShape.FlatTop
+			flatEared HalfRShape.FlatEared
 			earlessCorner HalfRShape.EarlessCorner
 			earlessRounded HalfRShape.EarlessRounded
 			diagonalTailed [RTailedEar 'diagonal' HalfRShape.Standard]
@@ -807,7 +830,7 @@ glyph-block Letter-Latin-Lower-R : begin
 			semiTailed [RTailedEar 'semi' HalfRShape.Standard]
 			tailed [RTailedEar 'tailed' HalfRShape.Standard]
 		function [body] : begin
-			if (body === HalfRShape.EarlessCorner || body === HalfRShape.EarlessRounded) : return : object
+			if (body === HalfRShape.EarlessCorner || body === HalfRShape.EarlessRounded || body === HalfRShape.FlatEared) : return : object
 				'' ''
 			return : object
 				'' ''
@@ -824,18 +847,50 @@ glyph-block Letter-Latin-Lower-R : begin
 		eject-contour 'strokeL'
 		eject-contour 'earTail'
 
-	define [FlatTopExtraHook df _sw] : glyph-proc
-		define [object rBarLeftX rHookRightX rHookDepthY] : RDim df RMode.Half
-		local sw : fallback _sw : Stroke * [StrokeWidthBlend 0.8 0.6]
-		local xHookRight : rHookRightX + 0.12 * HookX
-		local yHookDepth : rHookDepthY + 0.10 * RHook
+	define [DoubleFlatHookDimensions df] : begin
+		define [object rBarLeftX rHookRightX] : RDim df RMode.Half
+		local xHookRight : Math.max (rHookRightX + 0.12 * HookX) (rBarLeftX + [HSwToV : 1.5 * Stroke])
 		local xArchMid : mix rBarLeftX xHookRight 0.5
-		include : dispiro
-			widths.lhs sw
-			g4.up.start xHookRight (XH - yHookDepth) [heading Upward]
+		local xArchFlat : Math.min (xHookRight - [HSwToV : 0.5 * Stroke]) : Arch.adjust-x.top xArchMid
+		local xShift : Math.max (xArchFlat - rBarLeftX) [HSwToV : 1.2 * Stroke]
+		local xOuterFlat : rBarLeftX + 2 * xShift
+		return : object
+			xShift xShift
+			xOuterFlat xOuterFlat
+			xOuterEnd : xOuterFlat + xHookRight - xArchFlat
+
+	define [DoubleFlatHooks df dims] : glyph-proc
+		define [object rBarLeftX] : RDim df RMode.Half
+		define [object xShift xOuterFlat xOuterEnd] dims
+		local yHookDepth : Math.min (XH - TINY) : Math.max (RHook + 0.5 * Stroke) (1.75 * Stroke)
+		define [outer] : dispiro
+			widths.lhs Stroke
+			g4.up.start xOuterEnd (XH - yHookDepth) [widths.lhs.heading (0.75 * Stroke) Upward]
 			arcvh nothing DesignParameters.rHookSuperness
-			flat [Arch.adjust-x.top xArchMid] XH
+			flat xOuterFlat XH [widths.lhs Stroke]
 			curl (rBarLeftX - O) XH [heading Leftward]
+		include : union
+			begin [outer]
+			HBar.t (rBarLeftX - O) xOuterFlat XH Stroke
+			with-transform [ApparentTranslate (-xShift) 0] : intersection [outer] [MaskRight (xOuterFlat - [HSwToV Stroke])]
+
+	define [FittedDoubleFlatHooks df dfHalf dims flatEared] : glyph-proc
+		define [object rBarLeftX] : RDim dfHalf RMode.Half
+		local xStemRight : rBarLeftX + [HSwToV Stroke]
+		local bounds : include : MeasureGlyphBounds
+		local xBarLeft : rBarLeftX - [Math.max 0 O] - [if flatEared [HSwToV : 0.1 * Stroke] 0]
+		local margin : Math.min df.leftSB (0.03 * df.width)
+		local availableRun : Math.max TINY : df.width - 2 * margin - (xStemRight - [Math.min bounds.xMin xBarLeft])
+		local sx : Math.min 1 : availableRun / (dims.xOuterEnd - xStemRight)
+		include : new-glyph : glyph-proc
+			include : DoubleFlatHooks dfHalf dims
+			include : Ungizmo
+			include : Translate (-xStemRight) 0
+			include : Scale sx 1
+			include : Translate xStemRight 0
+			include : Regizmo
+		include : HBar.t xBarLeft (xStemRight + [Math.max 0 O] + TINY) XH Stroke
+		return : xStemRight + sx * (dims.xOuterEnd - xStemRight)
 
 	define [doubleRHookShift dim Body] : Math.max TINY : dim.rHookRightX - dim.rBarLeftX - [HSwToV Stroke]
 
@@ -849,7 +904,6 @@ glyph-block Letter-Latin-Lower-R : begin
 	define [MaskedExtraHalfRHook Body df xShift rBarLeftX] : glyph-proc
 		define [object rArchDepthA] : RDim df RMode.Half
 		define [extra] : with-transform [ApparentTranslate xShift 0] : HalfRHookOnly Body df
-		# Mask the extra stem side only; do not square-cut the inner at XH - Stroke.
 		include : difference [extra] : intersection
 			MaskBelow (XH - rArchDepthA)
 			MaskLeft (rBarLeftX + xShift + [HSwToV Stroke])
@@ -882,33 +936,35 @@ glyph-block Letter-Latin-Lower-R : begin
 		create-glyph "rDouble.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleF
 			include : df.markSet.e
-			local dfHalf : if (Body === HalfRShape.FlatTop) [DivFrame para.advanceScaleI] [doubleRHalfDf df.width Body]
+			local flatHook : Body === HalfRShape.FlatTop || Body === HalfRShape.FlatEared
+			local dfHalf : doubleRHalfDf df.width Body
 
 			define [object rBarLeftX rHookRightX setMarks] : RDim dfHalf RMode.Half
-			local hookSw : Stroke * [StrokeWidthBlend 0.8 0.6]
-			local xHookRight : if (Body === HalfRShape.FlatTop) (rHookRightX + 0.12 * HookX) rHookRightX
-			local xArchMid : mix rBarLeftX xHookRight 0.5
-			local xShift : Math.max TINY : if (Body === HalfRShape.FlatTop) (xHookRight - xArchMid - [HSwToV : 0.4 * hookSw]) (rHookRightX - rBarLeftX - [HSwToV Stroke])
+			local flatDims : if flatHook [DoubleFlatHookDimensions dfHalf] null
+			local xShift : Math.max TINY : if flatHook flatDims.xShift (rHookRightX - rBarLeftX - [HSwToV Stroke])
 			include : setMarks XH 0 doTS doBS
-			if (Body === HalfRShape.FlatTop)
-			: then : include : Body dfHalf RMode.Half XH 0 doTS doBS cut hookSw
-			: else : include : Body dfHalf RMode.Half XH 0 doTS doBS cut
-			if (Body === HalfRShape.FlatTop)
-			: then : include : with-transform [ApparentTranslate xShift 0] : FlatTopExtraHook dfHalf
+			include : Body dfHalf RMode.Half XH 0 doTS doBS cut
+			local xHookEnd : rHookRightX + xShift
+			if flatHook
+			: then : begin
+				eject-contour 'flatRHook'
+				set xHookEnd : include : FittedDoubleFlatHooks df dfHalf flatDims (Body === HalfRShape.FlatEared)
 			: else : include : MaskedExtraHalfRHook Body dfHalf xShift rBarLeftX
-			include : LeaningAnchor.Above.Hook rBarLeftX (xHookRight + xShift)
+			include : LeaningAnchor.Above.Hook (rBarLeftX - [if (Body === HalfRShape.FlatEared) [HSwToV : 0.1 * Stroke] 0]) xHookEnd
+			if flatHook : begin
+				local b : include : MeasureGlyphBounds
+				if b : currentGlyph.applyTransform [ApparentTranslate (df.middle - [mix b.xMin b.xMax 0.5]) 0] true
 			set-base-anchor 'overlay' df.middle [mix 0 XH 0.5]
 
 		create-glyph "rDoubleCrossedTail.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleF
 			include : df.markSet.e
-			local dfHalf : if (Body === HalfRShape.FlatTop) [DivFrame para.advanceScaleI] [doubleRHalfDf df.width Body]
+			local flatHook : Body === HalfRShape.FlatTop || Body === HalfRShape.FlatEared
+			local dfHalf : doubleRHalfDf df.width Body
 
 			define [object rBarLeftX rHookRightX setMarks] : RDim dfHalf RMode.Half
-			local hookSw : Stroke * [StrokeWidthBlend 0.8 0.6]
-			local xHookRight : if (Body === HalfRShape.FlatTop) (rHookRightX + 0.12 * HookX) rHookRightX
-			local xArchMid : mix rBarLeftX xHookRight 0.5
-			local xShift : Math.max TINY : if (Body === HalfRShape.FlatTop) (xHookRight - xArchMid - [HSwToV : 0.4 * hookSw]) (rHookRightX - rBarLeftX - [HSwToV Stroke])
+			local flatDims : if flatHook [DoubleFlatHookDimensions dfHalf] null
+			local xShift : Math.max TINY : if flatHook flatDims.xShift (rHookRightX - rBarLeftX - [HSwToV Stroke])
 			include : setMarks XH 0 doTS false
 
 			local fine : AdviceStroke 4
@@ -916,17 +972,20 @@ glyph-block Letter-Latin-Lower-R : begin
 			local m2 : rBarLeftX + [HSwToV : AdviceStroke 3] - (RightSB - SB) / 2 - [HSwToV : 0.5 * fine]
 			local x2 : rBarLeftX + [HSwToV : AdviceStroke 2] + SideJut
 			local y2 : rinner * 2 + fine - O
-			if (Body === HalfRShape.FlatTop)
-			: then : include : Body dfHalf RMode.Half XH (y2 + O) doTS false cut hookSw
-			: else : include : Body dfHalf RMode.Half XH (y2 + O) doTS false cut
-			if (Body === HalfRShape.FlatTop)
-			: then : include : with-transform [ApparentTranslate xShift 0] : FlatTopExtraHook dfHalf
+			include : Body dfHalf RMode.Half XH (y2 + O) doTS false cut
+			if flatHook
+			: then : eject-contour 'flatRHook'
 			: else : include : MaskedExtraHalfRHook Body dfHalf xShift rBarLeftX
 			include : dispiro
 				widths.rhs
 				straight.down.start (rBarLeftX + [HSwToV Stroke]) y2 [heading Downward]
 				CurlyTail.f fine 0 m2 x2
-			include : LeaningAnchor.Above.Hook rBarLeftX (xHookRight + xShift)
+			local xHookEnd : rHookRightX + xShift
+			if flatHook : set xHookEnd : include : FittedDoubleFlatHooks df dfHalf flatDims (Body === HalfRShape.FlatEared)
+			include : LeaningAnchor.Above.Hook (rBarLeftX - [if (Body === HalfRShape.FlatEared) [HSwToV : 0.1 * Stroke] 0]) xHookEnd
+			if flatHook : begin
+				local b : include : MeasureGlyphBounds
+				if b : currentGlyph.applyTransform [ApparentTranslate (df.middle - [mix b.xMin b.xMax 0.5]) 0] true
 
 		create-glyph "rMidHeightLeftHook.\(suffix)" : glyph-proc
 			local df : include : DivFrame 1
@@ -991,7 +1050,7 @@ glyph-block Letter-Latin-Lower-R : begin
 			include : FlipAround df.middle (XH / 2)
 			include : ApparentTranslate (xStem - (df.width - xR)) 0
 
-	# { doTS doBS kJut fRight} keyed by selector.dotlessi.
+	# {doTS doBS kJut fRight} keyed by selector.dotlessi.
 	# Bottom serifs ride the flipped r stem; bottom tails yield to the pigtail hook.
 	define DotlessIPigtailConfig : object
 		serifless {false false 0.0 false}

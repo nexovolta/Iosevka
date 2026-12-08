@@ -9,7 +9,7 @@ glyph-block Letter-Latin-Lower-P : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : ExtendAboveBaseAnchors ExtendBelowBaseAnchors LeaningAnchor
-	glyph-block-import Letter-Shared-Shapes : OBarLeft LetterBarOverlay
+	glyph-block-import Letter-Shared-Shapes : OBarLeft LetterBarOverlay FlatEaredStem
 	glyph-block-import Letter-Shared-Shapes : TopHook PalatalHook SerifFrame
 	glyph-block-import Letter-Shared-Shapes : FlatHookDepth
 	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
@@ -77,6 +77,26 @@ glyph-block Letter-Latin-Lower-P : begin
 				adb -- adb
 		include : PBar left sw cut
 
+	define [FlatEaredBody] : with-params [[left SB] [right RightSB] [sw Stroke] [ada SmallArchDepthA] [adb SmallArchDepthB] [fFlat false] [cut '']] : glyph-proc
+		local fine : ShoulderFine * (sw / Stroke)
+		include : tagged 'bowl' : if fFlat
+			then : OBarLeft.flatTopAndBottom
+				left -- left
+				right -- right
+				sw -- sw
+				fine -- fine
+				ada -- ada
+				adb -- adb
+			else : OBarLeft.earlessCorner
+				rise -- 0
+				left -- left
+				right -- right
+				sw -- sw
+				fine -- fine
+				ada -- ada
+				adb -- adb
+		include : tagged 'stemLeft' : FlatEaredStem left right XH Descender sw
+
 	define [EarlessCornerBody] : with-params [[left SB] [right RightSB] [sw Stroke] [ada SmallArchDepthA] [adb SmallArchDepthB] [fFlat false] [cut '']] : glyph-proc
 		local fine : ShoulderFine * (sw / Stroke)
 		include : tagged 'bowl' : if fFlat
@@ -128,8 +148,9 @@ glyph-block Letter-Latin-Lower-P : begin
 			flatTop FlatTopBody
 			earlessCorner EarlessCornerBody
 			earlessRounded EarlessRoundedBody
+			flatEared FlatEaredBody
 		function [ear] : begin
-			if (ear === 'earlessCorner' || ear === 'earlessRounded') : return : object
+			if (ear === 'earlessCorner' || ear === 'earlessRounded' || ear === 'flatEared') : return : object
 				'' ''
 			return : object
 				'' ''
@@ -145,6 +166,7 @@ glyph-block Letter-Latin-Lower-P : begin
 
 	define [PBowlKind Body] : begin
 		if (Body === FlatTopBody) : return 'flatTop'
+		if (Body === FlatEaredBody) : return 'flatTop'
 		if (Body === EarlessCornerBody) : return 'earlessCorner'
 		if (Body === EarlessRoundedBody) : return 'earlessRounded'
 		return 'eared'
@@ -245,7 +267,15 @@ glyph-block Letter-Latin-Lower-P : begin
 							fine -- fine
 							ada -- ada
 							adb -- adb
-				: else : begin
+				if (Body === FlatEaredBody) : begin
+					include : Body
+						left -- xBodyLeft
+						right -- xBodyRight
+						sw -- sw
+						ada -- ada
+						adb -- adb
+						fFlat -- true
+				if (Body !== EarlessRoundedBody && Body !== FlatEaredBody) : begin
 					include : tagged 'bowl' : OBarLeft.toothlessCorner
 						rise -- 0
 						left -- xBodyLeft

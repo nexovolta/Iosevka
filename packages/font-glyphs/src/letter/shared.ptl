@@ -223,6 +223,9 @@ glyph-block Letter-Shared-Shapes : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : ExtendAboveBaseAnchors ExtendBelowBaseAnchors
 
+	glyph-block-export RightwardTailJut
+	define [RightwardTailJut sw] : [Math.max SideJut [AdviceStroke 8] (0.625 * SB)] + [Math.max 0 : sw * TanSlope]
+
 	glyph-block-export RightwardTailedBar
 	define [RightwardTailedBar] : with-params [x low high [sw Stroke]] : begin
 		local hookDepth : Math.max SideJut
@@ -237,7 +240,7 @@ glyph-block Letter-Shared-Shapes : begin
 			curl (x - [HSwToV sw]) (low + O + sw + hookTurn) [heading Downward]
 			arcvh
 			flat (x + hookTurn) (low + O) [heading Rightward]
-			curl (x + hookDepth + [Math.max 0 : sw * TanSlope]) (low + O)
+			curl (x + [RightwardTailJut sw]) (low + O)
 
 	glyph-block-export LeftwardTailedBar
 	define [LeftwardTailedBar] : with-params [x low high [sw Stroke]] : begin
@@ -377,6 +380,22 @@ glyph-block Letter-Shared-Shapes : begin
 			g4.left.mid mid (wide + rinner * 2 - O) [heading Leftward]
 			quadControls ((x1 - mid) / (x2 - mid)) 0 8
 			g4 x2 y2
+
+	glyph-block-export FlatEaredStem
+	define [FlatEaredStem left right top bottom sw] : glyph-proc
+		local taper : Math.min [HSwToV : 0.35 * sw] [Math.max 0 : 0.3 * (right - left - [HSwToV : 2 * sw])]
+		include : dispiro
+			flat left bottom [widths.rhs.heading sw Upward]
+			curl left [Math.max (bottom + TINY) : top - sw - 0.25 * (top - bottom)] [heading Upward]
+			flat (left + taper) (top - sw + TINY) [heading Upward]
+
+	glyph-block-export FlatToothedLeftStem
+	define [FlatToothedLeftStem left right top sw] : begin
+		local taper : Math.min [HSwToV : 0.35 * sw] [Math.max 0 : 0.3 * (right - left - [HSwToV : 2 * sw])]
+		return : dispiro
+			flat left top [widths.lhs.heading sw Downward]
+			curl left [Math.min (top - TINY) : sw + 0.25 * top] [heading Downward]
+			flat (left + taper) (sw - TINY) [heading Downward]
 
 	glyph-block-export nShoulder
 	define nShoulder : namespace
@@ -1492,11 +1511,12 @@ glyph-block Letter-Shared-Shapes : begin
 				local xPos : x + [HSwToV : 0.5 * sw] - sideJut + sw * (SerifShiftX - TanSlope)
 				return : Impl xPos y xLink y yOverflow sw refSw
 
-			export : define [rSideJut] : with-params [x y [yOverflow 0] [refSw Stroke] [jut Jut] [sideJut (jut - [HSwToV : 0.5 * refSw])]] : begin
+			export : define [rSideJut] : with-params [x y [yOverflow 0] [refSw Stroke] [jut Jut] [sideJut (jut - [HSwToV : 0.5 * refSw])] [yAttach y] [xLink nothing] [fTailed false]] : begin
 				local sw : Sw refSw
-				local xLink : x - [HSwToV : 0.5 * refSw] - [Math.min 0 : TanSlope * sw]
-				local xPos : x - [HSwToV : 0.5 * sw] + sideJut + sw * (SerifShiftX + TanSlope)
-				return : Impl xPos y xLink y yOverflow sw refSw
+				local link : if fTailed nothing [fallback xLink : x - [HSwToV : 0.5 * refSw] - [Math.min 0 : TanSlope * sw]]
+				local effectiveSideJut : if fTailed [Math.max sideJut : [RightwardTailJut refSw] - sw * (SerifShiftX + TanSlope)] sideJut
+				local xPos : x - [HSwToV : 0.5 * sw] + effectiveSideJut + sw * (SerifShiftX + TanSlope)
+				return : Impl xPos y link [if fTailed (y + O + 0.15 * sw) yAttach] yOverflow sw refSw
 
 		# Diacritical descender of cyrillics
 		glyph-block-export CyrDescender
@@ -1589,7 +1609,7 @@ glyph-block Letter-Shared-Shapes : begin
 				xLinkStroke xLink x yAttach sw refSw
 				dispiro
 					widths.rhs thinStroke
-					straight.down.start xr (y - 0) [heading Downward]
+					straight.down.start xr yAttach [heading Downward]
 					straight.down.mid xr (y - r) [heading Downward]
 					arcvh
 					flat (xr - r) (y - 2 * r) [heading Leftward]

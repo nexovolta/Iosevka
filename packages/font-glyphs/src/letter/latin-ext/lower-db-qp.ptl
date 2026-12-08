@@ -7,9 +7,9 @@ glyph-block Letter-Latin-Lower-DB-QP : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Letter-Shared-Shapes : OBarLeft OBarRight
-	glyph-block-import Letter-Latin-Lower-D : DConfig TailedBody FlatBottomBody ToothlessCornerBody ToothlessCornerRTBBody ToothlessRoundedBody
+	glyph-block-import Letter-Latin-Lower-D : DConfig TailedBody FlatBottomBody ToothedFlatBody ToothlessCornerBody ToothlessCornerRTBBody ToothlessRoundedBody
 	glyph-block-import Letter-Latin-Lower-B : BConfig BBowlKind
-	glyph-block-import Letter-Latin-Lower-Q : QConfig QStem FlatTopBody EarlessCornerBody EarlessRoundedBody RbSerif
+	glyph-block-import Letter-Latin-Lower-Q : QConfig QStem FlatTopBody FlatEaredBody EarlessCornerBody EarlessRoundedBody RbSerif
 	glyph-block-import Letter-Latin-Lower-P : PConfig PBowlKind
 
 	define [PairParams df] : begin
@@ -78,13 +78,13 @@ glyph-block Letter-Latin-Lower-DB-QP : begin
 
 	define [DbBowlKind Body] : begin
 		if (Body === TailedBody) : return 'toothed'
-		if (Body === FlatBottomBody) : return 'flatBottom'
+		if (Body === FlatBottomBody || Body === ToothedFlatBody) : return 'flatBottom'
 		if (Body === ToothlessCornerBody || Body === ToothlessCornerRTBBody) : return 'toothlessCorner'
 		if (Body === ToothlessRoundedBody) : return 'toothlessRounded'
 		return 'toothed'
 
 	define [QpBowlKind Body] : begin
-		if (Body === FlatTopBody) : return 'flatTop'
+		if (Body === FlatTopBody || Body === FlatEaredBody) : return 'flatTop'
 		if (Body === EarlessCornerBody) : return 'earlessCorner'
 		if (Body === EarlessRoundedBody) : return 'earlessRounded'
 		return 'eared'

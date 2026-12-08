@@ -1,6 +1,6 @@
 $$include '../meta/macros.ptl'
 
-import [LocalizedForm] from '@iosevka/glyph/relation'
+import [AnyCv LocalizedForm] from '@iosevka/glyph/relation'
 
 glyph-module
 
@@ -243,7 +243,19 @@ glyph-block Orthography : begin
 	########## Cyrillic letters
 
 	# Italic forms
-	orthographic-italic 'cyrl/ghe' 0x433
+	define [SelectCursiveGhe name unicode] : begin
+		local original : name + [if para.isItalic '.italic' '.upright']
+		local form : name + '/form'
+		alias (form + '.default') null original
+		select-variant name unicode (shapeFrom -- form) (follow -- form)
+		if (para.variantSelector.(form) === 'default') : begin
+			local src : query-glyph original
+			local dst : query-glyph name
+			if (src && dst) : foreach gr [items-of : AnyCv.query src] : begin
+				gr.set dst [gr.get src]
+				if [gr.getPreventDeriving src] : gr.setPreventDeriving dst
+
+	SelectCursiveGhe 'cyrl/ghe' 0x433
 	orthographic-italic 'cyrl/i' 0x438
 	orthographic-italic 'cyrl/pe' 0x43F
 	orthographic-italic 'cyrl/te' 0x442
@@ -257,12 +269,12 @@ glyph-block Orthography : begin
 	orthographic-italic 'cyrl/yat' 0x463
 	orthographic-italic 'cyrl/iTail' null
 	orthographic-italic 'cyrl/ge' 0x491
-	orthographic-italic 'cyrl/ghayn' 0x493
+	SelectCursiveGhe 'cyrl/ghayn' 0x493
 	orthographic-italic 'cyrl/peMidHook' 0x4A7
 	orthographic-italic 'cyrl/teDescender' 0x4AD
 	orthographic-italic 'cyrl/tetse' 0x4B5
-	orthographic-italic 'cyrl/gheDescender' 0x4F7
-	orthographic-italic 'cyrl/gheStrokeHook' 0x4FB
+	SelectCursiveGhe 'cyrl/gheDescender' 0x4F7
+	SelectCursiveGhe 'cyrl/gheStrokeHook' 0x4FB
 	orthographic-italic 'cyrl/tjeKomi' 0x50F
 	orthographic-italic 'cyrl/peDescender' 0x525
 	orthographic-italic 'cyrl/dzzhe' 0x52B
@@ -281,7 +293,8 @@ glyph-block Orthography : begin
 
 	# Accented forms
 	CreateAccentedComposition 'cyrl/iBreve' 0x439 'cyrl/i' 'breveAbove'
-	CreateAccentedComposition 'cyrl/gje' 0x453 'cyrl/ghe' 'acuteAbove'
+	alias 'cyrl/ghe/accentBase' null [if para.isItalic 'cyrl/ghe.italic' 'cyrl/ghe.upright']
+	CreateAccentedComposition 'cyrl/gje' 0x453 'cyrl/ghe/accentBase' 'acuteAbove'
 	CreateAccentedComposition 'cyrl/iGrave' 0x45D 'cyrl/i' 'graveAbove'
 
 	CreateAccentedComposition 'cyrl/IBreveTail' 0x48A 'cyrl/ITail' 'breveAbove'

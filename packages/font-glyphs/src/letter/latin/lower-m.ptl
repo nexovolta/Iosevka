@@ -10,7 +10,7 @@ glyph-block Letter-Latin-Lower-M : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor TurnMarks
-	glyph-block-import Letter-Shared-Shapes : CurlyTail nShoulder RightwardTailedBar
+	glyph-block-import Letter-Shared-Shapes : CurlyTail nShoulder RightwardTailedBar FlatEaredStem
 	glyph-block-import Letter-Shared-Shapes : MidHook CyrDescender CyrCurlDescender PalatalHook EngHook
 	glyph-block-import Letter-Shared-Shapes : UpwardHookShape SerifFrame KomiHookSerifs KomiHookSerif
 	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
@@ -189,6 +189,46 @@ glyph-block Letter-Latin-Lower-M : begin
 			flat df.rightSB [Math.max (top - adb) (rbot + TINY)]
 			curl df.rightSB rbot [heading Downward]
 
+	define [FlatEaredSingleArchSmallMShape df top lbot mbot rbot _sw cut _ada _adb] : glyph-proc
+		local sw : fallback _sw df.mvs
+		local adb : fallback _adb : SmallMSmoothB df nothing sw
+		include : FlatEaredStem df.leftSB (df.middle + [HSwToV : 0.5 * sw]) top lbot sw
+		include : tagged 'barM' : VBar.m df.middle mbot (top - 0.25 * sw) sw
+		include : dispiro
+			widths.rhs sw
+			flat (df.leftSB - [HSwToV : 0.1 * sw]) top [heading Rightward]
+			curl [Arch.adjust-x.top [mix (df.middle - [HSwToV : 0.5 * sw]) df.rightSB 0.5] (sw -- sw)] top
+			archv
+			flat df.rightSB [Math.max (top - adb) (rbot + TINY)]
+			curl df.rightSB rbot [heading Downward]
+
+	define [FlatEaredDoubleArchSmallMShape df top lbot mbot rbot _sw cut _ada _adb] : glyph-proc
+		local sw : fallback _sw df.mvs
+		local fine : sw * (ShoulderFine / Stroke)
+		local ada : fallback _ada : SmallMSmoothA df nothing sw
+		local adb : fallback _adb : SmallMSmoothB df nothing sw
+		local midRight : df.middle + [HSwToV : 0.5 * sw]
+		include : FlatEaredStem df.leftSB midRight top lbot sw
+		include : nShoulder.earlessCorner
+			left -- (df.leftSB - [HSwToV : 0.1 * sw])
+			right -- midRight
+			top -- top
+			bottom -- mbot
+			ada -- ada
+			adb -- adb
+			stroke -- sw
+			rise -- 0
+		include : SmallMShoulderSpiro
+			left -- (df.middle + [HSwToV : 0.5 * sw - fine])
+			right -- df.rightSB
+			fine -- fine
+			top -- top
+			bottom -- rbot
+			ada -- ada
+			adb -- adb
+			stroke -- sw
+			leftY0 -- mbot
+
 	define [SingleArchSmallMShapeImpl df top lbot mbot rbot _sw cut _ada _adb toothed] : glyph-proc
 		local sw : fallback _sw df.mvs
 		local ada : fallback _ada : SmallMSmoothA df nothing sw
@@ -320,8 +360,10 @@ glyph-block Letter-Latin-Lower-M : begin
 			'earlessCornerDoubleArch' {EarlessCornerDoubleArchSmallMShape 1}
 			'earlessRoundedDoubleArch' {EarlessRoundedDoubleArchSmallMShape 1}
 			'singleArch' {SingleArchSmallMShape 0}
+			'flatEaredSingleArch' {FlatEaredSingleArchSmallMShape 1}
+			'flatEaredDoubleArch' {FlatEaredDoubleArchSmallMShape 1}
 		function [ear] : begin
-			if (ear === 'earlessSingleArch' || ear === 'earlessRoundedSingleArch' || ear === 'earlessCornerDoubleArch' || ear === 'earlessRoundedDoubleArch') : return : object
+			if (ear === 'earlessSingleArch' || ear === 'earlessRoundedSingleArch' || ear === 'earlessCornerDoubleArch' || ear === 'earlessRoundedDoubleArch' || ear === 'flatEaredSingleArch' || ear === 'flatEaredDoubleArch') : return : object
 				'' ''
 			return : object
 				'' ''
@@ -496,8 +538,13 @@ glyph-block Letter-Latin-Lower-M : begin
 			toothlessCorner {EarlessCornerDoubleArchSmallMShape 1 0}
 			toothlessRounded {EarlessRoundedDoubleArchSmallMShape 1 0}
 			toothlessRoundedSingleArch {EarlessRoundedSingleArchSmallMShape 1 0}
+			toothlessCornerSingleArch {EarlessSingleArchSmallMShape 1 0}
+			singleArch {SingleArchSmallMShape 0 0}
+			toothedFlat {FlatEaredDoubleArchSmallMShape 1 0}
+			toothedFlatDoubleArch {FlatEaredDoubleArchSmallMShape 1 0}
+			toothedFlatSingleArch {FlatEaredSingleArchSmallMShape 1 0}
 		function [body] : begin
-			if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded' || body === 'toothlessRoundedSingleArch') : return : object
+			if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded' || body === 'toothlessRoundedSingleArch' || body === 'toothlessCornerSingleArch' || body === 'toothedFlat' || body === 'toothedFlatDoubleArch' || body === 'toothedFlatSingleArch') : return : object
 				'' ''
 			return : object
 				'' ''
@@ -513,10 +560,11 @@ glyph-block Letter-Latin-Lower-M : begin
 			trilateralMotionSerifed {CapitalTurnedMTrilateralMotionSerifs CapitalTurnedMTrilateralMotionSerifs}
 			topRightMotionSerifed {LbSerifs LbSerifs}
 			motionSerifed : match body
-				([Just 'toothed'] || [Just 'flatBottom'] || [Just 'tailed']) [if (cut === 'bottomCut') {RbSerifs RbSerifs} {LtRbSerifs LtRbSerifs}]
+				([Just 'toothed'] || [Just 'flatBottom'] || [Just 'tailed'] || [Just 'singleArch']) [if (cut === 'bottomCut') {RbSerifs RbSerifs} {LtRbSerifs LtRbSerifs}]
 				__ {LtSerifs LtSerifs} # The name-shaping mapping is swapped by design
 
 	foreach {suffix {{Body toothless tailed} cut {shortStem} {USerifs LSerifs}}} [pairs-of TurnMConfig] : do
+		local descenderAttach : if (Body === EarlessSingleArchSmallMShape) DToothlessRise 0
 		define [turnMShapeBody df top _sw _ada _adb] : glyph-proc
 			include : turnMShapeBodyImpl df top Body toothless shortStem tailed LSerifs cut _sw _ada _adb
 
@@ -541,7 +589,7 @@ glyph-block Letter-Latin-Lower-M : begin
 			include : df.markSet.e
 			include : turnMShapeBody df XH
 			eject-contour 'serifLT'
-			include : CyrDescender.rSideJut df.rightSB 0 (refSw -- df.mvs)
+			include : CyrDescender.rSideJut df.rightSB 0 (refSw -- df.mvs) (yAttach -- descenderAttach) (fTailed -- tailed)
 		create-glyph "cyrl/shcha/reduced.upright.\[joinCamel 'cursive' suffix]" : glyph-proc
 			include [refer-glyph "cyrl/shcha.upright.\[joinCamel 'cursive' suffix]"] AS_BASE ALSO_METRICS
 		create-glyph "cyrl/shwe.upright.\[joinCamel 'cursive' suffix]" : glyph-proc
@@ -549,7 +597,7 @@ glyph-block Letter-Latin-Lower-M : begin
 			include : df.markSet.p
 			include : turnMShapeBody df XH
 			eject-contour 'serifLT'
-			include : CyrCurlDescender.rSideJut df.rightSB 0 (refSw -- df.mvs)
+			include : CyrCurlDescender.rSideJut df.rightSB 0 (refSw -- df.mvs) (yAttach -- descenderAttach) (fTailed -- tailed)
 
 		create-glyph "turnmCap.\(suffix)" : glyph-proc
 			local df : include dfM
@@ -612,19 +660,19 @@ glyph-block Letter-Latin-Lower-M : begin
 					include sf.rb.[if para.isItalic 'outer' 'fullSide']
 				include : LeaningAnchor.Below.VBar.r df.rightSB
 
-			if (Body === SmallMArches) : begin
-				create-glyph "cyrl/shcha.italic.\(suffix)" : glyph-proc
-					local df : include dfM
-					include : df.markSet.e
-					include : turnMShapeBody df XH
-					eject-contour 'serifLT'
-					include : CyrDescender.rSideJut df.rightSB 0 (refSw -- df.mvs)
-				create-glyph "cyrl/shwe.italic.\(suffix)" : glyph-proc
-					local df : include dfM
-					include : df.markSet.p
-					include : turnMShapeBody df XH
-					eject-contour 'serifLT'
-					include : CyrCurlDescender.rSideJut df.rightSB 0 (refSw -- df.mvs)
+		if (Body === SmallMArches || Body === EarlessSingleArchSmallMShape || Body === SingleArchSmallMShape || Body === FlatEaredSingleArchSmallMShape || Body === FlatEaredDoubleArchSmallMShape) : begin
+			create-glyph "cyrl/shcha.italic.\(suffix)" : glyph-proc
+				local df : include dfM
+				include : df.markSet.e
+				include : turnMShapeBody df XH
+				eject-contour 'serifLT'
+				include : CyrDescender.rSideJut df.rightSB 0 (refSw -- df.mvs) (yAttach -- descenderAttach) (fTailed -- tailed)
+			create-glyph "cyrl/shwe.italic.\(suffix)" : glyph-proc
+				local df : include dfM
+				include : df.markSet.p
+				include : turnMShapeBody df XH
+				eject-contour 'serifLT'
+				include : CyrCurlDescender.rSideJut df.rightSB 0 (refSw -- df.mvs) (yAttach -- descenderAttach) (fTailed -- tailed)
 
 	select-variant 'turnm' 0x26F (follow -- [conditional-follow [MEnoughSpaceForFullSerifs dfM] 'uu' 'uu/reduced'])
 	select-variant 'smcpTurnmCap.phonotypic' (follow -- [conditional-follow [MEnoughSpaceForFullSerifs dfM] 'uu' 'uu/reduced'])

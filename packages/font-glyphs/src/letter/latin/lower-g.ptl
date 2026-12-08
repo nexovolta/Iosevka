@@ -381,6 +381,18 @@ glyph-block Letter-Latin-Lower-G : begin
 			include : FlatTopSeriflessBody df top fFlat _ada _adb
 			include : tagged 'serifRT' : HSerif.rt df.rightSB top SideJut df.mvs
 
+		export : define [FlatEaredHookTop df top] : Math.max (Descender + TINY) : top - df.mvs - 0.25 * (top - Descender)
+
+		export : define [FlatEaredBody df top fFlat _ada _adb] : glyph-proc
+			local sw : df.mvs + 0
+			local taper : Math.min [HSwToV : 0.35 * sw] [Math.max 0 : 0.3 * (df.rightSB - df.leftSB - [HSwToV : 2 * sw])]
+			local yJoin : FlatEaredHookTop df top
+			include : FlatTopSeriflessBody df top fFlat _ada _adb
+			include : dispiro
+				flat df.rightSB [Math.max Descender : yJoin - sw] [widths.lhs.heading sw Upward]
+				curl df.rightSB yJoin [heading Upward]
+				flat (df.rightSB - taper) (top - sw + TINY) [heading Upward]
+
 		export : define [EarlessCornerBody df top fFlat _ada _adb] : glyph-proc
 			local ada : fallback _ada df.smallArchDepthA
 			local adb : fallback _adb df.smallArchDepthB
@@ -444,6 +456,7 @@ glyph-block Letter-Latin-Lower-G : begin
 			earlessCorner {SingleStorey.EarlessCornerBody DToothlessRise}
 			earlessCornerHTB {SingleStorey.EarlessCornerBody 0}
 			earlessRounded {SingleStorey.EarlessRoundedBody (XH - SmallArchDepthA)}
+			flatEared {SingleStorey.FlatEaredBody 0}
 
 	foreach {suffix {{hookShape hookEnd} fFlat {bodyShape hookStart}}} [Object.entries SingleStoreyConfig] : do
 		create-glyph "g.\(suffix)" : glyph-proc
@@ -452,7 +465,7 @@ glyph-block Letter-Latin-Lower-G : begin
 			set-base-anchor 'overlay' df.middle [mix O (Descender + [Math.max hookEnd df.mvs]) 0.5]
 			set-base-anchor 'strike' df.middle (XH / 2)
 			include : bodyShape df XH fFlat
-			include : hookShape df (XH - hookStart)
+			include : hookShape df [if (bodyShape === SingleStorey.FlatEaredBody) ([SingleStorey.FlatEaredHookTop df XH] + TINY) (XH - hookStart)]
 
 		create-glyph "gCap.\(suffix)" : glyph-proc
 			local df : include : DivFrame 1
@@ -460,7 +473,7 @@ glyph-block Letter-Latin-Lower-G : begin
 			set-base-anchor 'overlay' df.middle [mix O (Descender + [Math.max hookEnd df.mvs]) 0.5]
 			set-base-anchor 'strike' df.middle (CAP / 2)
 			include : bodyShape df CAP fFlat ArchDepthA ArchDepthB
-			include : hookShape df (CAP - hookStart) ArchDepthA ArchDepthB
+			include : hookShape df [if (bodyShape === SingleStorey.FlatEaredBody) ([SingleStorey.FlatEaredHookTop df CAP] + TINY) (CAP - hookStart)] ArchDepthA ArchDepthB
 
 		create-glyph "gStroke.\(suffix)" : glyph-proc
 			include [refer-glyph "g.\(suffix)"] AS_BASE ALSO_METRICS
@@ -477,7 +490,7 @@ glyph-block Letter-Latin-Lower-G : begin
 			set-base-anchor 'overlay' subDf.middle [mix O (Descender + [Math.max hookEnd subDf.mvs]) 0.5]
 			set-base-anchor 'strike' subDf.middle (XH / 2)
 			include : bodyShape subDf XH fFlat
-			include : [if (hookShape === SingleStorey.VerticalCut || hookShape === SingleStorey.DiagonalCut) SingleStorey.BentHook hookShape] subDf (XH - hookStart)
+			include : [if (hookShape === SingleStorey.VerticalCut || hookShape === SingleStorey.DiagonalCut) SingleStorey.BentHook hookShape] subDf [if (bodyShape === SingleStorey.FlatEaredBody) ([SingleStorey.FlatEaredHookTop subDf XH] + TINY) (XH - hookStart)]
 			include : PalatalHook.r
 				x -- df.rightSB
 				y -- 0
@@ -497,7 +510,7 @@ glyph-block Letter-Latin-Lower-G : begin
 				set-base-anchor 'overlay' df.middle [mix O (Descender + [Math.max hookEnd df.mvs]) 0.5]
 				set-base-anchor 'strike' df.middle (XH / 2)
 				include : bodyShape df XH fFlat
-				include : SingleStorey.CrossedHook df (XH - hookStart)
+				include : SingleStorey.CrossedHook df [if (bodyShape === SingleStorey.FlatEaredBody) ([SingleStorey.FlatEaredHookTop df XH] + TINY) (XH - hookStart)]
 
 	select-variant 'g' 'g'
 	select-variant 'gInsular.phonotypic' (follow -- 'gInsular/phonotypic')

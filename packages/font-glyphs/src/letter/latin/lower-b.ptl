@@ -10,7 +10,7 @@ glyph-block Letter-Latin-Lower-B : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor ExtendBelowBaseAnchors
 	glyph-block-import Letter-Shared : CreateAccentedComposition ThreeQuarterDf
-	glyph-block-import Letter-Shared-Shapes : OBarLeft TopHook
+	glyph-block-import Letter-Shared-Shapes : OBarLeft TopHook FlatToothedLeftStem
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay PalatalHook
 	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
 	glyph-block-import Letter-Latin-C : CLetterForm
@@ -94,6 +94,19 @@ glyph-block Letter-Latin-Lower-B : begin
 			VBar.l left y.bot y.top sw
 			ApplyDiagCut (cut -- cut) (side -- 'l') (x -- left) (bot -- 0) (top -- yTop) (sw -- sw)
 
+	define [ToothedFlatBody yTop fFlat cut _left _right _sw _ada _adb] : begin
+		local left : fallback _left SB
+		local right : fallback _right RightSB
+		local sw : fallback _sw Stroke
+		local ada : fallback _ada SmallArchDepthA
+		local adb : fallback _adb SmallArchDepthB
+		local fine : ShoulderFine * (sw / Stroke)
+		return : union
+			if fFlat
+			: then : OBarLeft.flatTopAndBottom (left -- left) (right -- right) (sw -- sw) (fine -- fine) (ada -- ada) (adb -- adb)
+			: else : OBarLeft.toothlessCorner (rise -- 0) (left -- left) (right -- right) (sw -- sw) (fine -- fine) (ada -- ada) (adb -- adb)
+			FlatToothedLeftStem left right yTop sw
+
 	define [ToothlessCornerBody yTop fFlat cut _left _right _sw _ada _adb] : begin
 		local left : fallback _left SB
 		local right : fallback _right RightSB
@@ -135,8 +148,9 @@ glyph-block Letter-Latin-Lower-B : begin
 			flatBottom FlatBottomBody
 			toothlessCorner ToothlessCornerBody
 			toothlessRounded ToothlessRoundedBody
+			toothedFlat ToothedFlatBody
 		function [tooth] : begin
-			if (tooth === 'toothlessCorner' || tooth === 'toothlessRounded') : return : object
+			if (tooth === 'toothlessCorner' || tooth === 'toothlessRounded' || tooth === 'toothedFlat') : return : object
 				'' ''
 			return : object
 				'' ''
@@ -151,7 +165,7 @@ glyph-block Letter-Latin-Lower-B : begin
 			serifed {FullSerifs true}
 
 	define [BBowlKind Body] : begin
-		if (Body === FlatBottomBody) : return 'flatBottom'
+		if (Body === FlatBottomBody || Body === ToothedFlatBody) : return 'flatBottom'
 		if (Body === ToothlessCornerBody) : return 'toothlessCorner'
 		if (Body === ToothlessRoundedBody) : return 'toothlessRounded'
 		return 'toothed'
@@ -227,7 +241,7 @@ glyph-block Letter-Latin-Lower-B : begin
 			include : with-transform [ApparentTranslate shift 0] : glyph-proc
 				include : union
 					FlourishBowl Body XH 0 xLeft xRight sw ada adb
-					VBar.l xLeft yStemBot Ascender sw
+					if (Body === ToothedFlatBody) [FlatToothedLeftStem xLeft xRight Ascender sw] [VBar.l xLeft yStemBot Ascender sw]
 					if (cut === 'bottomCut')
 						spiro-outline
 							corner xLeft 0

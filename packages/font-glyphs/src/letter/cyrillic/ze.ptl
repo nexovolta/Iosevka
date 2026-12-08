@@ -944,10 +944,12 @@ glyph-block Letter-Cyrillic-Ze : begin
 			select-variant name (follow -- 'phonotypic/volapukJoin')
 
 	do 'Volapuk AE'
-		glyph-block-import Letter-Latin-Lower-A : SingleStorey
+		glyph-block-import Letter-Latin-Lower-A : SingleStorey SingleStoreyConfig
+
+		define [VolapukAFlatTooth bar] : bar === SingleStorey.ToothedFlatBar || bar === SingleStorey.ToothedFlatTopSerifedBar
 
 		define [FullBarBody df top bar hook ada adb cut extended diag] : glyph-proc
-			local revZe : CyrRevZe CLOSED-STEM CLOSED-STEM top 0
+			local revZe : CyrRevZe CLOSED-STEM [if [VolapukAFlatTooth bar] FLAT-CONNECTION CLOSED-STEM] top 0
 				blend -- VolBlend
 				hook -- hook
 				xOverflow -- 0
@@ -961,7 +963,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 			include : ApplyDiagCut (cut -- cut) (side -- 'r') (x -- df.rightSB) (bot -- 0) (top -- top) (sw -- stroke)
 
 		define [FlatTopBody df top bar hook ada adb cut extended diag] : glyph-proc
-			local revZe : CyrRevZe FLAT-CONNECTION CLOSED-STEM top 0
+			local revZe : CyrRevZe FLAT-CONNECTION [if [VolapukAFlatTooth bar] FLAT-CONNECTION CLOSED-STEM] top 0
 				blend -- VolBlend
 				hook -- hook
 				xOverflow -- 0
@@ -975,7 +977,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 			include : ApplyDiagCut (cut -- cut) (side -- 'r') (x -- df.rightSB) (bot -- 0) (top -- top) (sw -- stroke)
 
 		define [EarlessCornerBody df top bar hook ada adb cut extended diag] : glyph-proc
-			local revZe : CyrRevZe SLAB-INWARD CLOSED-STEM top 0
+			local revZe : CyrRevZe SLAB-INWARD [if [VolapukAFlatTooth bar] FLAT-CONNECTION CLOSED-STEM] top 0
 				blend -- VolBlend
 				hook -- hook
 				xOverflow -- 0
@@ -989,7 +991,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 			include : ApplyDiagCut (cut -- cut) (side -- 'r') (x -- df.rightSB) (bot -- 0) (top -- (top - DToothlessRise)) (sw -- stroke)
 
 		define [EarlessRoundedBody df top bar hook ada adb cut extended diag] : glyph-proc
-			local revZe : CyrRevZe CLOSED-ROUND CLOSED-STEM top 0
+			local revZe : CyrRevZe CLOSED-ROUND [if [VolapukAFlatTooth bar] FLAT-CONNECTION CLOSED-STEM] top 0
 				blend -- VolBlend
 				hook -- hook
 				xOverflow -- 0
@@ -1002,35 +1004,32 @@ glyph-block Letter-Cyrillic-Ze : begin
 			include : bar df (top - adb) stroke cut
 			include : ApplyDiagCut (cut -- cut) (side -- 'r') (x -- df.rightSB) (bot -- 0) (top -- (top - adb)) (sw -- stroke)
 
-		define SingleStoreyConfig : SuffixCfg.weave
-			object # ear
-				singleStorey FullBarBody
-				singleStoreyFlatTop FlatTopBody
-				singleStoreyEarlessCorner EarlessCornerBody
-				singleStoreyEarlessRounded EarlessRoundedBody
-			function [ear] : begin
-				if (ear === 'singleStoreyEarlessCorner' || ear === 'singleStoreyEarlessRounded') : return : object
-					'' ''
-					bottomCut 'bottomCut'
-				return : object
-					'' ''
-					topCut 'topCut'
-					bottomCut 'bottomCut'
-			function [ear cut] : begin
-				if (cut === 'bottomCut') : return : object
-					serifless SingleStorey.SeriflessBar
-				if (cut === 'topCut' || ear === 'singleStoreyEarlessCorner' || ear === 'singleStoreyEarlessRounded') : return : object
-					serifless SingleStorey.SeriflessBar
-					serifed SingleStorey.BottomSerifedBar
-					tailed SingleStorey.TailedBar
-				return : object
-					serifless SingleStorey.SeriflessBar
-					serifed SingleStorey.BottomSerifedBar
-					doubleSerifed SingleStorey.DoubleSerifedBar
-					tailed SingleStorey.TailedBar
-					tailedSerifed SingleStorey.TailedSerifedBar
+		define [FlatEaredBody df top bar hook ada adb cut extended diag] : glyph-proc
+			local revZe : CyrRevZe FLAT-CONNECTION [if [VolapukAFlatTooth bar] FLAT-CONNECTION CLOSED-STEM] top 0
+				blend -- VolBlend
+				hook -- hook
+				xOverflow -- 0
+				ada -- ada
+				adb -- adb
+				notchToRight -- extended
+				diag -- diag
+			define [object stroke] : revZe.Dim
+			local taper : Math.min [HSwToV : 0.35 * stroke] [Math.max 0 : 0.3 * (df.rightSB - df.leftSB - [HSwToV : 2 * stroke])]
+			local yJoin : Math.max TINY : top - stroke - 0.25 * top
+			include : revZe.Shape
+			include : intersection [bar df top stroke cut] [MaskBelow : yJoin + TINY]
+			include : dispiro
+				flat df.rightSB [Math.max 0 : yJoin - TINY] [widths.lhs.heading stroke Upward]
+				curl df.rightSB yJoin [heading Upward]
+				flat (df.rightSB - taper) (top - stroke + TINY) [heading Upward]
 
-		foreach {suffix {body cut bar}} [Object.entries SingleStoreyConfig] : do
+		foreach {suffix {{aBody revBody} cut {bar revBar}}} [Object.entries SingleStoreyConfig] : do
+			local body : match aBody
+				[Just SingleStorey.FullBarBody] FullBarBody
+				[Just SingleStorey.FlatTopBody] FlatTopBody
+				[Just SingleStorey.FlatEaredBody] FlatEaredBody
+				[Just SingleStorey.EarlessCornerBody] EarlessCornerBody
+				[Just SingleStorey.EarlessRoundedBody] EarlessRoundedBody
 			create-glyph "AeVolapuk/base.\(suffix)" : glyph-proc
 				local df : include : DivFrame 1
 				include : df.markSet.capital
@@ -1072,7 +1071,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 
 	do 'Volapuk UE'
 		glyph-block-import Letter-Latin-U : USerifs
-		glyph-block-import Letter-Shared-Shapes : RightwardTailedBar
+		glyph-block-import Letter-Shared-Shapes : RightwardTailedBar FlatEaredStem
 
 		define [UVolBar df top bot stroke cut] : begin
 			local y : StemCutY (bot -- bot) (top -- top) (cut -- [fallback cut ''])
@@ -1126,6 +1125,20 @@ glyph-block Letter-Cyrillic-Ze : begin
 			include : UVolBar df top 0 stroke cut
 			include : slab df top stroke
 
+		define [UToothedFlat df top slab hook ada adb cut extended diag] : glyph-proc
+			local revZe : CyrRevZe OPEN-VERTICAL FLAT-CONNECTION top 0
+				blend -- VolBlend
+				hook -- hook
+				xOverflow -- 0
+				ada -- ada
+				adb -- adb
+				notchToRight -- extended
+				diag -- diag
+			define [object stroke] : revZe.Dim
+			include : revZe.Shape
+			include : with-transform [FlipAround df.middle (top / 2)] : FlatEaredStem df.leftSB df.rightSB top 0 stroke
+			include : slab df top stroke
+
 		define [UToothlessCorner df top slab hook ada adb cut extended diag] : glyph-proc
 			local revZe : CyrRevZe OPEN-VERTICAL SLAB-INWARD top 0
 				blend -- VolBlend
@@ -1159,10 +1172,11 @@ glyph-block Letter-Cyrillic-Ze : begin
 				toothed UToothed
 				tailed UTailed
 				flatBottom UFlatBottom
+				toothedFlat UToothedFlat
 				toothlessCorner UToothlessCorner
 				toothlessRounded UToothlessRounded
 			function [body] : begin
-				if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded') : return : object
+				if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded' || body === 'toothedFlat') : return : object
 					'' ''
 				return : object
 					'' ''
@@ -1183,10 +1197,11 @@ glyph-block Letter-Cyrillic-Ze : begin
 				toothed UToothed
 				tailed UTailed
 				flatBottom UFlatBottom
+				toothedFlat UToothedFlat
 				toothlessCorner UToothlessCorner
 				toothlessRounded UToothlessRounded
 			function [body] : begin
-				if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded') : return : object
+				if (body === 'tailed' || body === 'toothlessCorner' || body === 'toothlessRounded' || body === 'toothedFlat') : return : object
 					'' ''
 					topCut 'topCut'
 				return : object

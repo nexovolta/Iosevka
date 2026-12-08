@@ -10,7 +10,7 @@ glyph-block Letter-Latin-Lower-A : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Letter-Shared : CreateAccentedComposition CreateMultiAccentedComposition CreateTurnedLetter
 	glyph-block-import Letter-Shared-Shapes : SerifFrame OBarRight OBarLeft ArcStartSerif SerifedArcEnd EtBowlCurves
-	glyph-block-import Letter-Shared-Shapes : RightwardTailedBar LeftwardTailedBar RetroflexHook
+	glyph-block-import Letter-Shared-Shapes : RightwardTailedBar LeftwardTailedBar RetroflexHook FlatEaredStem FlatToothedLeftStem
 	glyph-block-import Letter-Shared-Shapes : InwardSlabArcStart StemCutY ApplyDiagCut
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHook CutArcTerminal DeltaCutStart VerticalCutExtension
 	glyph-block-import Letter-Latin-Wynn : WynnBowl
@@ -189,6 +189,13 @@ glyph-block Letter-Latin-Lower-A : begin
 			FlatBottomSerifless df hookStyle _sw cut diag _barTop
 			begin [SerifFrame.fromDf df XH 0 (swRef -- [fallback _sw : Sw df]) (swSerif -- df.mvs)].rb.outer
 
+		export : define [ToothedFlat df hookStyle _sw cut diag _barTop] : union
+			intersection
+				HookAndBar df hookStyle 0 _sw
+				MaskAbove ([fallback _sw : Sw df] + 0.25 * XH - TINY)
+			Arc df 1 0 _sw nothing nothing diag _barTop
+			with-transform [FlipAround df.middle (XH / 2)] : FlatEaredStem df.leftSB df.rightSB XH 0 [fallback _sw : Sw df]
+
 		export : define [ToothlessCorner df hookStyle _sw cut diag _barTop] : union
 			HookAndBar df hookStyle DToothlessRise _sw
 			Arc df 1 DToothlessRise _sw nothing nothing diag _barTop
@@ -200,6 +207,7 @@ glyph-block Letter-Latin-Lower-A : begin
 		export : define [Mask shapeFn df _sw diag] : match shapeFn
 			[Just FlatBottomSerifless] : ArcMask df 1 0 _sw nothing nothing diag
 			[Just FlatBottomSerifed] : ArcMask df 1 0 _sw nothing nothing diag
+			[Just ToothedFlat] : ArcMask df 1 0 _sw nothing nothing diag
 			[Just ToothlessCorner] : ArcMask df 1 DToothlessRise _sw nothing nothing diag
 			[Just ToothlessRounded] : ArcMask df 2 [SmoothA df] _sw nothing nothing diag
 			__ : ArcMask df 0 0 _sw nothing nothing diag
@@ -337,6 +345,13 @@ glyph-block Letter-Latin-Lower-A : begin
 			FlatBottomSerifless df hookStyle _sw cut diag
 			begin [SerifFrame.fromDf df XH 0 (swRef -- [fallback _sw : Sw df]) (swSerif -- df.mvs)].lb.outer
 
+		export : define [ToothedFlat df hookStyle _sw cut diag] : union
+			intersection
+				HookAndBar df hookStyle 0 _sw
+				MaskAbove ([fallback _sw : Sw df] + 0.25 * XH - TINY)
+			Arc df 1 0 _sw nothing diag
+			FlatToothedLeftStem df.leftSB df.rightSB XH [fallback _sw : Sw df]
+
 		export : define [ToothlessCorner df hookStyle _sw cut diag] : union
 			HookAndBar df hookStyle DToothlessRise _sw
 			Arc df 1 DToothlessRise _sw nothing diag
@@ -348,6 +363,7 @@ glyph-block Letter-Latin-Lower-A : begin
 		export : define [Mask shapeFn df _sw diag] : match shapeFn
 			[Just FlatBottomSerifless] : ArcMask df 1 0 _sw nothing diag
 			[Just FlatBottomSerifed] : ArcMask df 1 0 _sw nothing diag
+			[Just ToothedFlat] : ArcMask df 1 0 _sw nothing diag
 			[Just ToothlessCorner] : ArcMask df 1 DToothlessRise _sw nothing diag
 			[Just ToothlessRounded] : ArcMask df 2 [SmoothB df] _sw nothing diag
 			__ : ArcMask df 0 0 _sw nothing diag
@@ -373,6 +389,7 @@ glyph-block Letter-Latin-Lower-A : begin
 				tailed {DoubleStorey.Tailed RevDoubleStorey.Tailed (RightSB + SideJut)}
 				flatBottomSerifless {DoubleStorey.FlatBottomSerifless RevDoubleStorey.FlatBottomSerifless RightSB}
 				flatBottomSerifed {DoubleStorey.FlatBottomSerifed RevDoubleStorey.FlatBottomSerifed (RightSB + SideJut)}
+				toothedFlat {DoubleStorey.ToothedFlat RevDoubleStorey.ToothedFlat RightSB}
 				toothlessCorner {DoubleStorey.ToothlessCorner RevDoubleStorey.ToothlessCorner null}
 				toothlessRounded {DoubleStorey.ToothlessRounded RevDoubleStorey.ToothlessRounded null}
 
@@ -398,7 +415,12 @@ glyph-block Letter-Latin-Lower-A : begin
 			__ : if (cut === 'bottomCut') HalfStroke 0
 		local barRight : df.rightSB + 0.1 * df.width
 		include : union
-			DoubleStorey.HookAndBar df HOOK-HALF stemBottom sw
+			if (body === DoubleStorey.ToothedFlat)
+				intersection [DoubleStorey.HookAndBar df HOOK-HALF 0 sw] [MaskAbove (sw + 0.25 * XH - TINY)]
+				DoubleStorey.HookAndBar df HOOK-HALF stemBottom sw
+			if (body === DoubleStorey.ToothedFlat)
+				with-transform [FlipAround df.middle (XH / 2)] : FlatEaredStem df.leftSB df.rightSB XH 0 sw
+				no-shape
 			if (body === DoubleStorey.Tailed)
 				RightwardTailedBar df.rightSB 0 (XH - [DoubleStorey.SmoothB df]) sw
 				no-shape
@@ -418,6 +440,10 @@ glyph-block Letter-Latin-Lower-A : begin
 						flat [Arch.adjust-x.bot df.middle (sw -- sw)] 0
 						curl (df.rightSB - TINY) 0 [heading Rightward]
 					[Just DoubleStorey.FlatBottomSerifed] : list
+						arcvh
+						flat [Arch.adjust-x.bot df.middle (sw -- sw)] 0
+						curl (df.rightSB - TINY) 0 [heading Rightward]
+					[Just DoubleStorey.ToothedFlat] : list
 						arcvh
 						flat [Arch.adjust-x.bot df.middle (sw -- sw)] 0
 						curl (df.rightSB - TINY) 0 [heading Rightward]
@@ -611,25 +637,22 @@ glyph-block Letter-Latin-Lower-A : begin
 
 	glyph-block-export SingleStorey
 	define SingleStorey : namespace
+		define [isToothedFlat bar] : bar === ToothedFlatBar || bar === ToothedFlatTopSerifedBar
 		export : define [FullBarBody df top bar cut _sw _ada _adb] : glyph-proc
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarRight.shape
-				top -- top
-				left -- df.leftSB
-				right -- df.rightSB
-				sw -- sw
-				fine -- (ShoulderFine * (sw / Stroke))
-				ada -- ada
-				adb -- adb
+			if [isToothedFlat bar]
+				include : OBarRight.toothlessCorner (top -- top) (left -- df.leftSB) (right -- df.rightSB) (sw -- sw) (fine -- [ShoulderFine * (sw / Stroke)]) (ada -- ada) (adb -- adb) (rise -- 0)
+				include : OBarRight.shape (top -- top) (left -- df.leftSB) (right -- df.rightSB) (sw -- sw) (fine -- [ShoulderFine * (sw / Stroke)]) (ada -- ada) (adb -- adb)
 			include : bar df top sw cut
 			include : ApplyDiagCut (cut -- cut) (side -- 'r') (x -- df.rightSB) (bot -- 0) (top -- top) (sw -- sw)
 		export : define [FlatTopBody df top bar cut _sw _ada _adb] : glyph-proc
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarRight.earlessCorner
+			local makeBowl : if [isToothedFlat bar] OBarRight.earlessCornerFlat OBarRight.earlessCorner
+			include : makeBowl
 				top -- top
 				left -- df.leftSB
 				right -- df.rightSB
@@ -644,7 +667,8 @@ glyph-block Letter-Latin-Lower-A : begin
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarRight.earlessCorner
+			local makeBowl : if [isToothedFlat bar] OBarRight.earlessCornerFlat OBarRight.earlessCorner
+			include : makeBowl
 				top -- top
 				left -- df.leftSB
 				right -- df.rightSB
@@ -658,7 +682,8 @@ glyph-block Letter-Latin-Lower-A : begin
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarRight.earlessRounded
+			local makeBowl : if [isToothedFlat bar] OBarRight.earlessRoundedFlat OBarRight.earlessRounded
+			include : makeBowl
 				top -- top
 				left -- df.leftSB
 				right -- df.rightSB
@@ -674,6 +699,27 @@ glyph-block Letter-Latin-Lower-A : begin
 			local y : StemCutY (bot -- 0) (top -- top) (cut -- cut)
 			set-base-anchor 'trailing' df.rightSB 0
 			include : VBar.r df.rightSB y.bot y.top _sw
+		export : define [ToothedFlatBar df top sw cut] : glyph-proc
+			local y : StemCutY (bot -- 0) (top -- top) (cut -- cut)
+			set-base-anchor 'trailing' df.rightSB 0
+			include : with-transform [FlipAround df.middle (y.top / 2)] : FlatEaredStem df.leftSB df.rightSB y.top 0 sw
+		export : define [ToothedFlatTopSerifedBar df top sw cut] : glyph-proc
+			include : ToothedFlatBar df top sw cut
+			local sf : SerifFrame.fromDf df top 0 (swRef -- sw)
+			include sf.rt.outer
+		export : define [FlatEaredBody df top bar cut _sw _ada _adb] : glyph-proc
+			local sw : fallback _sw df.mvs
+			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
+			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
+			local taper : Math.min [HSwToV : 0.35 * sw] [Math.max 0 : 0.3 * (df.rightSB - df.leftSB - [HSwToV : 2 * sw])]
+			local yJoin : Math.max TINY : top - sw - 0.25 * top
+			local makeBowl : if (bar === ToothedFlatBar) OBarRight.earlessCornerFlat OBarRight.earlessCorner
+			include : makeBowl (top -- top) (left -- df.leftSB) (right -- df.rightSB) (sw -- sw) (fine -- [ShoulderFine * (sw / Stroke)]) (ada -- ada) (adb -- adb) (rise -- 0)
+			include : intersection [bar df top sw cut] [MaskBelow : yJoin + TINY]
+			include : dispiro
+				flat df.rightSB [Math.max 0 : yJoin - TINY] [widths.lhs.heading sw Upward]
+				curl df.rightSB yJoin [heading Upward]
+				flat (df.rightSB - taper) (top - sw + TINY) [heading Upward]
 		export : define [BottomSerifedBar df top _sw cut] : glyph-proc
 			include : SeriflessBar df top _sw cut
 			local sf : SerifFrame.fromDf df top 0 (swRef -- _sw)
@@ -692,25 +738,22 @@ glyph-block Letter-Latin-Lower-A : begin
 			include sf.rt.outer
 
 	define RevSingleStorey : namespace
+		define [isToothedFlat bar] : bar === ToothedFlatBar || bar === ToothedFlatTopSerifedBar
 		export : define [FullBarBody df top bar cut _sw _ada _adb] : glyph-proc
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarLeft.shape
-				top -- top
-				left -- df.leftSB
-				right -- df.rightSB
-				sw -- sw
-				fine -- (ShoulderFine * (sw / Stroke))
-				ada -- ada
-				adb -- adb
+			if [isToothedFlat bar]
+				include : OBarLeft.toothlessCorner (top -- top) (left -- df.leftSB) (right -- df.rightSB) (sw -- sw) (fine -- [ShoulderFine * (sw / Stroke)]) (ada -- ada) (adb -- adb) (rise -- 0)
+				include : OBarLeft.shape (top -- top) (left -- df.leftSB) (right -- df.rightSB) (sw -- sw) (fine -- [ShoulderFine * (sw / Stroke)]) (ada -- ada) (adb -- adb)
 			include : bar df top sw cut
 			include : ApplyDiagCut (cut -- cut) (side -- 'l') (x -- df.leftSB) (bot -- 0) (top -- top) (sw -- sw)
 		export : define [FlatTopBody df top bar cut _sw _ada _adb] : glyph-proc
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarLeft.earlessCorner
+			local makeBowl : if [isToothedFlat bar] OBarLeft.earlessCornerFlat OBarLeft.earlessCorner
+			include : makeBowl
 				top -- top
 				left -- df.leftSB
 				right -- df.rightSB
@@ -725,7 +768,8 @@ glyph-block Letter-Latin-Lower-A : begin
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarLeft.earlessCorner
+			local makeBowl : if [isToothedFlat bar] OBarLeft.earlessCornerFlat OBarLeft.earlessCorner
+			include : makeBowl
 				top -- top
 				left -- df.leftSB
 				right -- df.rightSB
@@ -739,7 +783,8 @@ glyph-block Letter-Latin-Lower-A : begin
 			local sw : fallback _sw df.mvs
 			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
 			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
-			include : OBarLeft.earlessRounded
+			local makeBowl : if [isToothedFlat bar] OBarLeft.earlessRoundedFlat OBarLeft.earlessRounded
+			include : makeBowl
 				top -- top
 				left -- df.leftSB
 				right -- df.rightSB
@@ -754,6 +799,22 @@ glyph-block Letter-Latin-Lower-A : begin
 		export : define [SeriflessBar df top _sw cut] : glyph-proc
 			local y : StemCutY (bot -- 0) (top -- top) (cut -- cut)
 			include : VBar.l df.leftSB y.bot y.top _sw
+		export : define [ToothedFlatBar df top sw cut] : glyph-proc
+			local y : StemCutY (bot -- 0) (top -- top) (cut -- cut)
+			include : FlatToothedLeftStem df.leftSB df.rightSB y.top sw
+		export : define [ToothedFlatTopSerifedBar df top sw cut] : glyph-proc
+			include : ToothedFlatBar df top sw cut
+			local sf : SerifFrame.fromDf df top 0 (swRef -- sw)
+			include sf.lt.outer
+		export : define [FlatEaredBody df top bar cut _sw _ada _adb] : glyph-proc
+			local sw : fallback _sw df.mvs
+			local ada : fallback _ada : df.archDepthAOf SmallArchDepth sw
+			local adb : fallback _adb : df.archDepthBOf SmallArchDepth sw
+			local yJoin : Math.max TINY : top - sw - 0.25 * top
+			local makeBowl : if (bar === ToothedFlatBar) OBarLeft.earlessCornerFlat OBarLeft.earlessCorner
+			include : makeBowl (top -- top) (left -- df.leftSB) (right -- df.rightSB) (sw -- sw) (fine -- [ShoulderFine * (sw / Stroke)]) (ada -- ada) (adb -- adb) (rise -- 0)
+			include : intersection [bar df top sw cut] [MaskBelow : yJoin + TINY]
+			include : FlatEaredStem df.leftSB df.rightSB top [Math.max 0 : yJoin - TINY] sw
 		export : define [BottomSerifedBar df top _sw cut] : glyph-proc
 			include : SeriflessBar df top _sw cut
 			local sf : SerifFrame.fromDf df top 0 (swRef -- _sw)
@@ -775,10 +836,11 @@ glyph-block Letter-Latin-Lower-A : begin
 		object # ear
 			singleStorey {SingleStorey.FullBarBody RevSingleStorey.FullBarBody}
 			singleStoreyFlatTop {SingleStorey.FlatTopBody RevSingleStorey.FlatTopBody}
+			singleStoreyFlatEared {SingleStorey.FlatEaredBody RevSingleStorey.FlatEaredBody}
 			singleStoreyEarlessCorner {SingleStorey.EarlessCornerBody RevSingleStorey.EarlessCornerBody}
 			singleStoreyEarlessRounded {SingleStorey.EarlessRoundedBody RevSingleStorey.EarlessRoundedBody}
 		function [ear] : begin
-			if (ear === 'singleStoreyEarlessCorner' || ear === 'singleStoreyEarlessRounded') : return : object
+			if (ear === 'singleStoreyEarlessCorner' || ear === 'singleStoreyEarlessRounded' || ear === 'singleStoreyFlatEared') : return : object
 				'' ''
 				bottomCut 'bottomCut'
 			return : object
@@ -792,12 +854,20 @@ glyph-block Letter-Latin-Lower-A : begin
 				serifless {SingleStorey.SeriflessBar RevSingleStorey.SeriflessBar}
 				serifed {SingleStorey.BottomSerifedBar RevSingleStorey.BottomSerifedBar}
 				tailed {SingleStorey.TailedBar RevSingleStorey.TailedBar}
+				toothedFlat {SingleStorey.ToothedFlatBar RevSingleStorey.ToothedFlatBar}
+			if (ear === 'singleStoreyFlatEared') : return : object
+				serifless {SingleStorey.SeriflessBar RevSingleStorey.SeriflessBar}
+				serifed {SingleStorey.BottomSerifedBar RevSingleStorey.BottomSerifedBar}
+				tailed {SingleStorey.TailedBar RevSingleStorey.TailedBar}
+				toothedFlat {SingleStorey.ToothedFlatBar RevSingleStorey.ToothedFlatBar}
 			return : object
 				serifless {SingleStorey.SeriflessBar RevSingleStorey.SeriflessBar}
 				serifed {SingleStorey.BottomSerifedBar RevSingleStorey.BottomSerifedBar}
 				doubleSerifed {SingleStorey.DoubleSerifedBar RevSingleStorey.DoubleSerifedBar}
 				tailed {SingleStorey.TailedBar RevSingleStorey.TailedBar}
 				tailedSerifed {SingleStorey.TailedSerifedBar RevSingleStorey.TailedSerifedBar}
+				toothedFlat {SingleStorey.ToothedFlatBar RevSingleStorey.ToothedFlatBar}
+				toothedFlatTopSerifed {SingleStorey.ToothedFlatTopSerifedBar RevSingleStorey.ToothedFlatTopSerifedBar}
 
 	foreach {suffix {{body revBody} cut {bar revBar}}} [Object.entries SingleStoreyConfig] : do
 		if (!para.isItalic) : create-glyph "aSwash.phonotypic.\(suffix)" : PhonotypicASwash HOOK-SLAB-NONE true
@@ -833,6 +903,7 @@ glyph-block Letter-Latin-Lower-A : begin
 					local swashBody DoubleStorey.Serifless
 					if (bar === SingleStorey.TailedBar || bar === SingleStorey.TailedSerifedBar) : set swashBody DoubleStorey.Tailed
 					if (bar === SingleStorey.BottomSerifedBar || bar === SingleStorey.DoubleSerifedBar) : set swashBody DoubleStorey.Serifed
+					if (bar === SingleStorey.ToothedFlatBar || bar === SingleStorey.ToothedFlatTopSerifedBar) : set swashBody DoubleStorey.ToothedFlat
 					include : ItalicSwash df swashBody [if (cut === 'bottomCut') cut '']
 				else : begin
 					local baseSuffix : if (bar === SingleStorey.TailedBar || bar === SingleStorey.TailedSerifedBar) [suffix.replace [if (bar === SingleStorey.TailedBar) 'Tailed' 'TailedSerifed'] 'Serifless'] suffix
