@@ -470,6 +470,9 @@ glyph-block Letter-Latin-Lower-I : begin
 			if (Body !== ILBody.PhoneticLeft) : include : CenterInkInFrame df
 
 		local ieSuffix : fallback para.variantSelector.dotlessi 'serifless'
+		local oiSuffix ieSuffix
+		foreach {topSuffix topConfig} [Object.entries ILTopStageConfig] : begin
+			if (topConfig.1 && [ieSuffix.startsWith topSuffix]) : set oiSuffix : ieSuffix.replace topSuffix 'topSerifless'
 		if (suffix === ieSuffix) : create-glyph 'ie/i' : glyph-proc
 			local df : DivFrame para.advanceScaleM 3
 			local subDf : df.slice 3 1
@@ -486,7 +489,7 @@ glyph-block Letter-Latin-Lower-I : begin
 				Serifs subDf XH 0 xMiddle ieSw
 				intersection [Serifs subDf XH 0 xMiddle ieSw] : Rect VERY-FAR (-VERY-FAR) (xMiddle - 0.15 * df.width) (xMiddle + 0.15 * df.width)
 
-		if (suffix === ieSuffix) : create-glyph 'oi/i' : glyph-proc
+		if (suffix === oiSuffix) : create-glyph 'oi/i' : glyph-proc
 			local df : DivFrame para.advanceScaleM 3
 			local subI : df.slice 3 1
 			set-width 0
@@ -497,15 +500,12 @@ glyph-block Letter-Latin-Lower-I : begin
 			local oDf : DivFrame [Math.min ((df.width - oiGap) / Width) (0.75 * df.adws)] 2
 			local shift : df.width - subI.width
 			local compactBase : !para.isQuasiProportional && (Body === ILBody.Serifed || [suffix.endsWith 'BottomBaseSerifed'])
-			local doubleTail : if (stageTopTail && stageBottomTail) stageBottomTail [DoubleTailKindOf Body]
+			local doubleTail : DoubleTailKindOf Body
 			include : with-transform [ApparentTranslate shift 0] : glyph-proc
 				include : if doubleTail
 					[ILBody.CasualTailBody doubleTail] subI XH 0 xMiddle oiSw (!para.isQuasiProportional)
 					Body subI XH 0 xMiddle oiSw (!para.isQuasiProportional)
 				include : Serifs subI XH 0 xMiddle oiSw
-				eject-contour 'serifLT'
-				eject-contour 'serifRT'
-				eject-contour 'serifMT'
 				if compactBase : begin
 					eject-contour 'serifMB'
 					include : HSerif.mb xMiddle 0 [Math.min (0.15 * df.width) [ILJut.Center subI XH 0 xMiddle oiSw]]
