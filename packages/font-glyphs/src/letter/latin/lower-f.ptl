@@ -60,6 +60,14 @@ glyph-block Letter-Latin-Lower-F : begin
 	define [SetPalatalHookPos barLeft] : glyph-proc
 		set-base-anchor 'palatalHookPos' (barLeft + [HSwToV Stroke] + [PalatalHook.adviceGap Stroke]) 0
 
+	define [IncludeFBottomSerif shape barLeft y] : glyph-proc
+		if y
+		: then : begin
+			local stemRight : barLeft + [HSwToV Stroke]
+			include : intersection shape [MaskLeft stemRight]
+			include : tagged 'fExtendedSerifRight' : intersection shape [MaskRight stemRight]
+		: else : include shape
+
 	define [SmallFBottomSerif df sym barLeft _y] : glyph-proc
 		local y : fallback _y 0
 		local l : [mix df.leftSB df.rightSB 0.020] + SerifShiftS
@@ -69,17 +77,18 @@ glyph-block Letter-Latin-Lower-F : begin
 				local jut : Math.max MidJutCenter : mix [HSwToV HalfStroke] LongJut df.adws
 				xStem + jut + SerifShiftS
 			__ : [mix df.leftSB df.rightSB 0.875] + SerifShiftS
-		include : dispiro
+		local shape : dispiro
 			widths.lhs
 			flat l y
 			curl r y
+		include : IncludeFBottomSerif shape barLeft y
 		if (!y) : set-base-anchor 'palatalHookPos' r y
 
 	define [NarrowBottomSerif df sym barLeft _y] : glyph-proc
 		local y : fallback _y 0
 		local xStem : if (sym === SYM-LEFT) (barLeft + [HSwToV HalfStroke]) df.middle
 		local jut : Math.max MidJutCenter : mix [HSwToV HalfStroke] LongJut df.adws
-		include : HSerif.mb xStem y jut
+		include : IncludeFBottomSerif [HSerif.mb xStem y jut] barLeft y
 		if (!y) : set-base-anchor 'palatalHookPos' (xStem + jut + SerifShiftS) y
 
 	define [StdFShapeT sink df offset barleft sw _hookExtra] : sink
@@ -353,6 +362,7 @@ glyph-block Letter-Latin-Lower-F : begin
 				local s : baseSuffix.slice 11
 				set baseSuffix : [s.0.toLowerCase] + [s.slice 1]
 			include [refer-glyph "f.\(baseSuffix)"] AS_BASE ALSO_METRICS
+			if (ch === CH-EXTENSION-SERIF) : eject-contour 'fExtendedSerifRight'
 			local attach : currentGlyph.gizmo.unapply currentGlyph.baseAnchors.overlay
 			local pos : currentGlyph.gizmo.unapplyIfPresent currentGlyph.baseAnchors.palatalHookPos
 			local mask : currentGlyph.gizmo.unapplyIfPresent currentGlyph.baseAnchors.palatalHookMask
