@@ -130,11 +130,44 @@ test("phonetic t crossbar stops at standard and phonotypic theta outlines", () =
 		for (const glyph of [original, phonotypic]) {
 			const refs = glyph.geometry.toReferences();
 			assert.equal(refs.length, 2);
-			for (const fraction of [0.1, 0.2, 0.3]) {
+			for (const fraction of [0.1, 0.3, 0.5, 0.7, 0.9]) {
 				const y = para.xHeight - fraction * para.stroke;
 				const left = crossings(refs[0].glyph, y);
 				const right = crossings(refs[1].glyph, y);
 				const label = `${spacing} ${slope} ${weight} ${theta} ${glyph.identifier}`;
+				assert.ok(left.length && right.length >= 2, label);
+				const gap = right[0] + refs[1].x - left[left.length - 1] - refs[0].x;
+				assert.ok(Math.abs(gap) < 3, `${label}: gap/overlap ${gap}`);
+			}
+		}
+	}
+});
+
+test("phonetic ts and tc crossbars stop at the right-hand outline", () => {
+	const ids = [0x2a6, 0x2a8, 0xab67, 0x1df38, 0x107ac, 0x107ab, 0x107ad];
+	const filter = {
+		blockIsNeeded: id => ["Letter-Latin-Lower-T", "Letter-Latin-S", "Letter-Latin-C", "Autobuild-Pnonetic-Ligatures", "Mark-Overlay"].includes(id),
+		glyphIsNeeded: id => ids.some(cp => id.startsWith(`phonetic2{${cp}}`) || id.startsWith(`phoneticSuperscript{${cp}}`)) ||
+			/^(?:antiSlashOver|barOver|t(?:$|\/|\.)|s(?:$|\/|\.|RTail|PalatalHook)|c(?:$|\/|\.|CurlyTail)|\.phonetic-ligature-)/.test(id),
+	};
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) for (const design of [
+		{ s: "top-rounded-bottom-rounded", c: "serifless" },
+		{ s: "straight-neck-top-flat-hooked-bottom-rounded", c: "corner-hooked" },
+	]) {
+		const para = parameters(spacing, slope, weight, design);
+		const store = buildGlyphs(para, filter, true).glyphStore;
+		for (const cp of ids) {
+			const glyph = store.queryByUnicodeEnsured(cp);
+			const refs = glyph.geometry.toReferences();
+			assert.equal(refs.length, 2);
+			const superscript = cp >= 0x10700 && cp <= 0x107ff;
+			const scale = superscript ? 0.7 : 1;
+			const top = superscript ? 0.7 * para.xHeight + 0.3 * para.cap + para.accentStackOffset / 2 : para.xHeight;
+			for (const fraction of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+				const y = top - fraction * para.stroke * scale;
+				const left = crossings(refs[0].glyph, y);
+				const right = crossings(refs[1].glyph, y);
+				const label = `${spacing} ${slope} ${weight} ${JSON.stringify(design)} U+${cp.toString(16)}`;
 				assert.ok(left.length && right.length >= 2, label);
 				const gap = right[0] + refs[1].x - left[left.length - 1] - refs[0].x;
 				assert.ok(Math.abs(gap) < 3, `${label}: gap/overlap ${gap}`);

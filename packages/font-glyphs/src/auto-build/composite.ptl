@@ -4,6 +4,7 @@ $$include '../meta/macros.ptl'
 import [mix linreg clamp fallback] from '@iosevka/util'
 import [getGrMesh AnyCv AnyCvOrCherryPicking CvDecompose Joining hashCv IsCompositeOrLigature NLDAcuteVariant HBSCaronVariant LocalizedForm] from '@iosevka/glyph/relation'
 import [hashGeometry] from '@iosevka/geometry'
+import [BezToContoursSink] from '@iosevka/geometry/curve-util'
 import [Transform] from '@iosevka/geometry/transform'
 extern Map
 extern Set
@@ -1716,8 +1717,64 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 				include : tfm adws
 			return gni
 
-		define [LigaturePartImpl thinFont compress markDist maskPos thetaMask thetaOffset] : lambda [gidPart] : begin
-			define gni : '.phonetic-ligature-part.' + gidPart + '@' + [{prefix compress markDist maskPos thetaMask thetaOffset}.join '/']
+		define [SweepArcRight source arc t0 t1] : glyph-proc
+			local p0 : arc.eval t0
+			local p1 : arc.eval t1
+			local v0 : arc.derivative t0
+			local v1 : arc.derivative t1
+			local dt : (t1 - t0) / 3
+			local a : source.gizmo.unapply p0
+			local b : source.gizmo.unapply : object [x (p0.x + dt * v0.x)] [y (p0.y + dt * v0.y)]
+			local c : source.gizmo.unapply : object [x (p1.x - dt * v1.x)] [y (p1.y - dt * v1.y)]
+			local d : source.gizmo.unapply p1
+			local far : 4 * Width
+			local cs : new BezToContoursSink currentGlyph.gizmo
+			cs.moveTo a.x a.y
+			cs.cubicTo b.x b.y c.x c.y d.x d.y
+			cs.lineTo (d.x + far) d.y
+			cs.cubicTo (c.x + far) c.y (b.x + far) b.y (a.x + far) a.y
+			cs.lineTo a.x a.y
+			cs.endShape
+			currentGlyph.includeContours cs.contours
+
+		# Sweep each y-monotonic outline segment rightward to clip at the first contact.
+		define [RightOutlineMask thinFont rightPart offset bottom] : begin
+			local source : new-glyph : intersection
+				with-transform [ApparentTranslate (offset + 0.5) 0] : thinFont.queryByNameEnsured rightPart
+				MaskAbove bottom
+				MaskBelow XH
+			local shadows {}
+			foreach contour [items-of : source.geometry.toBezArcs] : foreach arc [items-of contour] : begin
+				local a : source.gizmo.unapply arc.a
+				local b : source.gizmo.unapply arc.b
+				local c : source.gizmo.unapply arc.c
+				local d : source.gizmo.unapply arc.d
+				local qa : -a.y + 3 * b.y - 3 * c.y + d.y
+				local qb : 2 * (a.y - 2 * b.y + c.y)
+				local qc : b.y - a.y
+				local cuts {0 1}
+				define [AddCut t] : if (t > 0.000001 && t < 0.999999) : cuts.push t
+				if ([Math.abs qa] < 1e-10)
+					then : if ([Math.abs qb] >= 1e-10) : AddCut ((-qc) / qb)
+					else : begin
+						local discriminant : qb * qb - 4 * qa * qc
+						if (discriminant > 0) : begin
+							local root : Math.sqrt discriminant
+							AddCut ((-qb - root) / (2 * qa))
+							AddCut ((-qb + root) / (2 * qa))
+				cuts.sort : lambda [x y] : x - y
+				foreach i [range 0 (cuts.length - 1)] : begin
+					local t0 cuts.(i)
+					local t1 cuts.(i + 1)
+					if (t1 - t0 > 0.000001) : begin
+						local p0 : source.gizmo.unapply : arc.eval t0
+						local p1 : source.gizmo.unapply : arc.eval t1
+						if ([Math.abs (p0.y - p1.y)] > 0.0001) : shadows.push : SweepArcRight source arc t0 t1
+			if (!shadows.length) : throw : new Error "Cannot construct phonetic join mask for \(rightPart)"
+			return : union.apply null shadows
+
+		define [LigaturePartImpl thinFont compress markDist maskPos thetaMask thetaOffset rightPart] : lambda [gidPart] : begin
+			define gni : '.phonetic-ligature-part.' + gidPart + '@' + [{prefix compress markDist maskPos thetaMask thetaOffset rightPart}.join '/']
 			if [query-glyph gni] : return gni
 			create-glyph gni : glyph-proc
 				set-width 0
@@ -1732,6 +1789,12 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 							with-transform [ApparentTranslate thetaOffset 0] : thinFont.queryByNameEnsured thetaMask
 							MaskAbove bottom.y
 							MaskBelow XH
+					: else : no-shape
+					if rightPart
+					: then : begin
+						local tSource : thinFont.queryByNameEnsured gidPart
+						local bottom : tSource.gizmo.unapply tSource.baseAnchors.phoneticBarBottom
+						RightOutlineMask thinFont rightPart thetaOffset bottom.y
 					: else : no-shape
 				include : Ungizmo
 				include : Scale compress 1
@@ -1775,8 +1838,9 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 						include [refer-glyph component]
 					: else : begin
 						local thetaMask : if (i === 0 && (unicode === 0x1DF24 || components.1 === 'grek/theta.phonotypic')) [if (components.1 === 'grek/theta.phonotypic') 'grek/theta/phonotypicMask' 'grek/theta/phoneticMask'] nothing
+						local rightPart : if (i === 0 && (unicode === 0x02A6 || unicode === 0x02A8 || unicode === 0xAB67 || unicode === 0x1DF38 || unicode === 0x107AC || unicode === 0x107AB || unicode === 0x107AD)) components.1 nothing
 						local part : EnsureComponentGlyphT component
-							LigaturePartImpl thinFont compress componentAdvance maskPos thetaMask (dfgs.0.advanceWidth - kern)
+							LigaturePartImpl thinFont compress componentAdvance maskPos thetaMask (dfgs.0.advanceWidth - kern) rightPart
 						decomposition.push part
 						include [refer-glyph part]
 
