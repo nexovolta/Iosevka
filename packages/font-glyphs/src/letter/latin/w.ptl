@@ -332,16 +332,16 @@ glyph-block Letter-Latin-W : begin
 	define [WSquareBottomImpl df top bodyType slabType midHClass yRight fHook] : glyph-proc
 		local dim : WDim df top bodyType slabType midHClass
 		local sw : WSquareBottomStroke df dim
-		local fine : Math.min [df.adviceStroke 3] : VSwToH ((df.rightSB - df.leftSB) * 0.13)
-		local baseSw : Math.min Stroke : top * 0.22
+		local fine : if para.isQuasiProportional sw : Math.min [df.adviceStroke 3] : VSwToH ((df.rightSB - df.leftSB) * 0.13)
+		local baseSw Stroke
 		local midDefault : WMidHeight df top bodyType MIDH-OTHER
 		local midHeight : match midHClass
-			[Just MIDH-SHORT-STEM] : top * 0.45
+			[Just MIDH-SHORT-STEM] : top * 0.5
 			[Just MIDH-ALMOST-TOP] : Math.max (top - Stroke) ((top + midDefault) / 2)
 			[Just MIDH-TOP] top
 			__ midDefault
-		local xLeft : mix df.leftSB df.rightSB 0.18
-		local xRight : mix df.leftSB df.rightSB 0.82
+		local xLeft : mix df.leftSB df.rightSB [if para.isQuasiProportional 0.16 0.18]
+		local xRight : mix df.leftSB df.rightSB [if para.isQuasiProportional 0.84 0.82]
 		include : union
 			intersection
 				dispiro
@@ -361,7 +361,13 @@ glyph-block Letter-Latin-W : begin
 				MaskBelow yRight
 			HBar.b xLeft xRight 0 baseSw
 			VBar.m df.middle 0 midHeight fine
-		include : WSerifs df top FORM-CURLY slabType dim sw
+		local sf : SerifFrame top 0 df.leftSB df.rightSB (hSplit -- 3) (swRef -- sw)
+		include : match slabType
+			[Just SERIFS-ALL] : composite-proc sf.lt.full sf.rt.full
+			[Just SERIFS-MOTION] sf.lt.outer
+			[Just SERIFS-TOP-RIGHT-MOTION] sf.rt.inner
+			[Just SERIFS-BILATERAL-MOTION] : composite-proc sf.lt.outer sf.rt.inner
+			__ : glyph-proc
 		if fHook : begin
 			eject-contour 'serifRT'
 			include : VerticalHook.r df.rightSB yRight TailX (-TailY) sw

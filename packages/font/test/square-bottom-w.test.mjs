@@ -59,9 +59,17 @@ function verticalCrossings(glyph, x) {
 test("square-bottom W variants and derivatives build across weights and slopes", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
 		for (const variant of ["square-bottom-flat-serifless", "square-bottom-curly-flat-serifless", "square-bottom-flat-serifed", "square-bottom-curly-flat-motion-serifed"]) {
-			const store = buildGlyphs(parameters(variant, slope, weight), filter).glyphStore;
+			const para = parameters(variant, slope, weight);
+			const store = buildGlyphs(para, filter).glyphStore;
 			for (const cp of [0x57, 0x77, 0x1d21, 0x2c72, 0x2c73, 0x1df3f, 0x2ac, 0x28d, 0x51c, 0x51d, 0x20a9, 0xa7c2, 0xa7c3, 0x1df65]) {
 				assert.ok(glyphPath(store.queryByUnicodeEnsured(cp)), `${slope} ${weight} ${variant} U+${cp.toString(16)}`);
+			}
+			if (variant.endsWith("serifless")) {
+				const glyph = store.queryByUnicodeEnsured(0x1df3f);
+				const inner = crossings(glyph, para.stroke + 2);
+				assert.equal(inner.length, 6, `${slope} ${weight} ${variant} stacked counters=${inner}`);
+				const base = verticalCrossings(glyph, (inner[1] + inner[2]) / 2);
+				assert.ok(base.length >= 2 && Math.abs(base[1] - base[0] - para.stroke) < 0.1, `${slope} ${weight} ${variant} stacked base=${base}`);
 			}
 		}
 	}
@@ -129,18 +137,18 @@ test("square-bottom middle heights and base thickness remain distinct across wei
 				for (const cp of heights.keys()) {
 					const glyph = store.queryByUnicodeEnsured(cp);
 					const mid = verticalCrossings(glyph, glyph.advanceWidth / 2);
-					const base = verticalCrossings(glyph, glyph.advanceWidth * 0.38);
+					const nearBase = crossings(glyph, para.stroke + Math.min(2, para.stroke * 0.1));
+					assert.equal(nearBase.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} near base=${nearBase}`);
+					const base = verticalCrossings(glyph, (nearBase[1] + nearBase[2]) / 2);
 					assert.ok(mid.length >= 2 && base.length >= 2, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}`);
 					heights.get(cp).push(mid.at(-1));
-					assert.ok(base[1] - base[0] >= Math.min(para.stroke * 0.95, mid.at(-1) * 0.21), `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} base=${base}`);
+					assert.ok(Math.abs(base[1] - base[0] - para.stroke) < 0.1, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} base=${base}`);
 					if (center === "flat-top-") {
 						const top = crossings(glyph, mid.at(-1) * 0.9);
 						const minimum = Math.min(para.stroke * 1.14, glyph.advanceWidth * 0.175);
 						assert.equal(top.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top=${top}`);
 						assert.ok(top[1] - top[0] >= minimum && top[5] - top[4] >= minimum, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} stems=${top}`);
 					}
-					const nearBase = crossings(glyph, base[1] + Math.min(2, para.stroke * 0.1));
-					assert.equal(nearBase.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} near base=${nearBase}`);
 					assert.ok(nearBase[2] - nearBase[1] > 0.03 * para.width && nearBase[4] - nearBase[3] > 0.03 * para.width, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} near-base counters=${nearBase}`);
 					const inner = crossings(glyph, Math.max(base[1] + para.stroke * 0.2, para.stroke * 1.8));
 					assert.equal(inner.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} inner=${inner}`);
@@ -149,6 +157,57 @@ test("square-bottom middle heights and base thickness remain distinct across wei
 			}
 			for (const [cp, values] of heights) {
 				assert.ok(values.every((v, i) => !i || v > values[i - 1] + 1), `${spacing} ${slope} ${weight} ${body} U+${cp.toString(16)} heights=${values}`);
+				assert.ok(Math.abs(values[0] - values[3] / 2) < 0.1, `${spacing} ${slope} ${weight} ${body} U+${cp.toString(16)} heights=${values}`);
+			}
+		}
+	}
+});
+
+test("quasi-proportional square-bottom stems match across serif combinations", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+			const refKey = `${body}-flat-top-serifless`;
+			const ref = buildGlyphs(parameters(refKey, slope, weight, "quasi-proportional"), mainFilter).glyphStore;
+			const tops = new Map();
+			for (const cp of [0x57, 0x77, 0x2c72, 0x2c73]) {
+				const glyph = ref.queryByUnicodeEnsured(cp);
+				tops.set(cp, verticalCrossings(glyph, glyph.advanceWidth / 2).at(-1));
+			}
+			for (const center of ["short-stem-", "", "almost-flat-top-", "flat-top-"]) for (const serif of ["serifless", "motion-serifed", "serifed", "top-right-motion-serifed", "bilateral-motion-serifed"]) {
+				const key = `${body}-${center}${serif}`;
+				const para = parameters(key, slope, weight, "quasi-proportional");
+				const store = buildGlyphs(para, mainFilter).glyphStore;
+				for (const cp of [0x57, 0x77, 0x2c72, 0x2c73]) {
+					const glyph = store.queryByUnicodeEnsured(cp);
+					const height = verticalCrossings(glyph, glyph.advanceWidth / 2).at(-1);
+					if (center === "short-stem-") assert.ok(Math.abs(height - tops.get(cp) / 2) < 0.1, `${slope} ${weight} ${key} U+${cp.toString(16)} height=${height}`);
+					for (const [sample, y] of [["base", para.stroke + Math.min(2, para.stroke * 0.1)], ["middle", tops.get(cp) * 0.35]]) {
+						const xs = crossings(glyph, y);
+						assert.equal(xs.length, 6, `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} stems=${xs}`);
+						const widths = [xs[1] - xs[0], xs[3] - xs[2], xs[5] - xs[4]];
+						if (sample === "middle") assert.ok(Math.max(...widths) / Math.min(...widths) < 1.1, `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} widths=${widths}`);
+						assert.ok(xs[2] - xs[1] > 0.03 * para.width && xs[4] - xs[3] > 0.03 * para.width, `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} counters=${xs}`);
+					}
+				}
+			}
+		}
+	}
+});
+
+test("top serifs clear the tall middle stem in both spacings", () => {
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const center of ["almost-flat-top", "flat-top"]) {
+			for (const serif of ["serifless", "motion-serifed", "serifed", "top-right-motion-serifed", "bilateral-motion-serifed"]) {
+				const key = `${body}-${center}-${serif}`;
+				const para = parameters(key, slope, weight, spacing);
+				const store = buildGlyphs(para, mainFilter).glyphStore;
+				for (const cp of [0x57, 0x77]) {
+					const glyph = store.queryByUnicodeEnsured(cp);
+					const height = verticalCrossings(glyph, glyph.advanceWidth / 2).at(-1);
+					const xs = crossings(glyph, height - Math.min(1, para.stroke * 0.05));
+					assert.equal(xs.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top=${xs}`);
+					assert.ok(xs[2] - xs[1] > 0.03 * para.width && xs[4] - xs[3] > 0.03 * para.width, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top clearance=${xs}`);
+				}
 			}
 		}
 	}
