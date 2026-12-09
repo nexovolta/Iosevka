@@ -165,3 +165,16 @@ test("straight numeral necks have horizontal terminal cuts", () => {
 		}
 	}
 });
+
+test("every diagonal-top seven stem reaches the cap height", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["straight", "bend", "curly", "square", "vertical-top", "vertical-bottom"]) {
+			const key = `diagonal-top-${body}-serifless`;
+			const para = parameters("straight-neck-serifless", key, slope, weight);
+			const glyph = buildGlyphs(para, filter).glyphStore.queryByUnicodeEnsured(0x37);
+			const xs = crossings(glyph, para.cap - 1);
+			const x = para.width - para.sb - 0.25 * para.stroke;
+			assert.ok(xs.some((v, i) => i % 2 === 0 && v < x && xs[i + 1] > x), `${slope} ${weight} ${body} x=${x} top=${xs}`);
+		}
+	}
+});

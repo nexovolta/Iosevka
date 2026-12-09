@@ -557,8 +557,8 @@ glyph-block Letter-Cyrillic-Ze : begin
 				include : union [revZe.TresilloShape] [revZe.AutoStartSerifR] [revZe.AutoEndSerifR]
 
 			create-glyph "tresillo.\(suffix)" : glyph-proc
-				include : MarkSet.b
-				local revZe : CyrRevZe slabTop slabBot Ascender 0
+				include : MarkSet.bp
+				local revZe : CyrRevZe slabTop slabBot Ascender Descender
 					hook -- SHook
 					barPos -- 0.55
 					ada -- SmallArchDepthA
@@ -679,27 +679,28 @@ glyph-block Letter-Cyrillic-Ze : begin
 			serifedHook {4}
 			verticalCut {5}
 			diagonalCut {6}
-	define [TresilloFlatShape Shape inset fEzh top serif hook] : glyph-proc
-		local chamfer : Math.min (Stroke * 0.55) (top * 0.07)
+	define [TresilloFlatShape Shape inset fEzh top bot serif hook] : glyph-proc
+		local height : top - bot
+		local chamfer : Math.min (Stroke * 0.9) (height * 0.1)
 		local cornerX : SB + inset * (RightSB - SB)
 		local serifX : if fEzh (RightSB - 0.75 * OX) (RightSB - (OX - O))
-		local {jutTop} : EFVJutLength top 0 0.55 Stroke nothing Hook
-		include : union
+		local {jutTop} : EFVJutLength height 0 0.55 Stroke nothing Hook
+		include : with-transform [ApparentTranslate 0 bot] : union
 			difference
-				with-transform [FlipAround Middle 0 (-1) 1] : Shape top false hook
-				MaskAboveLine cornerX (top - chamfer) (cornerX + [HSwToV chamfer]) top 2
-			if serif [VSerif.dr serifX top [if fEzh jutTop VJut]] [glyph-proc]
+				with-transform [FlipAround Middle 0 (-1) 1] : Shape height false hook
+				MaskAboveLine cornerX (height - chamfer) (cornerX + [HSwToV chamfer]) height 2
+			if serif [VSerif.dr serifX height [if fEzh jutTop VJut]] [glyph-proc]
 	foreach {suffix {{Shape inset fEzh} {serif} {hook}}} [pairs-of TresilloFlatConfig] : begin
 		create-glyph "Tresillo.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			set-base-anchor 'overlay' Middle (CAP * 0.52)
 			set-base-anchor 'strike' Middle (CAP * 0.52)
-			include : TresilloFlatShape Shape inset fEzh CAP serif hook
+			include : TresilloFlatShape Shape inset fEzh CAP 0 serif hook
 		create-glyph "tresillo.\(suffix)" : glyph-proc
-			include : MarkSet.b
-			set-base-anchor 'overlay' Middle (Ascender * 0.55)
-			set-base-anchor 'strike' Middle (Ascender * 0.55)
-			include : TresilloFlatShape Shape inset fEzh Ascender serif hook
+			include : MarkSet.bp
+			set-base-anchor 'overlay' Middle [mix Descender Ascender 0.55]
+			set-base-anchor 'strike' Middle [mix Descender Ascender 0.55]
+			include : TresilloFlatShape Shape inset fEzh Ascender Descender serif hook
 
 	select-variant 'cyrl/Ze' 0x417
 	select-variant 'cyrl/ze' 0x437

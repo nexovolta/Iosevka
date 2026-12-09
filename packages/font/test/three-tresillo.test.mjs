@@ -36,6 +36,17 @@ function crossings(glyph, y) {
 	}
 	return xs.sort((a, b) => a - b);
 }
+function verticalBounds(glyph) {
+	let min = Infinity, max = -Infinity;
+	for (const contour of new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs()) {
+		for (const arc of contour) for (let k = 0; k <= 120; k++) {
+			const y = glyph.gizmo.unapply(arc.eval(k / 120)).y;
+			min = Math.min(min, y);
+			max = Math.max(max, y);
+		}
+	}
+	return [min, max];
+}
 
 test("three and tresillo build for every selector in thin and heavy upright and italic", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 920]) {
@@ -57,6 +68,18 @@ test("tresillo follows independently selected hooks and flat-top constructions",
 		assert.notEqual(path("flat-top-broken"), path("flat-top-broken-alt"));
 		assert.notEqual(path("flat-top-broken-alt"), path("flat-top-broken-alt-serifed"));
 		assert.notEqual(path("flat-top-broken-alt"), path("flat-top-broken-alt-flat-hooked"));
+	}
+});
+
+test("lowercase tresillo spans ascender to descender for each construction", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const variant of ["rounded", "top-flat-hooked-bottom-corner-hooked", "flat-top", "flat-top-broken", "flat-top-broken-alt", "flat-top-broken-alt-serifed-corner-hooked"]) {
+			const para = parameters(variant, slope, weight);
+			const glyph = buildGlyphs(para, filter).glyphStore.queryByUnicodeEnsured(0xa72b);
+			const [bottom, top] = verticalBounds(glyph);
+			assert.ok(bottom <= para.descender + 2 && bottom >= para.descender - 0.06 * para.cap, `${slope} ${weight} ${variant} bottom=${bottom}`);
+			assert.ok(Math.abs(top - para.ascender) < 0.06 * para.cap, `${slope} ${weight} ${variant} top=${top}`);
+		}
 	}
 });
 
@@ -92,11 +115,12 @@ test("flat-top tresillos have a chamfer at the diagonal's upper corner", () => {
 			const store = buildGlyphs(para, filter).glyphStore;
 			for (const [cp, top] of [[0xa72a, para.cap], [0xa72b, para.ascender]]) {
 				const glyph = store.queryByUnicodeEnsured(cp);
-				const chamfer = Math.min(para.stroke * 0.55, top * 0.07);
+				const height = cp === 0xa72b ? top - para.descender : top;
+				const chamfer = Math.min(para.stroke * 0.9, height * 0.1);
 				const upper = crossings(glyph, top - chamfer * 0.1);
 				const lower = crossings(glyph, top - chamfer * 0.9);
 				assert.ok(upper.length && lower.length, `${slope} ${weight} ${variant} U+${cp.toString(16)}`);
-				assert.ok(upper[0] > lower[0] + chamfer * 0.2, `${slope} ${weight} ${variant} U+${cp.toString(16)} upper=${upper[0]} lower=${lower[0]} chamfer=${chamfer}`);
+				assert.ok(upper[0] > lower[0] + chamfer * 0.5, `${slope} ${weight} ${variant} U+${cp.toString(16)} upper=${upper[0]} lower=${lower[0]} chamfer=${chamfer}`);
 			}
 		}
 	}
