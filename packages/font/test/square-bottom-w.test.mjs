@@ -58,7 +58,7 @@ function verticalCrossings(glyph, x) {
 
 test("square-bottom W variants and derivatives build across weights and slopes", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
-		for (const variant of ["square-bottom-flat-serifless", "square-bottom-curly-flat-serifless", "square-bottom-flat-serifed", "square-bottom-curly-flat-motion-serifed"]) {
+		for (const variant of ["square-bottom-serifless", "square-bottom-curly-serifless", "square-bottom-serifed", "square-bottom-curly-motion-serifed"]) {
 			const para = parameters(variant, slope, weight);
 			const store = buildGlyphs(para, filter).glyphStore;
 			for (const cp of [0x57, 0x77, 0x1d21, 0x2c72, 0x2c73, 0x1df3f, 0x2ac, 0x28d, 0x51c, 0x51d, 0x20a9, 0xa7c2, 0xa7c3, 0x1df65]) {
@@ -77,7 +77,7 @@ test("square-bottom W variants and derivatives build across weights and slopes",
 
 test("square bottoms join all strokes without hairline gaps", () => {
 	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
-		for (const variant of ["square-bottom-flat-serifless", "square-bottom-curly-flat-serifless"]) {
+		for (const variant of ["square-bottom-serifless", "square-bottom-curly-serifless"]) {
 			const para = parameters(variant, slope, weight, spacing);
 			const store = buildGlyphs(para, mainFilter).glyphStore;
 			for (const cp of [0x57, 0x77]) {
@@ -93,7 +93,7 @@ test("square bottoms join all strokes without hairline gaps", () => {
 });
 
 test("square-bottom selections remain accessible as live W variants", () => {
-	const para = parameters("square-bottom-flat-serifless", "upright", 420, "term", true);
+	const para = parameters("square-bottom-serifless", "upright", 420, "term", true);
 	const store = buildGlyphs(para, filter).glyphStore;
 	for (const [cp, prime] of [[0x57, "capital-w"], [0x77, "w"], [0x2c72, "capital-w"], [0x2c73, "w"], [0xa7c2, "capital-w"], [0xa7c3, "w"]]) {
 		const glyph = store.queryByUnicodeEnsured(cp);
@@ -104,7 +104,7 @@ test("square-bottom selections remain accessible as live W variants", () => {
 		if ([0x57, 0x77, 0x2c72, 0x2c73].includes(cp)) {
 			const variants = para.variants.primes.get(prime).variants;
 			const cvs = AnyCv.query(glyph);
-			for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
+			for (const body of ["square-bottom", "square-bottom-curly"]) for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
 				const key = `${body}-${center}-serifless`;
 				const cv = cvs.find(gr => gr.tag === tag && gr.rank === variants.get(key).rank);
 				const alt = cv && store.queryByName(cv.get(glyph));
@@ -115,7 +115,7 @@ test("square-bottom selections remain accessible as live W variants", () => {
 });
 
 test("all square-bottom serif options resolve for W and w", () => {
-	for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+	for (const body of ["square-bottom", "square-bottom-curly"]) {
 		for (const serif of ["serifless", "motion-serifed", "serifed", "top-right-motion-serifed", "bilateral-motion-serifed"]) {
 			const key = `${body}-${serif}`;
 			const store = buildGlyphs(parameters(key, "upright", 420), mainFilter).glyphStore;
@@ -128,7 +128,7 @@ test("all square-bottom serif options resolve for W and w", () => {
 
 test("square-bottom middle heights and base thickness remain distinct across weights", () => {
 	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
-		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) {
 			const heights = new Map([[0x57, []], [0x77, []]]);
 			for (const center of ["short-stem-", "", "almost-flat-top-", "flat-top-"]) {
 				const key = `${body}-${center}serifless`;
@@ -165,7 +165,7 @@ test("square-bottom middle heights and base thickness remain distinct across wei
 
 test("quasi-proportional square-bottom stems match across serif combinations", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
-		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) {
 			const refKey = `${body}-flat-top-serifless`;
 			const ref = buildGlyphs(parameters(refKey, slope, weight, "quasi-proportional"), mainFilter).glyphStore;
 			const tops = new Map();
@@ -196,7 +196,7 @@ test("quasi-proportional square-bottom stems match across serif combinations", (
 
 test("top serifs clear the tall middle stem in both spacings", () => {
 	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
-		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const center of ["almost-flat-top", "flat-top"]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) for (const center of ["almost-flat-top", "flat-top"]) {
 			for (const serif of ["serifless", "motion-serifed", "serifed", "top-right-motion-serifed", "bilateral-motion-serifed"]) {
 				const key = `${body}-${center}-${serif}`;
 				const para = parameters(key, slope, weight, spacing);
@@ -214,12 +214,12 @@ test("top serifs clear the tall middle stem in both spacings", () => {
 });
 
 test("new middle-height selectors preserve existing ranks and resolve derivatives", () => {
-	const baseline = parameters("square-bottom-flat-serifless", "upright", 420, "term", true);
+	const baseline = parameters("square-bottom-serifless", "upright", 420, "term", true);
 	for (const [prime, firstRank] of [["capital-w", 116], ["w", 135]]) {
 		const variants = baseline.variants.primes.get(prime).variants;
-		assert.equal(variants.get("square-bottom-flat-serifless").rank, firstRank);
-		assert.equal(variants.get("square-bottom-curly-flat-serifless").rank, firstRank + 5);
-		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+		assert.equal(variants.get("square-bottom-serifless").rank, firstRank);
+		assert.equal(variants.get("square-bottom-curly-serifless").rank, firstRank + 5);
+		for (const body of ["square-bottom", "square-bottom-curly"]) {
 			for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
 				for (const serif of ["serifless", "motion-serifed", "serifed", "top-right-motion-serifed", "bilateral-motion-serifed"]) {
 					assert.ok(variants.has(`${body}-${center}-${serif}`), `${prime} ${body}-${center}-${serif}`);
@@ -227,13 +227,13 @@ test("new middle-height selectors preserve existing ranks and resolve derivative
 			}
 		}
 	}
-	for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
+	for (const body of ["square-bottom", "square-bottom-curly"]) for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
 		const key = `${body}-${center}-serifed`;
 		const store = buildGlyphs(parameters(key, "italic", 920), filter).glyphStore;
 		for (const cp of [0x57, 0x77, 0x1d21, 0x2c72, 0x2c73, 0x1df3f, 0x2ac, 0x28d, 0x51c, 0x51d, 0x20a9, 0xa7c2, 0xa7c3, 0x1df65])
 			assert.ok(glyphPath(store.queryByUnicodeEnsured(cp)), `${key} U+${cp.toString(16)}`);
 	}
-	for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+	for (const body of ["square-bottom", "square-bottom-curly"]) {
 		const key = `${body}-almost-flat-top-serifed`;
 		const store = buildGlyphs(parameters(key, "upright", 420), mainFilter).glyphStore;
 		for (const cp of [0x57, 0x77]) {
@@ -247,7 +247,7 @@ test("new middle-height selectors preserve existing ranks and resolve derivative
 
 test("square-bottom outer terminals do not protrude above the top", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
-		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const serif of ["serifless", "serifed"]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) for (const serif of ["serifless", "serifed"]) {
 			const key = `${body}-flat-top-${serif}`;
 			const store = buildGlyphs(parameters(key, slope, weight), mainFilter).glyphStore;
 			for (const cp of [0x57, 0x77]) {
