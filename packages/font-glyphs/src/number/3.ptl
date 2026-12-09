@@ -127,10 +127,15 @@ glyph-block Digits-Three : begin
 		include : ezh.Shape
 		if (hookStyle === HOOK-SLAB) : include : ArcEndSerif.L SB 0 Stroke Hook
 
-	define [ThreeFlatTopBrokenShape top serif hookStyle _sw lowerEnd lowerEndY _angle] : glyph-proc
+	define [ThreeFlatTopBrokenAltBowl top sw] : begin
+		local [object yEnd] : ThreeFlatTopEtGeom top [mix 0 top 0.56] sw 68
+		return : yEnd + sw / 2
+	define [ThreeFlatTopBrokenShape top serif hookStyle _sw lowerEnd lowerEndY _angle fAlt] : glyph-proc
 		local sw : fallback _sw Stroke
-		local [object kFall yBarBot cor xEnd yEnd] : ThreeFlatTopEtGeom top nothing sw _angle
-		local yBowl : mix 0 top 0.72
+		local angle : if fAlt 68 _angle
+		local yEndIdeal : if fAlt [mix 0 top 0.56] nothing
+		local [object kFall yBarBot cor xEnd yEnd] : ThreeFlatTopEtGeom top yEndIdeal sw angle
+		local yBowl : if fAlt [ThreeFlatTopBrokenAltBowl top sw] [mix 0 top 0.72]
 		local joinOverlap : if _angle [Math.max 2 : 0.08 * sw] 0
 		local styBot : match hookStyle
 			[Just HOOK-FLAT] SLAB-FLAT-HOOK
@@ -140,7 +145,7 @@ glyph-block Digits-Three : begin
 			[Just HOOK-DIAGONAL] 7
 			__ SLAB-NONE
 
-		define [etTop] : ThreeFlatTopEtTop top nothing nothing sw _angle
+		define [etTop] : ThreeFlatTopEtTop top nothing yEndIdeal sw angle
 
 		local lf : CLetterForm [DivFrame 1] FLAT-CONNECTION styBot yBowl 0
 			ada -- [ArchDepthAClamped yBowl 0 ArchDepthA ArchDepthB]
@@ -150,12 +155,18 @@ glyph-block Digits-Three : begin
 			lowerEndY -- lowerEndY
 
 		include : union
-			etTop
-			difference
-				lf.revFull
-				union
-					MaskAboveLine RightSB (yBarBot + joinOverlap) xEnd (yEnd + joinOverlap)
-					intersection [MaskLeft xEnd] [MaskAbove (yEnd + joinOverlap)]
+			if fAlt [difference [etTop] [MaskBelow (yBowl - sw)]] [etTop]
+			if fAlt
+				difference
+					lf.revFull
+					intersection
+						MaskLeft : Math.min [Arch.adjust-x.top Middle (sw -- sw)] : Math.max 0 (xEnd - cor - 0.22 * (RightSB - SB))
+						MaskAbove (yBowl - sw - TINY)
+				difference
+					lf.revFull
+					union
+						MaskAboveLine RightSB (yBarBot + joinOverlap) xEnd (yEnd + joinOverlap)
+						intersection [MaskLeft xEnd] [MaskAbove (yEnd + joinOverlap)]
 		if serif : begin
 			local serifX : SB + (OX - O)
 			local serifInnerX : serifX + [HSwToV VJutStroke]
@@ -166,6 +177,8 @@ glyph-block Digits-Three : begin
 	glyph-block-export ThreeFlatHookTop ThreeFlatHookBrokenTop
 	define [ThreeFlatHookTop top serif sw lowerEnd lowerEndY] : ThreeFlatTopShape top serif HOOK-FLAT sw lowerEnd lowerEndY
 	define [ThreeFlatHookBrokenTop top serif sw lowerEnd lowerEndY angle] : ThreeFlatTopBrokenShape top serif HOOK-FLAT sw lowerEnd lowerEndY angle
+	define [ThreeFlatTopBrokenAltShape top serif hookStyle sw lowerEnd lowerEndY] : ThreeFlatTopBrokenShape top serif hookStyle sw lowerEnd lowerEndY nothing true
+	glyph-block-export ThreeFlatTopShape ThreeFlatTopBrokenShape ThreeFlatTopBrokenAltShape ThreeFlatTopBrokenAltBowl
 
 	define ThreeBodyConfig : object
 		rounded {HOOK-ROUND HOOK-ROUND}
@@ -201,6 +214,7 @@ glyph-block Digits-Three : begin
 		object
 			flatTop {ThreeFlatTopShape}
 			flatTopBroken {ThreeFlatTopBrokenShape}
+			flatTopBrokenAlt {ThreeFlatTopBrokenAltShape}
 		object
 			'' {false}
 			serifed {true}

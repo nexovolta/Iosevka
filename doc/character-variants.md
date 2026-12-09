@@ -3,6 +3,10 @@
 Regenerate these regular-weight SVG previews and this list with
 `npm run build -- amend-readme:character-variants`.
 
+The `three` selector also controls tresillo (`Ꜫꜫ`) and the upper construction of
+Cyrillic ksi (`Ѯѯ`). Its `flat-top-broken-alt` variants support optional serifs
+and bottom hooks, including independently selected tresillo hooks.
+
 <!-- BEGIN Section-OT-Character-Variants -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 

@@ -12,6 +12,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 	glyph-block-import Mark-Shared-Metrics : markFine markMiddle
 	glyph-block-import Mark-Adjustment : ExtendBelowBaseAnchors
 	glyph-block-import Letter-Shared : CreateTurnedLetter
+	glyph-block-import Letter-Shared-Metrics : EFVJutLength
 	glyph-block-import Letter-Shared-Shapes : SerifedArcStart SerifedArcEnd SerifFrame
 	glyph-block-import Letter-Shared-Shapes : InwardSlabArcStart InwardSlabArcEnd
 	glyph-block-import Letter-Shared-Shapes : ArcStartSerif ArcEndSerif
@@ -21,6 +22,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHookBase CornerHookDepth CutArcTerminal DeltaCutStart DeltaCutEnd VerticalCutExtension
 	glyph-block-import Letter-Latin-S : AdviceSArchDepth SNeck SConfig SArcTypes SJoinEdges RevSStrokeImpl RevSAutoSlabStart RevSAutoSlabEnd
 	glyph-block-import Digits-Three : ThreeFlatHookTop ThreeFlatHookBrokenTop
+	glyph-block-import Digits-Three : ThreeFlatTopShape ThreeFlatTopBrokenShape ThreeFlatTopBrokenAltShape ThreeFlatTopBrokenAltBowl
 
 	define SLAB-NONE 0
 	define SLAB-CLASSICAL 1
@@ -45,6 +47,8 @@ glyph-block Letter-Cyrillic-Ze : begin
 	define KSI-SHAPE-FLAT-TOP-BROKEN 6
 	define KSI-SHAPE-FLAT-TOP-SERIFED 7
 	define KSI-SHAPE-FLAT-TOP-BROKEN-SERIFED 8
+	define KSI-SHAPE-FLAT-TOP-BROKEN-ALT 9
+	define KSI-SHAPE-FLAT-TOP-BROKEN-ALT-SERIFED 10
 
 	define KSI-TAIL-CURLY 0
 	define KSI-TAIL-STRAIGHT 1
@@ -207,16 +211,19 @@ glyph-block Letter-Cyrillic-Ze : begin
 
 		export : define [KsiFlatTopShape shape tail ess isLower] : begin
 			define [object stroke] : Dim
-			local serif : shape === KSI-SHAPE-FLAT-TOP-SERIFED || shape === KSI-SHAPE-FLAT-TOP-BROKEN-SERIFED
+			local serif : shape === KSI-SHAPE-FLAT-TOP-SERIFED || shape === KSI-SHAPE-FLAT-TOP-BROKEN-SERIFED || shape === KSI-SHAPE-FLAT-TOP-BROKEN-ALT-SERIFED
 			local broken : shape === KSI-SHAPE-FLAT-TOP-BROKEN || shape === KSI-SHAPE-FLAT-TOP-BROKEN-SERIFED
-			local yBowl : if broken (top * 0.72) (top * 0.55 + stroke / 2)
+			local brokenAlt : shape === KSI-SHAPE-FLAT-TOP-BROKEN-ALT || shape === KSI-SHAPE-FLAT-TOP-BROKEN-ALT-SERIFED
+			local yBowl : if brokenAlt [ThreeFlatTopBrokenAltBowl top stroke] : if broken (top * 0.72) (top * 0.55 + stroke / 2)
 			local roundedTail : tail === KSI-TAIL-STRAIGHT || tail === KSI-TAIL-DIAGONAL
 			local lowerEnd : if (tail === KSI-TAIL-CURLY) [lambda [] : KsiCurlyTailKnots yBowl ess] : if roundedTail [lambda [] : RoundedTailReverseKnots (bot + stroke) left stroke (tail === KSI-TAIL-DIAGONAL)] nothing
 			local lowerEndY : if (tail === KSI-TAIL-CURLY) (yBowl - [AdviceSArchDepth (yBowl - (bot + Descender)) (+1) stroke]) nothing
 			return : union
-				if broken
-					ThreeFlatHookBrokenTop top serif stroke lowerEnd lowerEndY [if isLower 40 nothing]
-					ThreeFlatHookTop top serif stroke lowerEnd lowerEndY
+				if brokenAlt
+					ThreeFlatTopBrokenAltShape top serif 1 stroke lowerEnd lowerEndY
+					if broken
+						ThreeFlatHookBrokenTop top serif stroke lowerEnd lowerEndY [if isLower 40 nothing]
+						ThreeFlatHookTop top serif stroke lowerEnd lowerEndY
 				if lowerEnd [glyph-proc] [KsiAttachedTail tail]
 
 		export : define [AutoStartSerifL] : begin
@@ -645,6 +652,55 @@ glyph-block Letter-Cyrillic-Ze : begin
 					local sf2 : [SerifFrame.fromDf df (XH / 2 + HalfStroke) 0].slice 1 2
 					include : KomiHookSerif sf2 hookSerifs
 
+	define TresilloThreeAliases : object
+		rounded 'serifless'
+		flatHooked 'flatHook'
+		cornerHooked 'cornerHook'
+		inwardSerifed 'bilateralInwardSerifed'
+		serifedHooked 'bilateralSerifed'
+		verticalCut 'topVerticalCutBottomVerticalCut'
+		diagonalCut 'topDiagonalCutBottomDiagonalCut'
+	foreach {short long} [pairs-of TresilloThreeAliases] : begin
+		alias "Tresillo.\(short)" nothing "Tresillo.\(long)"
+		alias "tresillo.\(short)" nothing "tresillo.\(long)"
+
+	define TresilloFlatConfig : SuffixCfg.weave
+		object
+			flatTop {ThreeFlatTopShape 0.025 true}
+			flatTopBroken {ThreeFlatTopBrokenShape 0 false}
+			flatTopBrokenAlt {ThreeFlatTopBrokenAltShape 0 false}
+		object
+			'' {false}
+			serifed {true}
+		object
+			'' {0}
+			flatHook {1}
+			cornerHook {2}
+			serifedHook {4}
+			verticalCut {5}
+			diagonalCut {6}
+	define [TresilloFlatShape Shape inset fEzh top serif hook] : glyph-proc
+		local chamfer : Math.min (Stroke * 0.55) (top * 0.07)
+		local cornerX : SB + inset * (RightSB - SB)
+		local serifX : if fEzh (RightSB - 0.75 * OX) (RightSB - (OX - O))
+		local {jutTop} : EFVJutLength top 0 0.55 Stroke nothing Hook
+		include : union
+			difference
+				with-transform [FlipAround Middle 0 (-1) 1] : Shape top false hook
+				MaskAboveLine cornerX (top - chamfer) (cornerX + [HSwToV chamfer]) top 2
+			if serif [VSerif.dr serifX top [if fEzh jutTop VJut]] [glyph-proc]
+	foreach {suffix {{Shape inset fEzh} {serif} {hook}}} [pairs-of TresilloFlatConfig] : begin
+		create-glyph "Tresillo.\(suffix)" : glyph-proc
+			include : MarkSet.capital
+			set-base-anchor 'overlay' Middle (CAP * 0.52)
+			set-base-anchor 'strike' Middle (CAP * 0.52)
+			include : TresilloFlatShape Shape inset fEzh CAP serif hook
+		create-glyph "tresillo.\(suffix)" : glyph-proc
+			include : MarkSet.b
+			set-base-anchor 'overlay' Middle (Ascender * 0.55)
+			set-base-anchor 'strike' Middle (Ascender * 0.55)
+			include : TresilloFlatShape Shape inset fEzh Ascender serif hook
+
 	select-variant 'cyrl/Ze' 0x417
 	select-variant 'cyrl/ze' 0x437
 	select-variant 'cyrl/ze.BGR' (shapeFrom -- 'cyrl/ze')
@@ -677,6 +733,8 @@ glyph-block Letter-Cyrillic-Ze : begin
 		flatTopSerifed KSI-SHAPE-FLAT-TOP-SERIFED
 		flatTopBroken KSI-SHAPE-FLAT-TOP-BROKEN
 		flatTopBrokenSerifed KSI-SHAPE-FLAT-TOP-BROKEN-SERIFED
+		flatTopBrokenAlt KSI-SHAPE-FLAT-TOP-BROKEN-ALT
+		flatTopBrokenAltSerifed KSI-SHAPE-FLAT-TOP-BROKEN-ALT-SERIFED
 		rounded KSI-SHAPE-ROUNDED
 		flatHook KSI-SHAPE-FLAT-HOOK
 		cornerHook KSI-SHAPE-CORNER-HOOK
@@ -696,14 +754,15 @@ glyph-block Letter-Cyrillic-Ze : begin
 			[Just KSI-SHAPE-INWARD-SERIFED] SLAB-INWARD
 			[Just KSI-SHAPE-SERIFED-HOOK] SLAB-CLASSICAL
 			__ SLAB-NONE
-		local broken : shape === KSI-SHAPE-FLAT-TOP-BROKEN || shape === KSI-SHAPE-FLAT-TOP-BROKEN-SERIFED
+		local broken : shape === KSI-SHAPE-FLAT-TOP-BROKEN || shape === KSI-SHAPE-FLAT-TOP-BROKEN-SERIFED || shape === KSI-SHAPE-FLAT-TOP-BROKEN-ALT || shape === KSI-SHAPE-FLAT-TOP-BROKEN-ALT-SERIFED
+		local brokenAlt : shape === KSI-SHAPE-FLAT-TOP-BROKEN-ALT || shape === KSI-SHAPE-FLAT-TOP-BROKEN-ALT-SERIFED
 		create-glyph "cyrl/Ksi/base.\(topSuffix).\(tailSuffix)" : glyph-proc
 			include : MarkSet.capDesc
 			local ze : CyrZe slabTop [if (tail === KSI-TAIL-CURLY) SLAB-NONE SLAB-FLAT-HOOK] CAP 0
 				hook -- Hook
 				ada -- ArchDepthA
 				adb -- ArchDepthB
-				barPos -- [if broken 0.72 OverlayPos]
+				barPos -- [if brokenAlt 0.56 : if broken 0.72 OverlayPos]
 			define [object stroke midy] : ze.Dim
 			set-base-anchor 'overlay' Middle midy
 			set-base-anchor 'strike' Middle midy
@@ -718,7 +777,7 @@ glyph-block Letter-Cyrillic-Ze : begin
 				hook -- SHook
 				ada -- SmallArchDepthA
 				adb -- SmallArchDepthB
-				barPos -- [if broken 0.72 OverlayPos]
+				barPos -- [if brokenAlt 0.56 : if broken 0.72 OverlayPos]
 			define [object stroke midy] : ze.Dim
 			set-base-anchor 'overlay' Middle midy
 			set-base-anchor 'strike' Middle midy
@@ -730,8 +789,8 @@ glyph-block Letter-Cyrillic-Ze : begin
 	select-multi-dimensional-variant 'cyrl/Ksi/base' (follows -- {'cyrl/ksi/top' 'cyrl/ksi/tail'})
 	select-multi-dimensional-variant 'cyrl/ksi/base' (follows -- {'cyrl/ksi/top' 'cyrl/ksi/tail'})
 
-	select-variant 'Tresillo' 0xA72A (follow -- 'C')
-	select-variant 'tresillo' 0xA72B (follow -- 'c')
+	select-variant 'Tresillo' 0xA72A (follow -- 'three')
+	select-variant 'tresillo' 0xA72B (follow -- 'three')
 
 	derive-multi-part-glyphs 'cyrl/Dhe.BSH' null {'cyrl/Ze' 'invCommaBelow'} : lambda [srcs gr] : glyph-proc
 		local {base mark} srcs
