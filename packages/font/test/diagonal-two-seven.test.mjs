@@ -67,8 +67,11 @@ test("diagonal 2 and 7 selectors and derivatives build across weights and slopes
 		}
 		for (const key of sevens) {
 			const store = buildGlyphs(parameters("straight-neck-diagonal-bottom-serifless", key, slope, weight), filter).glyphStore;
-			for (const cp of [0x37, 0x218f])
-				assert.ok(glyphPath(store.queryByUnicodeEnsured(cp)), `${slope} ${weight} ${key} U+${cp.toString(16)}`);
+			for (const cp of [0x37, 0x218f]) {
+				const glyph = store.queryByUnicodeEnsured(cp);
+				assert.ok(glyphPath(glyph), `${slope} ${weight} ${key} U+${cp.toString(16)}`);
+				assert.equal(new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs().length, 1, `${slope} ${weight} ${key} U+${cp.toString(16)}`);
+			}
 			assert.ok(glyphPath(store.queryByNameEnsured("seven.onum")), key);
 		}
 	}
@@ -98,16 +101,18 @@ test("heavy diagonal rum rotunda keeps a connected upper bowl", () => {
 
 test("diagonal seven crossbar extends across both sides of the stem", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
-		const para = parameters("straight-neck-diagonal-bottom-serifless", "diagonal-top-bend-serifless", slope, weight);
-		const barPara = parameters("straight-neck-diagonal-bottom-serifless", "diagonal-top-bend-serifless-crossbar", slope, weight);
-		const stem = buildGlyphs(para, filter).glyphStore.queryByUnicodeEnsured(0x37);
-		const bar = buildGlyphs(barPara, filter).glyphStore.queryByUnicodeEnsured(0x37);
-		const y = (para.cap - para.stroke / 4) / 2;
-		const xs = crossings(stem, y);
-		const bx = crossings(bar, y);
-		assert.equal(xs.length, 2, `${slope} ${weight} stem=${xs}`);
-		assert.equal(bx.length, 2, `${slope} ${weight} crossbar=${bx}`);
-		assert.ok(bx[0] < xs[0] && bx[1] > xs[1], `${slope} ${weight} stem=${xs} crossbar=${bx}`);
+		for (const body of ["straight", "bend", "curly", "square", "vertical-top", "vertical-bottom"]) {
+			const para = parameters("straight-neck-diagonal-bottom-serifless", `diagonal-top-${body}-serifless`, slope, weight);
+			const barPara = parameters("straight-neck-diagonal-bottom-serifless", `diagonal-top-${body}-serifless-crossbar`, slope, weight);
+			const stem = buildGlyphs(para, filter).glyphStore.queryByUnicodeEnsured(0x37);
+			const bar = buildGlyphs(barPara, filter).glyphStore.queryByUnicodeEnsured(0x37);
+			const y = (para.cap - para.stroke / 4) / 2;
+			const xs = crossings(stem, y);
+			const bx = crossings(bar, y);
+			assert.equal(xs.length, 2, `${slope} ${weight} ${body} stem=${xs}`);
+			assert.equal(bx.length, 2, `${slope} ${weight} ${body} crossbar=${bx}`);
+			assert.ok(bx[0] < xs[0] && bx[1] > xs[1], `${slope} ${weight} ${body} stem=${xs} crossbar=${bx}`);
+		}
 	}
 });
 
