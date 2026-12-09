@@ -360,17 +360,27 @@ glyph-block Letter-Latin-Glottal-Stop : begin
 
 	derive-composites 'tsLig' 0x1BE 'invGlottalStop' : HCrossBar.top (Middle - LongJut) (Middle + LongJut) XH
 
-	create-glyph 'invGlottalStopCurlyTail' 0x1DF0E : glyph-proc
+	define [InvertedGlottalCurlyTail fCorner fBaseSerifed] : glyph-proc
 		include : MarkSet.b
 		local ada : AdviceGlottalStopArchDepth Ascender (-1)
 		include : dispiro
 			widths.rhs
-			flat (Middle + [HSwToV HalfStroke]) Ascender [heading Downward]
-			curl (Middle + [HSwToV HalfStroke]) (Ascender - (XH - 0) * 0.3)
-			alsoThru.g2 0.5 0.5 important
+			if fCorner
+				straight.right.start Middle (Ascender - [YConnectT Ascender : BowlFloor Ascender 0] + Stroke) [heading Rightward]
+				list
+					flat (Middle + [HSwToV HalfStroke]) Ascender [heading Downward]
+					curl (Middle + [HSwToV HalfStroke]) (Ascender - (XH - 0) * 0.3)
+					alsoThru.g2 0.5 0.5 important
 			g4 RightSB (0 + ada)
 			CurlyTail.n [AdviceStroke 3.5] 0 SB RightSB 0 (0 + ada)
-		if SLAB : include : HSerif.mt Middle Ascender MidJutCenter
+		if fCorner : include : VBar.m Middle (Ascender - [YConnectT Ascender : BowlFloor Ascender 0]) Ascender
+		if (SLAB || fBaseSerifed) : include : HSerif.mt Middle Ascender MidJutCenter
+
+	create-glyph 'invGlottalStopCurlyTail.smooth' : InvertedGlottalCurlyTail false false
+	create-glyph 'invGlottalStopCurlyTail.corner' : InvertedGlottalCurlyTail true false
+	create-glyph 'invGlottalStopCurlyTail.smoothBaseSerifed' : InvertedGlottalCurlyTail false true
+	create-glyph 'invGlottalStopCurlyTail.cornerBaseSerifed' : InvertedGlottalCurlyTail true true
+	select-variant 'invGlottalStopCurlyTail' 0x1DF0E
 
 	derive-glyphs 'glottalStopBar' 0x2A1 'glottalStop' : lambda [src gr] : glyph-proc
 		include [refer-glyph src] AS_BASE ALSO_METRICS
