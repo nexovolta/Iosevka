@@ -348,7 +348,8 @@ glyph-block Letter-Cyrillic-Ze : begin
 			local yBar : midy + 0.5 * stroke
 			local middle : mix left right 0.5
 			local xVertex : mix left right 0.075
-			local yVertex : top - DToothlessRise
+			# Leave room for the shared hook at heavy weights.
+			local yVertex : top - [Math.max DToothlessRise (1.1 * stroke)]
 			local xBar : mix left right 0.65
 			local upper : dispiro
 				match slabTop
@@ -364,7 +365,8 @@ glyph-block Letter-Cyrillic-Ze : begin
 				g2 xVertex yVertex [widths.lhs stroke]
 			return : union
 				if (slabTop === CUT-VERTICAL) [CutArcTerminal upper right top bot stroke false true] upper
-				intersection [MaskBelow yVertex] : ExtLineLhsToRhs xVertex yVertex xBar yBar [VSwToH stroke]
+				# Overlap the hook so the diagonal does not leave a seam.
+				intersection [MaskBelow (yVertex + [Math.max 1 (0.04 * stroke)])] : ExtLineLhsToRhs xVertex yVertex xBar yBar [VSwToH stroke]
 
 		export : define [TresilloShape] : union [TresilloUpperShape] [LowerShapeT true]
 
@@ -557,13 +559,13 @@ glyph-block Letter-Cyrillic-Ze : begin
 				include : union [revZe.TresilloShape] [revZe.AutoStartSerifR] [revZe.AutoEndSerifR]
 
 			create-glyph "tresillo.\(suffix)" : glyph-proc
-				include : MarkSet.bp
-				local revZe : CyrRevZe slabTop slabBot Ascender Descender
+				include : MarkSet.p
+				local revZe : CyrRevZe slabTop slabBot XH Descender
 					hook -- SHook
 					barPos -- 0.55
 					ada -- SmallArchDepthA
 					adb -- SmallArchDepthB
-					stroke -- [AdviceStroke2 2 3 Ascender]
+					stroke -- [AdviceStroke2 2 3 (XH - Descender)]
 				define [object midy] : revZe.Dim
 				set-base-anchor 'overlay' Middle midy
 				set-base-anchor 'strike' Middle midy
@@ -697,10 +699,10 @@ glyph-block Letter-Cyrillic-Ze : begin
 			set-base-anchor 'strike' Middle (CAP * 0.52)
 			include : TresilloFlatShape Shape inset fEzh CAP 0 serif hook
 		create-glyph "tresillo.\(suffix)" : glyph-proc
-			include : MarkSet.bp
-			set-base-anchor 'overlay' Middle [mix Descender Ascender 0.55]
-			set-base-anchor 'strike' Middle [mix Descender Ascender 0.55]
-			include : TresilloFlatShape Shape inset fEzh Ascender Descender serif hook
+			include : MarkSet.p
+			set-base-anchor 'overlay' Middle [mix Descender XH 0.55]
+			set-base-anchor 'strike' Middle [mix Descender XH 0.55]
+			include : TresilloFlatShape Shape inset fEzh XH Descender serif hook
 
 	select-variant 'cyrl/Ze' 0x417
 	select-variant 'cyrl/ze' 0x437

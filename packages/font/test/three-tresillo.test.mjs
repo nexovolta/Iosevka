@@ -51,10 +51,18 @@ function verticalBounds(glyph) {
 test("three and tresillo build for every selector in thin and heavy upright and italic", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 920]) {
 	for (const [key] of parameters("rounded").variants.primes.get("three").variants) {
-		const store = buildGlyphs(parameters(key, slope, weight), filter).glyphStore;
+		const para = parameters(key, slope, weight);
+		const store = buildGlyphs(para, filter).glyphStore;
 		for (const cp of [0x33, 0xa72a, 0xa72b]) {
-			assert.ok(glyphPath(store.queryByUnicodeEnsured(cp)), `${slope} ${weight} ${key} U+${cp.toString(16)}`);
+			const glyph = store.queryByUnicodeEnsured(cp);
+			assert.ok(glyphPath(glyph), `${slope} ${weight} ${key} U+${cp.toString(16)}`);
+			if (cp !== 0x33 && !key.startsWith("flat-top")) {
+				assert.equal(new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs().length, 1, `${slope} ${weight} ${key} U+${cp.toString(16)}`);
+			}
 		}
+		const [bottom, top] = verticalBounds(store.queryByUnicodeEnsured(0xa72b));
+		assert.ok(bottom <= para.descender + 2 && bottom >= para.descender - 0.06 * para.cap, `${slope} ${weight} ${key} bottom=${bottom}`);
+		assert.ok(Math.abs(top - para.xHeight) < 0.06 * para.cap, `${slope} ${weight} ${key} top=${top}`);
 	}
 	}
 });
@@ -71,14 +79,70 @@ test("tresillo follows independently selected hooks and flat-top constructions",
 	}
 });
 
-test("lowercase tresillo spans ascender to descender for each construction", () => {
+test("rounded tresillo top hooks preserve the diagonal body and remain connected", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		const reference = parameters("rounded", slope, weight);
+		const referenceStore = buildGlyphs(reference, filter).glyphStore;
+		for (const [variant, suffix] of [
+			["top-flat-hooked-bottom-rounded", "topFlatHookBottomRounded"],
+			["top-corner-hooked-bottom-rounded", "topCornerHookBottomRounded"],
+			["top-inward-serifed-bottom-rounded", "topInwardSerifedBottomRounded"],
+			["top-serifed-hooked-bottom-rounded", "topSerifedBottomRounded"],
+			["top-vertical-cut-bottom-rounded", "topVerticalCutBottomRounded"],
+			["top-diagonal-cut-bottom-rounded", "topDiagonalCutBottomRounded"],
+		]) {
+			const para = parameters(variant, slope, weight);
+			const store = buildGlyphs(para, filter).glyphStore;
+			for (const [cp, top, bottom] of [[0xa72a, para.cap, 0], [0xa72b, para.xHeight, para.descender]]) {
+				const referenceGlyph = referenceStore.queryByUnicodeEnsured(cp);
+				const glyph = store.queryByUnicodeEnsured(cp);
+				const name = `${cp === 0xa72a ? "Tresillo" : "tresillo"}.${suffix}`;
+				assert.equal(glyphPath(glyph), glyphPath(store.queryByNameEnsured(name)), `${slope} ${weight} ${variant} U+${cp.toString(16)}`);
+				assert.equal(new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs().length, 1, `${slope} ${weight} ${variant} U+${cp.toString(16)}`);
+				for (const fraction of [0.24, 0.3]) {
+					const y = top - fraction * (top - bottom);
+					const expected = crossings(referenceGlyph, y)[0];
+					const actual = crossings(glyph, y)[0];
+					assert.ok(Number.isFinite(expected) && Number.isFinite(actual) && Math.abs(actual - expected) < 1, `${slope} ${weight} ${variant} U+${cp.toString(16)} y=${y} expected=${expected} actual=${actual}`);
+				}
+			}
+		}
+	}
+});
+
+test("heavy rounded tresillo hooks join the diagonal without gaps", () => {
+	for (const slope of ["upright", "italic"]) {
+		for (const variant of ["rounded", "top-flat-hooked-bottom-rounded", "top-corner-hooked-bottom-rounded", "top-inward-serifed-bottom-rounded", "top-serifed-hooked-bottom-rounded", "top-vertical-cut-bottom-rounded", "top-diagonal-cut-bottom-rounded"]) {
+			const para = parameters(variant, slope, 920);
+			const store = buildGlyphs(para, filter).glyphStore;
+			const x = para.sb + 0.075 * (para.width - 2 * para.sb) + 0.25 * para.stroke;
+			for (const [cp, top] of [[0xa72a, para.cap], [0xa72b, para.xHeight]]) {
+				const glyph = store.queryByUnicodeEnsured(cp);
+				const yJoin = top - 1.1 * para.stroke;
+				const arcs = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs().flat();
+				assert.ok(!arcs.some(arc => {
+					const a = glyph.gizmo.unapply(arc.eval(0));
+					const b = glyph.gizmo.unapply(arc.eval(1));
+					return Math.abs(a.y - yJoin) < 0.1 && Math.abs(b.y - yJoin) < 0.1
+						&& Math.abs(a.x - b.x) > 0.2 * para.stroke;
+				}), `${slope} ${variant} U+${cp.toString(16)} seam at ${yJoin}`);
+				for (const y of [yJoin - 1, yJoin + 1]) {
+					const xs = crossings(glyph, y);
+					assert.ok(xs.some((v, i) => i % 2 === 0 && v < x && xs[i + 1] > x), `${slope} ${variant} U+${cp.toString(16)} y=${y} x=${x} crossings=${xs}`);
+				}
+			}
+		}
+	}
+});
+
+test("lowercase tresillo spans x-height to descender for each construction", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
 		for (const variant of ["rounded", "top-flat-hooked-bottom-corner-hooked", "flat-top", "flat-top-broken", "flat-top-broken-alt", "flat-top-broken-alt-serifed-corner-hooked"]) {
 			const para = parameters(variant, slope, weight);
 			const glyph = buildGlyphs(para, filter).glyphStore.queryByUnicodeEnsured(0xa72b);
 			const [bottom, top] = verticalBounds(glyph);
 			assert.ok(bottom <= para.descender + 2 && bottom >= para.descender - 0.06 * para.cap, `${slope} ${weight} ${variant} bottom=${bottom}`);
-			assert.ok(Math.abs(top - para.ascender) < 0.06 * para.cap, `${slope} ${weight} ${variant} top=${top}`);
+			assert.ok(Math.abs(top - para.xHeight) < 0.06 * para.cap, `${slope} ${weight} ${variant} top=${top}`);
 		}
 	}
 });
@@ -113,7 +177,7 @@ test("flat-top tresillos have a chamfer at the diagonal's upper corner", () => {
 		for (const variant of ["flat-top", "flat-top-broken", "flat-top-broken-alt", "flat-top-serifed-corner-hooked", "flat-top-broken-serifed-corner-hooked", "flat-top-broken-alt-serifed-corner-hooked"]) {
 			const para = parameters(variant, slope, weight);
 			const store = buildGlyphs(para, filter).glyphStore;
-			for (const [cp, top] of [[0xa72a, para.cap], [0xa72b, para.ascender]]) {
+			for (const [cp, top] of [[0xa72a, para.cap], [0xa72b, para.xHeight]]) {
 				const glyph = store.queryByUnicodeEnsured(cp);
 				const height = cp === 0xa72b ? top - para.descender : top;
 				const chamfer = Math.min(para.stroke * 0.9, height * 0.1);
@@ -131,7 +195,7 @@ test("serifed flat-top tresillos attach the top serif to the bar", () => {
 		for (const variant of ["flat-top-serifed-corner-hooked", "flat-top-broken-serifed-corner-hooked", "flat-top-broken-alt-serifed-corner-hooked"]) {
 			const para = parameters(variant, slope, weight);
 			const store = buildGlyphs(para, filter).glyphStore;
-			for (const [cp, top] of [[0xa72a, para.cap], [0xa72b, para.ascender]]) {
+			for (const [cp, top] of [[0xa72a, para.cap], [0xa72b, para.xHeight]]) {
 				const glyph = store.queryByUnicodeEnsured(cp);
 				const bar = crossings(glyph, top - 0.5 * para.stroke);
 				const serif = crossings(glyph, top - 1.1 * para.stroke);
