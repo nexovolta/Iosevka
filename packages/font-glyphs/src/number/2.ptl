@@ -25,7 +25,7 @@ glyph-block Digits-Two : begin
 	define HOOK-VERTICAL 5
 	define HOOK-DIAGONAL 6
 
-	define [TwoStraightNeckArcT sink offset sw top hookStyle _left _right _hook] : begin
+	define [TwoStraightNeckArcT sink offset sw top hookStyle _left _right _hook fDiagonalBottom] : begin
 		local left : fallback _left SB
 		local right : fallback _right RightSB
 		local hook : fallback _hook Hook
@@ -34,6 +34,8 @@ glyph-block Digits-Two : begin
 		define xR : right - OX / 2
 		define yPhRight : top - archDepth * 1.5 - sw / 2 * (top / CAP - TanSlope)
 		define pStraightBarStart 0.75
+		local yEnd : if fDiagonalBottom (0 - 2 * sw) sw
+		local xEnd : if fDiagonalBottom (xLB + yEnd * ([mix xLB xR pStraightBarStart] - xLB) / [mix sw yPhRight pStraightBarStart]) xLB
 		local shape : sink
 			widths.rhs sw
 			match hookStyle
@@ -50,15 +52,17 @@ glyph-block Digits-Two : begin
 					HookStart top (sw -- sw)
 			g4.down.mid xR (top - archDepth)
 			flat [mix xLB xR pStraightBarStart] [mix sw yPhRight pStraightBarStart]
-			curl xLB sw [widths.lhs sw]
+			curl xEnd yEnd [widths.lhs sw]
 
-		return : if (hookStyle === HOOK-VERTICAL) [CutArcTerminal shape left top 0 sw true true] shape
+		local cutShape : if (hookStyle === HOOK-VERTICAL) [CutArcTerminal shape left top 0 sw true true] shape
+		return : if fDiagonalBottom [intersection cutShape [MaskAbove 0]] cutShape
 
-	define [TwoArcShapeT sink offsetU offsetD sw top hookStyle _left _right _hook _width] : begin
+	define [TwoArcShapeT sink offsetU offsetD sw top hookStyle _left _right _hook _width fDiagonalBottom] : begin
 		local left : fallback _left SB
 		local right : fallback _right RightSB
 		local hook : fallback _hook Hook
 		local width : fallback _width Width
+		local yBottom : if fDiagonalBottom (0.08 * top + sw / 2) 0
 		define archDepth : [AdviceGlottalStopArchDepth top (+1)] * 0.95
 		local shape : sink
 			widths.rhs sw
@@ -76,9 +80,9 @@ glyph-block Digits-Two : begin
 					HookStart top (sw -- sw)
 			g4.down.mid (right - offsetU - OX / 2) (top - archDepth)
 			alsoThru.g2.withOffset 0.5 ([StrokeWidthBlend 0.425 0.4 sw] * [linreg 500 1 700 0.95 width]) 0 (0.25 * (offsetU - offsetD)) [widths.center sw]
-			flat (left + offsetD) 1 [widths.heading sw 0 Downward]
-			[if (sink == spiro-outline) corner curl] (left + offsetD) 0 [heading Downward]
-			if (sink == spiro-outline) {[corner (left - offsetU) 0]} {}
+			flat (left + offsetD) (yBottom + 1) [widths.heading sw 0 Downward]
+			[if (sink == spiro-outline) corner curl] (left + offsetD) yBottom [heading Downward]
+			if (sink == spiro-outline) {[corner (left - offsetU) yBottom]} {}
 
 		return : if (hookStyle === HOOK-VERTICAL) [CutArcTerminal shape (left - offsetU) top 0 sw true true] shape
 
@@ -108,6 +112,31 @@ glyph-block Digits-Two : begin
 		if (hookStyle === HOOK-INWARD) : begin
 			include : ArcStartSerif.InwardL left top sw hook
 		if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L left top sw hook
+
+	define [TwoDiagonalBar top left right sw] : begin
+		local xLeft left
+		local yLeft : 0.08 * top
+		return : spiro-outline
+			corner xLeft yLeft
+			corner right 0
+			corner right sw
+			corner xLeft (yLeft + sw)
+
+	define [TwoDiagonalBarMask top left right sw fStraight] : begin
+		local xMid : left + [HSwToV : sw / 2]
+		if (!fStraight) : return : MaskRight xMid
+		local archDepth : [AdviceGlottalStopArchDepth top (+1)] * 0.95
+		local yRight : top - archDepth * 1.5 - sw / 2 * (top / CAP - TanSlope)
+		return : MaskRightLine xMid 0 ([mix left (right - OX / 2) 0.75] + [HSwToV : sw / 2]) [mix sw yRight 0.75] 2
+
+	define [TwoDiagonalShape top slab hookStyle fStraight] : glyph-proc
+		local neck : if fStraight [TwoStraightNeckArcT dispiro 0 Stroke top hookStyle SB RightSB Hook true] [TwoArcShapeT dispiro 0 0 Stroke top hookStyle SB RightSB Hook Width true]
+		local bar : intersection [TwoDiagonalBar top SB RightSB Stroke] [TwoDiagonalBarMask top SB RightSB Stroke fStraight]
+		include : union neck bar
+			glyph-proc
+				if slab : include : VSerif.ur RightSB 0 VJut
+				if (hookStyle === HOOK-INWARD) : include : ArcStartSerif.InwardL SB top Stroke Hook
+				if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L SB top Stroke Hook
 
 	create-glyph 'two.lnum.straightNeckSerifless' : glyph-proc
 		include : MarkSet.capital
@@ -165,6 +194,29 @@ glyph-block Digits-Two : begin
 			include : OnumMarks.e
 			include : Shape OnumHeight fSlab hookStyle
 
+	define TwoDiagonalConfig : SuffixCfg.weave
+		object
+			straightNeckDiagonalBottom true
+			curlyNeckDiagonalBottom false
+		object
+			'' HOOK-ROUND
+			flatHook HOOK-FLAT
+			cornerHook HOOK-CORNER
+			inwardSerifed HOOK-INWARD
+			serifedHook HOOK-SLAB
+			verticalCut HOOK-VERTICAL
+			diagonalCut HOOK-DIAGONAL
+		object
+			serifless false
+			serifed true
+	foreach {suffix {fStraight hookStyle fSlab}} [pairs-of TwoDiagonalConfig] : do
+		create-glyph "two.lnum.\(suffix)" : glyph-proc
+			include : MarkSet.capital
+			include : TwoDiagonalShape CAP fSlab hookStyle fStraight
+		create-glyph "two.onum.\(suffix)" : glyph-proc
+			include : OnumMarks.e
+			include : TwoDiagonalShape OnumHeight fSlab hookStyle fStraight
+
 	select-variant 'two.lnum' [CodeLnum '2'] (follow -- 'two')
 	select-variant 'two.onum' [CodeOnum '2'] (follow -- 'two')
 
@@ -186,28 +238,46 @@ glyph-block Digits-Two : begin
 				corner (xLeft + [HSwToV : 0.5 * cor * swSlash]) yBot
 				corner (xLeft - [HSwToV : 0.5 * cor * swSlash]) yBot
 
-		define [TwoBaseWithSlash xBarLeft xBarRight xSlashRefLeft sw] : glyph-proc
-			include : HBar.b xBarLeft xBarRight 0 sw
+		define [TwoBaseWithSlash xBarLeft xBarRight xSlashRefLeft sw top fDiagonal barMask] : glyph-proc
 			local xRight : mix xSlashRefLeft xBarRight 0.82
 			local xLeft : xRight - 0.20 * (xBarRight - xSlashRefLeft)
-			include : RumRotundaSlash xLeft xRight rumSlashYTop rumSlashYBot OverlayStroke
+			if fDiagonal
+				include : union
+					intersection [TwoDiagonalBar top xBarLeft xBarRight sw] barMask
+					RumRotundaSlash xLeft xRight rumSlashYTop rumSlashYBot OverlayStroke
+				begin
+					include : HBar.b xBarLeft xBarRight 0 sw
+					include : RumRotundaSlash xLeft xRight rumSlashYTop rumSlashYBot OverlayStroke
 
-		define [RumRotundaShape top fStraight fSlab hookStyle] : glyph-proc
+		define [RumRotundaShape top fStraight fSlab hookStyle fDiagonal] : glyph-proc
 			local df : DivFrame rumAdws
+			local sw : if fDiagonal [Math.min df.mvs : 0.35 * (df.rightSB - df.leftSB)] df.mvs
 			local hook : Math.min Hook : 0.45 * (df.rightSB - df.leftSB)
-			local xBarLeft : if fStraight df.leftSB (df.leftSB + df.mvs / 2)
-			if fStraight
-				include : TwoStraightNeckArcT dispiro 0 df.mvs top hookStyle df.leftSB df.rightSB hook
-				include : TwoArcShapeT dispiro 0 0 df.mvs top hookStyle df.leftSB df.rightSB hook df.width
-			if (hookStyle === HOOK-INWARD) : begin
-				include : ArcStartSerif.InwardL df.leftSB top df.mvs hook
-			if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L df.leftSB top df.mvs hook
-			include : TwoBaseWithSlash xBarLeft RightSB df.leftSB df.mvs
+			local xBarLeft : if (fStraight || fDiagonal) df.leftSB (df.leftSB + sw / 2)
+			if fDiagonal
+				begin
+					local neck : if fStraight [TwoStraightNeckArcT dispiro 0 sw top hookStyle df.leftSB df.rightSB hook true] [TwoArcShapeT dispiro 0 0 sw top hookStyle df.leftSB df.rightSB hook df.width true]
+					local barMask : TwoDiagonalBarMask top df.leftSB df.rightSB sw fStraight
+					include : union neck
+						glyph-proc
+							if (hookStyle === HOOK-INWARD) : include : ArcStartSerif.InwardL df.leftSB top sw hook
+							if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L df.leftSB top sw hook
+						TwoBaseWithSlash xBarLeft RightSB df.leftSB sw top true barMask
+				begin
+					if fStraight
+						include : TwoStraightNeckArcT dispiro 0 sw top hookStyle df.leftSB df.rightSB hook
+						include : TwoArcShapeT dispiro 0 0 sw top hookStyle df.leftSB df.rightSB hook df.width
+					if (hookStyle === HOOK-INWARD) : begin
+						include : ArcStartSerif.InwardL df.leftSB top sw hook
+					if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L df.leftSB top sw hook
+					include : TwoBaseWithSlash xBarLeft RightSB df.leftSB sw top false
 
 		define RumTwoConfig : SuffixCfg.weave
 			object
-				straightNeck true
-				curlyNeck false
+				straightNeck {true false}
+				curlyNeck {false false}
+				straightNeckDiagonalBottom {true true}
+				curlyNeckDiagonalBottom {false true}
 			object
 				'' HOOK-ROUND
 				flatHook HOOK-FLAT
@@ -220,13 +290,13 @@ glyph-block Digits-Two : begin
 				serifless false
 				serifed true
 
-		foreach {suffix {fStraight hookStyle fSlab}} [pairs-of RumTwoConfig] : do
+		foreach {suffix {{fStraight fDiagonal} hookStyle fSlab}} [pairs-of RumTwoConfig] : do
 			create-glyph "RumRotunda.\(suffix)" : glyph-proc
 				include : MarkSet.capDesc
-				include : RumRotundaShape CAP fStraight fSlab hookStyle
+				include : RumRotundaShape CAP fStraight fSlab hookStyle fDiagonal
 			create-glyph "rumRotunda.\(suffix)" : glyph-proc
 				include : MarkSet.p
-				include : RumRotundaShape XH fStraight fSlab hookStyle
+				include : RumRotundaShape XH fStraight fSlab hookStyle fDiagonal
 			create-glyph "rRotundaLoop.\(suffix)" : glyph-proc
 				local outDf : include : DivFrame [if para.isQuasiProportional para.advanceScaleM 1] 4
 				include : outDf.markSet.p
@@ -235,11 +305,13 @@ glyph-block Digits-Two : begin
 				local hook : Math.min Hook : 0.45 * (subDf.rightSB - subDf.leftSB)
 				local xRho : df.rightSB - subDf.rightSB + subDf.leftSB
 				include : with-transform [Scale (outDf.width / df.width) 1] : glyph-proc
-					include : union
-						if fStraight
-							TwoStraightNeckArcT dispiro 0 df.mvs XH hookStyle subDf.leftSB subDf.rightSB hook
-							TwoArcShapeT dispiro 0 0 df.mvs XH hookStyle subDf.leftSB subDf.rightSB hook subDf.width
-						HBar.b subDf.leftSB (xRho + [HSwToV : df.mvs / 2]) 0 df.mvs
+					local neck : if fStraight
+						TwoStraightNeckArcT dispiro 0 df.mvs XH hookStyle subDf.leftSB subDf.rightSB hook fDiagonal
+						TwoArcShapeT dispiro 0 0 df.mvs XH hookStyle subDf.leftSB subDf.rightSB hook subDf.width fDiagonal
+					include : union neck
+						if fDiagonal
+							intersection [TwoDiagonalBar XH subDf.leftSB (xRho + [HSwToV : df.mvs / 2]) df.mvs] [TwoDiagonalBarMask XH subDf.leftSB subDf.rightSB df.mvs fStraight]
+							HBar.b subDf.leftSB (xRho + [HSwToV : df.mvs / 2]) 0 df.mvs
 						RhoSymbolShape xRho df.rightSB XH 0 Descender df.mvs subDf.smallArchDepthA subDf.smallArchDepthB
 					if (hookStyle === HOOK-INWARD) : include : ArcStartSerif.InwardL subDf.leftSB XH df.mvs hook
 					if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L subDf.leftSB XH df.mvs hook

@@ -10,25 +10,40 @@ glyph-block Digits-Seven : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Digits-Shared : OnumHeight OnumMarks ShiftDown CodeLnum CodeOnum
 
+	define [SevenTopBar top fDiagonal right mask] : if fDiagonal
+		intersection mask : spiro-outline
+			corner SB top
+			corner RightSB (top - 0.06 * top)
+			corner RightSB (top - 0.06 * top - Stroke)
+			corner SB (top - Stroke)
+		HBar.t SB right top
+
 	define SevenXLeft : mix SB RightSB 0.28
 	define SevenStraightInnerX : SevenXLeft + [HSwToV : 0.75 * Stroke]
-	define [StraightBody top] : union [HBar.t SB RightSB top] : intersection
-		Rect (top - Stroke) 0 SB RightSB
-		ExtLineRhs RightSB (top - Stroke) [mix RightSB SevenStraightInnerX 2] [mix (top - Stroke) 0 2]
+	define [StraightBody top fDiagonal] : begin
+		local yTop : top - Stroke
+		local thick : Stroke * [DiagCor yTop (RightSB - SevenStraightInnerX)]
+		local mask : MaskLeftLine (SevenStraightInnerX - thick / 2) 0 (RightSB - thick / 2) yTop 2
+		return : union [SevenTopBar top fDiagonal RightSB mask] : intersection
+			Rect [if fDiagonal top (top - Stroke)] 0 SB [if fDiagonal (RightSB + Stroke) RightSB]
+			ExtLineRhs RightSB (top - Stroke) [mix RightSB SevenStraightInnerX 2] [mix (top - Stroke) 0 2] Stroke [if fDiagonal 1 0]
 
 	define SevenXLeftBend : mix SB RightSB 0.38
 	define SevenBendKnotX : SevenXLeftBend + [HSwToV : 0.6 * Stroke]
-	define [BendBody top] : union [HBar.t SB RightSB top] : intersection
-		MaskBelow (top - Stroke)
-		MaskAbove 0
-		dispiro
-			widths.rhs
-			g4 RightSB (top - Stroke)
-			g4.down.mid SevenBendKnotX 0 [heading Downward]
-			g4 RightSB (-top + Stroke)
+	define [BendBody top fDiagonal] : begin
+		local halfSw : HSwToV HalfStroke
+		local mask : MaskLeftLine (SevenBendKnotX - halfSw) 0 (RightSB - halfSw) top 2
+		return : union [SevenTopBar top fDiagonal RightSB mask] : intersection
+			MaskBelow [if fDiagonal (top + 0.02 * top) (top - Stroke)]
+			MaskAbove 0
+			dispiro
+				widths.rhs
+				g4 RightSB [if fDiagonal (top + 0.02 * top) (top - Stroke)]
+				g4.down.mid SevenBendKnotX 0 [heading Downward]
+				g4 RightSB (-top + Stroke)
 
-	define [CurlyBody top] : union [HBar.t SB (RightSB - HalfStroke) top] : intersection
-		MaskBelow top
+	define [CurlyBody top fDiagonal] : union [SevenTopBar top fDiagonal (RightSB - HalfStroke) [MaskLeft (RightSB - [HSwToV HalfStroke])]] : intersection
+		MaskBelow [if fDiagonal (top - 0.06 * top) top]
 		MaskAbove 0
 		dispiro
 			widths.rhs
@@ -40,13 +55,13 @@ glyph-block Digits-Seven : begin
 
 	define [SevenSquareYShoulder top] : top - Stroke - [Math.max (0.12 * top) Stroke]
 	define [SevenSquareYFoot top] : Math.max (0.14 * top) Stroke
-	define [SquareBody top] : begin
+	define [SquareBody top fDiagonal] : begin
 		local swH : HSwToV Stroke
 		local yShoulder : SevenSquareYShoulder top
 		local yFoot : SevenSquareYFoot top
 		return : union
-			HBar.t SB RightSB top
-			VBar.r RightSB yShoulder top
+			SevenTopBar top fDiagonal RightSB [MaskLeft (RightSB - swH / 2)]
+			VBar.r RightSB yShoulder [if fDiagonal (top - 0.06 * top) top]
 			VBar.l SevenXLeft 0 yFoot
 			spiro-outline
 				corner (RightSB - swH) yShoulder
@@ -57,27 +72,28 @@ glyph-block Digits-Seven : begin
 	define [SevenVerticalTopYShoulder top] : mix 0 (top - Stroke) 0.76
 	define [SevenVerticalYFoot top] : top - [SevenVerticalTopYShoulder top]
 
-	define [VerticalTopBody top] : begin
+	define [VerticalTopBody top fDiagonal] : begin
 		local swH : HSwToV Stroke
 		local yShoulder : SevenVerticalTopYShoulder top
 		return : union
-			HBar.t SB RightSB top
-			VBar.r RightSB yShoulder top
+			SevenTopBar top fDiagonal RightSB [MaskLeft (RightSB - swH / 2)]
+			VBar.r RightSB yShoulder [if fDiagonal (top - 0.06 * top) top]
 			spiro-outline
 				corner (RightSB - swH) yShoulder
 				corner RightSB yShoulder
 				corner (SevenXLeft + swH) 0
 				corner SevenXLeft 0
 
-	define [VerticalBottomBody top] : begin
+	define [VerticalBottomBody top fDiagonal] : begin
 		local swH : HSwToV Stroke
 		local yFoot : SevenVerticalYFoot top
+		local yTop : if fDiagonal [Math.min (top - Stroke) (top - 0.06 * top)] (top - Stroke)
 		return : union
-			HBar.t SB RightSB top
+			SevenTopBar top fDiagonal RightSB [MaskLeftLine (SevenXLeft + swH / 2) yFoot (RightSB - swH / 2) yTop 2]
 			VBar.l SevenXLeft 0 yFoot
 			spiro-outline
-				corner (RightSB - swH) (top - Stroke)
-				corner RightSB (top - Stroke)
+				corner (RightSB - swH) yTop
+				corner RightSB yTop
 				corner (SevenXLeft + swH) yFoot
 				corner SevenXLeft yFoot
 
@@ -173,6 +189,9 @@ glyph-block Digits-Seven : begin
 		return : HBar.m (xMid - jut) (xMid + jut) y
 
 	local SevenConfig : SuffixCfg.weave
+		object # top
+			'' false
+			diagonalTop true
 		object # body
 			straight StraightBody
 			bend BendBody
@@ -180,21 +199,28 @@ glyph-block Digits-Seven : begin
 			square SquareBody
 			verticalTop VerticalTopBody
 			verticalBottom VerticalBottomBody
-		function [body] : object # serif
+		function [top body] : object # serif
 			serifless nothing
 			serifed StartSerif
 			baseSerifed [BottomSerif body]
 			fullSerifed [FullSerif body]
-		function [body] : object # crossbar
+		function [top body] : object # crossbar
 			'' nothing
 			crossbar [CrossbarOnStem body]
 
-	foreach {suffix {Body Serif Crossbar}} [Object.entries SevenConfig] : do
+	foreach {suffix {fDiagonal Body Serif Crossbar}} [Object.entries SevenConfig] : do
 		create-glyph "seven.lnum.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			if Body : include : Body CAP
-			if Serif : include : Serif CAP
-			if Crossbar : include : Crossbar CAP
+			if fDiagonal
+				include : union
+					Body CAP fDiagonal
+					glyph-proc
+						if Serif : include : Serif CAP
+						if Crossbar : include : Crossbar CAP
+				begin
+					include : Body CAP fDiagonal
+					if Serif : include : Serif CAP
+					if Crossbar : include : Crossbar CAP
 
 		create-glyph "seven.onum.\(suffix)" : glyph-proc
 			include : OnumMarks.p

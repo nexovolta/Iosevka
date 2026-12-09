@@ -10,6 +10,10 @@ and bottom hooks, including independently selected tresillo hooks.
 The `capital-w` and `w` selectors include `square-bottom-flat` and
 `square-bottom-curly-flat` constructions with optional top serifs.
 
+The `two` selector includes straight- and curly-neck diagonal-bottom
+constructions with optional hooks and serifs. The `seven` selector combines
+diagonal tops with each stem construction, optional serifs and crossbars.
+
 <!-- BEGIN Section-OT-Character-Variants -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 
