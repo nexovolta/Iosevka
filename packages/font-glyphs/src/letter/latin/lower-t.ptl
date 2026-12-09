@@ -303,7 +303,7 @@ glyph-block Letter-Latin-Lower-T : begin
 		export : define [PLBody df sym top bot] : glyph-proc
 			local xLeft : BarLeftPos df sym
 			include : Body df sym top bot
-			include : HBar.b xLeft RightSB 0
+			include : HBar.b xLeft (RightSB + [HSwToV Stroke]) 0
 
 	glyph-block-export SmallTConfig
 	define SmallTConfig : SuffixCfg.weave
@@ -385,10 +385,18 @@ glyph-block Letter-Latin-Lower-T : begin
 			currentGlyph.copyBaseAnchorIfAbsent 'leaningAbove' 'above'
 			currentGlyph.copyBaseAnchorIfAbsent 'leaningBelow' 'below'
 
+		create-glyph "t/phoneticLeft1.\(suffix)" : glyph-proc
+			set-width df.width
+			include : df.markSet.b
+			include : Style.Body df sym top 0
+			include : HCrossBar.top df.middle (df.width + df.middle) ySmallTBarPos
+			set-base-anchor 'phoneticBarBottom' df.middle (ySmallTBarPos - Stroke)
+
 		create-glyph "t/phoneticLeft2.\(suffix)" : glyph-proc
 			set-width df.width
 			include : df.markSet.b
 			include : (Style.PLBody || Style.Body) df sym top 0
+			include : HCrossBar.top df.middle (df.width + df.middle) ySmallTBarPos
 
 		create-glyph "t/phoneticLeft3.\(suffix)" : glyph-proc
 			set-width dfN.width
@@ -522,7 +530,7 @@ glyph-block Letter-Latin-Lower-T : begin
 	derive-glyphs 'tMidHeightLeftHook' 0x1DF2A 't' : MakeMidHeightLeftHook 't' (XH - Stroke)
 	select-variant 't/compLigRight'
 
-	select-variant 't/phoneticLeft1' (shapeFrom -- 't')
+	select-variant 't/phoneticLeft1'
 	select-variant 't/phoneticLeft2'
 	select-variant 't/phoneticLeft3' (follow -- 't')
 	select-variant 't/phoneticLeft3/reduced' (shapeFrom -- 't/phoneticLeft3') (follow -- 't/phoneticLeft1')

@@ -222,7 +222,7 @@ glyph-block Letter-Latin-Lower-I : begin
 				curl xMiddle (bot + Hook)
 				arcvh
 				flat (xMiddle + Hook - 0.5 * stroke) (bot + 0.5 * stroke)
-				curl [Math.max df.rightSB : xMiddle + [Math.max tailLength HookX]] (bot + 0.5 * stroke) [heading Rightward]
+				curl ([Math.max df.rightSB : xMiddle + [Math.max tailLength HookX]] + [HSwToV : 1.5 * stroke]) (bot + 0.5 * stroke) [heading Rightward]
 
 		export : define [CasualTailBody kind] : match kind
 			[Just 'tailed'] Tailed
@@ -654,6 +654,11 @@ glyph-block Letter-Latin-Lower-I : begin
 			include [refer-glyph "l/uncentered.\(suffix)"] AS_BASE ALSO_METRICS
 			if (Body !== ILBody.PhoneticLeft) : include : CenterInkInFrame df
 
+		if [suffix.endsWith 'PL'] : create-glyph "l/phoneticLeftZ.\(suffix)" : glyph-proc
+			local df : DivFrame adws
+			include [refer-glyph "l.\(suffix)"] AS_BASE ALSO_METRICS
+			include : HCrossBar.top [xMiddleT df] (df.width + df.middle) XH
+
 		create-glyph "l/packPTMN.\(suffix)" : glyph-proc
 			local df : include : ThreeQuarterDf para.advanceScaleM Stroke 1 adws PhonotypicPackFraction
 			include : df.markSet.b
@@ -890,6 +895,7 @@ glyph-block Letter-Latin-Lower-I : begin
 
 		CreateTurnedLetter 'turnl' 0xA781 'l' HalfAdvance (XH / 2)
 		select-variant 'l/phoneticLeft' (shapeFrom -- 'l')
+		select-variant 'l/phoneticLeftZ' (follow -- 'l/phoneticLeft')
 		select-variant 'l/phoneticRight' (follow -- 'l')
 		select-variant 'l/compLigRight' (shapeFrom -- 'l')
 		select-variant 'lDot/base' (follow -- 'l')

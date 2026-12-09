@@ -1699,7 +1699,10 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 					jobs.nonDecomposable.push {toGn null toParts mak}
 					jobs.relApplications.push {gr gn toGn}
 
-		local thinFont : CreateDerivedFontFromJobs jobs {} : function [gs]
+		local thetaMasks {}
+		foreach {gn unicode parts} [items-of jobs.nonDecomposable] : if (unicode === 0x1DF24 || parts.1 === 'grek/theta.phonotypic')
+			thetaMasks.push : if (parts.1 === 'grek/theta.phonotypic') 'grek/theta/phonotypicMask' 'grek/theta/phoneticMask'
+		local thinFont : CreateDerivedFontFromJobs jobs thetaMasks : function [gs]
 			Thinner gs shrink true tfm.crowd tfm.crowdAdjScale
 
 		define [LigaturePlaceholderImpl aw markPlacement mak] : begin
@@ -1713,14 +1716,23 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 				include : tfm adws
 			return gni
 
-		define [LigaturePartImpl thinFont compress markDist maskPos] : lambda [gidPart] : begin
-			define gni : '.phonetic-ligature-part.' + gidPart + '@' + [{prefix compress markDist maskPos}.join '/']
+		define [LigaturePartImpl thinFont compress markDist maskPos thetaMask thetaOffset] : lambda [gidPart] : begin
+			define gni : '.phonetic-ligature-part.' + gidPart + '@' + [{prefix compress markDist maskPos thetaMask thetaOffset}.join '/']
 			if [query-glyph gni] : return gni
 			create-glyph gni : glyph-proc
 				set-width 0
 				include : difference
 					thinFont.queryByNameEnsured gidPart
 					MaskRight maskPos
+					if thetaMask
+					: then : begin
+						local tSource : thinFont.queryByNameEnsured gidPart
+						local bottom : tSource.gizmo.unapply tSource.baseAnchors.phoneticBarBottom
+						intersection
+							with-transform [ApparentTranslate thetaOffset 0] : thinFont.queryByNameEnsured thetaMask
+							MaskAbove bottom.y
+							MaskBelow XH
+					: else : no-shape
 				include : Ungizmo
 				include : Scale compress 1
 				include : Regizmo
@@ -1762,8 +1774,9 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 					if currentIsMark : then : begin
 						include [refer-glyph component]
 					: else : begin
+						local thetaMask : if (i === 0 && (unicode === 0x1DF24 || components.1 === 'grek/theta.phonotypic')) [if (components.1 === 'grek/theta.phonotypic') 'grek/theta/phonotypicMask' 'grek/theta/phoneticMask'] nothing
 						local part : EnsureComponentGlyphT component
-							LigaturePartImpl thinFont compress componentAdvance maskPos
+							LigaturePartImpl thinFont compress componentAdvance maskPos thetaMask (dfgs.0.advanceWidth - kern)
 						decomposition.push part
 						include [refer-glyph part]
 
@@ -1799,20 +1812,20 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 		list 0xFB02 {'f/compLigLeft3' 'l/compLigRight'} null
 
 	createPhoneticLigatures ToLetter 'phonetic2' para.advanceScaleMM 2 stdShrink 1 : list
-		list 0x02A3 {'d/phoneticLeft1' 'z/phoneticRight'} 'b'
-		list 0x02A4 {'d/phoneticLeft1' 'ezh/phoneticRight'} 'bp'
-		list 0x02A5 {'d/phoneticLeft1' 'zCurlyTail/phoneticRight'} 'b'
+		list 0x02A3 {'d/phoneticLeftZ' 'z/phoneticRight'} 'b'
+		list 0x02A4 {'d/phoneticLeftZ' 'ezh/phoneticJoin'} 'bp'
+		list 0x02A5 {'d/phoneticLeftZ' 'zCurlyTail/phoneticRight'} 'b'
 		list 0x02A6 {'t/phoneticLeft2' 's/phoneticRight'} 'b'
 		list 0x02A7 {'t/phoneticLeft3' 'esh'} 'bp'
 		list 0x02A8 {'t/phoneticLeft1' 'cCurlyTail'} 'b'
 		list 0x02A9 {'f/phoneticLeft' 'eng/phoneticRight'} 'bp'
 		list 0x02AA {'l/phoneticLeft' 's/phoneticRight'} 'b'
-		list 0x02AB {'l/phoneticLeft' 'z'} 'b'
-		list 0xAB66 {'d/phoneticLeft1' 'zRTail/phoneticRight'} 'bp'
+		list 0x02AB {'l/phoneticLeftZ' 'z/phoneticRight'} 'b'
+		list 0xAB66 {'d/phoneticLeftZ' 'zRTail/phoneticRight'} 'bp'
 		list 0xAB67 {'t/phoneticLeft1' 'sRTail'} 'bp'
-		list 0x1DF12 {'d/phoneticLeft1' 'ezhPalatalHook/phoneticRight'} 'bp'
+		list 0x1DF12 {'d/phoneticLeftZ' 'ezhPalatalHook/phoneticJoin'} 'bp'
 		list 0x1DF17 {'t/phoneticLeft3' 'eshPalatalHook'} 'bp'
-		list 0x1DF19 {'d/phoneticLeft1' 'ezhRTail/phoneticRight'} 'bp'
+		list 0x1DF19 {'d/phoneticLeftZ' 'ezhRTail/phoneticJoin'} 'bp'
 		list 0x1DF1C {'t/phoneticLeft3' 'eshRTail'} 'bp'
 		list 0x1DF1F {'d/phoneticLeft1' 'eth'} 'b'
 		list 0x1DF20 {'d/phoneticLeft2' 'lezh/phoneticRight'} 'bp'
@@ -1820,9 +1833,9 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 		list 0x1DF22 {'t/phoneticLeft4' 'lBelt/phoneticRight'} 'b'
 		list 0x1DF23 {'t/phoneticLeft3' 'lBeltRTail/phoneticRight'} 'bp'
 		list 0x1DF24 {'t/phoneticLeft1' 'grek/theta/nonCursive'} 'b'
-		list 0x1DF2B {'d/phoneticLeft1' 'ezhCurlyTail/phoneticRight'} 'bp'
+		list 0x1DF2B {'d/phoneticLeftZ' 'ezhCurlyTail/phoneticJoin'} 'bp'
 		list 0x1DF2C {'t/phoneticLeft3' 'eshCurlyTail'} 'bp'
-		list 0x1DF2E {'d/phoneticLeft1' 'zPalatalHook/phoneticRight'} 'bp'
+		list 0x1DF2E {'d/phoneticLeftZ' 'zPalatalHook/phoneticRight'} 'bp'
 		list 0x1DF38 {'t/phoneticLeft2' 'sPalatalHook/phoneticRight'} 'bp'
 		list 0xFB05 {'longs/compLigLeft' 't/compLigRight'} null
 		list 0xFB06 {'s/compLigLeft' 't/compLigRight'} null
@@ -1832,19 +1845,19 @@ glyph-block Autobuild-Pnonetic-Ligatures : begin
 		list 0xFB04 {'f/compLigLeft4' 'f/compLigLeft3' 'l/compLigRight'} null
 
 	createPhoneticLigatures ToSuperscript 'phoneticSuperscript' 1 2 stdShrink 1 : list
-		list 0x10787 {'d/phoneticLeft1' 'z/phoneticRight'} 'b'
-		list 0x1078A {'d/phoneticLeft1' 'ezh/phoneticRight'} 'bp'
-		list 0x10789 {'d/phoneticLeft1' 'zCurlyTail/phoneticRight'} 'bp'
+		list 0x10787 {'d/phoneticLeftZ' 'z/phoneticRight'} 'b'
+		list 0x1078A {'d/phoneticLeftZ' 'ezh/phoneticJoin'} 'bp'
+		list 0x10789 {'d/phoneticLeftZ' 'zCurlyTail/phoneticRight'} 'bp'
 		list 0x107AC {'t/phoneticLeft2' 's/phoneticRight'} 'b'
 		list 0x107AE {'t/phoneticLeft3' 'esh'} 'bp'
 		list 0x107AB {'t/phoneticLeft1' 'cCurlyTail'} 'b'
 		list 0x10790 {'f/phoneticLeft' 'eng/phoneticRight'} 'bp'
 		list 0x10799 {'l/phoneticLeft' 's/phoneticRight'} 'b'
-		list 0x1079A {'l/phoneticLeft' 'z'} 'b'
-		list 0x10788 {'d/phoneticLeft1' 'zRTail/phoneticRight'} 'bp'
+		list 0x1079A {'l/phoneticLeftZ' 'z/phoneticRight'} 'b'
+		list 0x10788 {'d/phoneticLeftZ' 'zRTail/phoneticRight'} 'bp'
 		list 0x107AD {'t/phoneticLeft1' 'sRTail'} 'bp'
-		list 0x1DFE0 {'d/phoneticLeft1' 'ezhCurlyTail/phoneticRight'} 'bp'
-		list 0x1DFE1 {'d/phoneticLeft1' 'ezhRTail/phoneticRight'} 'bp'
+		list 0x1DFE0 {'d/phoneticLeftZ' 'ezhCurlyTail/phoneticJoin'} 'bp'
+		list 0x1DFE1 {'d/phoneticLeftZ' 'ezhRTail/phoneticJoin'} 'bp'
 		list 0x1DFE4 {'t/phoneticLeft3' 'eshCurlyTail'} 'bp'
 		list 0x1DFE5 {'t/phoneticLeft3' 'eshRTail'} 'bp'
 

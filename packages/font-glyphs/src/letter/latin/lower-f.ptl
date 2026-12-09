@@ -11,8 +11,9 @@ glyph-block Letter-Latin-Lower-F : begin
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Letter-Shared : CreateAccentedComposition
 	glyph-block-import Letter-Shared-Shapes : FlatHookDepth DiagTail
-	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay PalatalHook nShoulder EngHook
+	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay PalatalHook EngHook
 	glyph-block-import Letter-Arc-Hook : CornerHookDepth CornerHookOffset CornerHookOutset CutArcTerminal DeltaCutStart DeltaCutEnd VerticalCutExtension
+	glyph-block-import Letter-Latin-Lower-N : NConfig
 
 	define CH-NONE 0
 	define CH-SERIF 1
@@ -427,6 +428,9 @@ glyph-block Letter-Latin-Lower-F : begin
 		local sw Stroke
 		local xN : xEngPart + dfEng.leftSB
 		local xEng : xEngPart + dfEng.rightSB
+		local engConfig NConfig.(para.variantSelector.('eng/phoneticRight'))
+		if (!engConfig) : throw : new Error "Missing feng eng variant '\(para.variantSelector.('eng/phoneticRight'))'"
+		local {engBody engCut _engTail _engSerifs} engConfig
 
 		local vsw : HSwToV sw
 		local hookDepth : FlatHookDepth dfLeft
@@ -438,7 +442,7 @@ glyph-block Letter-Latin-Lower-F : begin
 		local bodyG : new-glyph : glyph-proc
 			include : Body dfLeft pBar yBar ch sym null FengTrillCrossBar
 
-		include : with-transform [Scale compress 1] : glyph-proc
+		include : with-transform [ApparentScaleX compress] : glyph-proc
 			include : intersection bodyG [MaskBelow yJoin]
 			include : dispiro
 				widths.lhs sw
@@ -450,16 +454,8 @@ glyph-block Letter-Latin-Lower-F : begin
 			foreach [k : list 1 2 3] : include : VBar.r (barLeft + vsw + k * pitch) (Ascender - toothDepth) Ascender toothSw
 			include : FengTrillCrossBar barLeft (xN + [HSwToV Stroke]) yBar
 		include : with-transform [ApparentTranslate (xEngPart * compress) 0]
-			with-transform [Scale compress 1] : glyph-proc
-				include : VBar.l dfEng.leftSB 0 XH Stroke
-				include : nShoulder.shape
-					left -- (dfEng.leftSB + [HSwToV : 0.9 * Stroke])
-					right -- dfEng.rightSB
-					top -- XH
-					bottom -- 0
-					stroke -- Stroke
-					ada -- dfEng.smallArchDepthA
-					adb -- dfEng.smallArchDepthB
+			with-transform [ApparentScaleX compress] : glyph-proc
+				include : engBody XH dfEng.leftSB dfEng.rightSB 0 Stroke engCut dfEng.smallArchDepthA dfEng.smallArchDepthB
 				include : EngHook dfEng.rightSB 0 Descender
 
 		include : LeaningAnchor.Above.Hook (barLeft * compress) (xEng * compress)
@@ -475,6 +471,7 @@ glyph-block Letter-Latin-Lower-F : begin
 			serifless {[if body pNarrowFSide 0.95] CH-NONE}
 			serifed {[if body pNarrowFSide 0.95] CH-SERIF}
 			extended {[if body pNarrowFSide 0.95] CH-EXTENSION}
+			extendedSerifed {[if body pNarrowFSide 0.95] CH-EXTENSION-SERIF}
 			tailed {[if body pNarrowFSide 1.00] CH-HOOK}
 			diagonalTailed {[if body pNarrowFSide 1.00] CH-DIAGONAL-HOOK}
 			bottomVerticalCut {[if body pNarrowFSide 1.00] CH-VERTICAL-CUT}
