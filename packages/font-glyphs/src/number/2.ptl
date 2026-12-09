@@ -25,12 +25,14 @@ glyph-block Digits-Two : begin
 	define HOOK-VERTICAL 5
 	define HOOK-DIAGONAL 6
 
+	define [TwoDiagonalBottomEdge top left right] : MaskAboveLine left (0.08 * top) right 0 2
+
 	define [TwoStraightNeckArcT sink offset sw top hookStyle _left _right _hook fDiagonalBottom] : begin
 		local left : fallback _left SB
 		local right : fallback _right RightSB
 		local hook : fallback _hook Hook
 		define archDepth : [AdviceGlottalStopArchDepth top (+1)] * 0.95
-		define xLB : left + offset
+		define xLB : left + offset + [if fDiagonalBottom (0.06 * (right - left)) 0]
 		define xR : right - OX / 2
 		define yPhRight : top - archDepth * 1.5 - sw / 2 * (top / CAP - TanSlope)
 		define pStraightBarStart 0.75
@@ -81,10 +83,11 @@ glyph-block Digits-Two : begin
 			g4.down.mid (right - offsetU - OX / 2) (top - archDepth)
 			alsoThru.g2.withOffset 0.5 ([StrokeWidthBlend 0.425 0.4 sw] * [linreg 500 1 700 0.95 width]) 0 (0.25 * (offsetU - offsetD)) [widths.center sw]
 			flat (left + offsetD) (yBottom + 1) [widths.heading sw 0 Downward]
-			[if (sink == spiro-outline) corner curl] (left + offsetD) yBottom [heading Downward]
+			[if (sink == spiro-outline) corner curl] (left + offsetD) [if fDiagonalBottom (0 - 2 * sw) yBottom] [heading Downward]
 			if (sink == spiro-outline) {[corner (left - offsetU) yBottom]} {}
 
-		return : if (hookStyle === HOOK-VERTICAL) [CutArcTerminal shape (left - offsetU) top 0 sw true true] shape
+		local cutShape : if (hookStyle === HOOK-VERTICAL) [CutArcTerminal shape (left - offsetU) top 0 sw true true] shape
+		return : if fDiagonalBottom [intersection cutShape [MaskAbove 0]] cutShape
 
 	define [TwoShape top slab hookStyle _left _right _sw _hook _width] : glyph-proc
 		local left : fallback _left SB
@@ -123,18 +126,20 @@ glyph-block Digits-Two : begin
 			corner xLeft (yLeft + sw)
 
 	define [TwoDiagonalBarMask top left right sw fStraight] : begin
-		local xMid : left + [HSwToV : sw / 2]
+		local xMid : if fStraight (left + 0.06 * (right - left)) (left + [HSwToV : sw / 2])
 		if (!fStraight) : return : MaskRight xMid
 		local archDepth : [AdviceGlottalStopArchDepth top (+1)] * 0.95
 		local yRight : top - archDepth * 1.5 - sw / 2 * (top / CAP - TanSlope)
-		return : MaskRightLine xMid 0 ([mix left (right - OX / 2) 0.75] + [HSwToV : sw / 2]) [mix sw yRight 0.75] 2
+		return : MaskRightLine xMid 0 [mix xMid (right - OX / 2) 0.75] [mix sw yRight 0.75] 2
 
 	define [TwoDiagonalShape top slab hookStyle fStraight] : glyph-proc
 		local neck : if fStraight [TwoStraightNeckArcT dispiro 0 Stroke top hookStyle SB RightSB Hook true] [TwoArcShapeT dispiro 0 0 Stroke top hookStyle SB RightSB Hook Width true]
 		local bar : intersection [TwoDiagonalBar top SB RightSB Stroke] [TwoDiagonalBarMask top SB RightSB Stroke fStraight]
 		include : union neck bar
 			glyph-proc
-				if slab : include : VSerif.ur RightSB 0 VJut
+				if slab : include : intersection
+					VSerif.ur RightSB 0 VJut
+					TwoDiagonalBottomEdge top SB RightSB
 				if (hookStyle === HOOK-INWARD) : include : ArcStartSerif.InwardL SB top Stroke Hook
 				if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L SB top Stroke Hook
 

@@ -149,11 +149,56 @@ test("diagonal bars have parallel straight edges at every weight and slope", () 
 	}
 });
 
-test("straight numeral necks have horizontal terminal cuts", () => {
+test("diagonal two necks reach the baseline and join the bar without gaps", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const neck of ["straight", "curly"]) for (const serif of ["serifless", "serifed"]) {
+			const key = `${neck}-neck-diagonal-bottom-${serif}`;
+			const para = parameters(key, "diagonal-top-straight-serifless", slope, weight);
+			const glyph = buildGlyphs(para, filter).glyphStore.queryByUnicodeEnsured(0x32);
+			const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+			const segments = contours.flatMap(contour => contour.map(arc => [glyph.gizmo.unapply(arc.eval(0)), glyph.gizmo.unapply(arc.eval(1))]));
+			assert.ok(segments.some(([a, b]) =>
+				Math.abs(a.y) < 1 && Math.abs(b.y) < 1 &&
+				Math.abs(a.x - b.x) > para.stroke * 0.3 &&
+				Math.max(a.x, b.x) < para.width * 0.6), `${slope} ${weight} ${key} baseline`);
+			if (para.stroke > 0.08 * para.cap) {
+				const y = (para.stroke + 0.08 * para.cap) / 2;
+				const xs = crossings(glyph, y);
+				assert.equal(xs.length, 2, `${slope} ${weight} ${key} bar join=${xs}`);
+			}
+			for (const fraction of [0.9, 0.95, 0.98]) {
+				const x = para.sb + fraction * (para.width - 2 * para.sb);
+				const edge = 0.08 * para.cap * (1 - fraction);
+				const ys = verticalCrossings(glyph, x);
+				assert.ok(ys.length && Math.abs(Math.min(...ys) - edge) < 1, `${slope} ${weight} ${key} x=${x} expected=${edge} got=${ys}`);
+			}
+		}
+	}
+});
+
+test("diagonal seven start serifs follow the sloped top edge", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["straight", "bend", "curly", "square", "vertical-top", "vertical-bottom"]) {
+			for (const serif of ["serifed", "full-serifed"]) {
+				const key = `diagonal-top-${body}-${serif}`;
+				const para = parameters("straight-neck-serifless", key, slope, weight);
+				const glyph = buildGlyphs(para, filter).glyphStore.queryByUnicodeEnsured(0x37);
+				for (const fraction of [0.02, 0.05, 0.1, 0.15]) {
+					const x = para.sb + fraction * (para.width - 2 * para.sb);
+					const edge = para.cap * (1 - 0.06 * fraction);
+					const ys = verticalCrossings(glyph, x);
+					assert.ok(ys.length && Math.abs(Math.max(...ys) - edge) < 1, `${slope} ${weight} ${key} x=${x} expected=${edge} got=${ys}`);
+				}
+			}
+		}
+	}
+});
+
+test("straight seven stems have horizontal top terminal cuts", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
 		const para = parameters("straight-neck-diagonal-bottom-serifless", "diagonal-top-straight-serifless", slope, weight);
 		const store = buildGlyphs(para, filter).glyphStore;
-		for (const [cp, y] of [[0x32, 0], [0x37, para.cap]]) {
+		for (const [cp, y] of [[0x37, para.cap]]) {
 			const glyph = store.queryByUnicodeEnsured(cp);
 			const contours = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
 			const segments = contours.flatMap(contour => contour.map(arc => [glyph.gizmo.unapply(arc.eval(0)), glyph.gizmo.unapply(arc.eval(1))]));
