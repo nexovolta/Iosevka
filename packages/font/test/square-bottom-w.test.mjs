@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildGlyphs } from "@iosevka/font-glyphs";
 import * as Geometry from "@iosevka/geometry";
-import { AnyCv } from "@iosevka/glyph/relation";
+import { AnyCv, MathSansSerif } from "@iosevka/glyph/relation";
 import { getParametersT } from "../src/param/index.mjs";
 import { glyphPath } from "../src/glyph-svg.mjs";
 
@@ -39,6 +39,21 @@ function crossings(glyph, y) {
 		}
 	}
 	return xs.sort((a, b) => a - b);
+}
+function verticalCrossings(glyph, x) {
+	const ys = [];
+	for (const contour of new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs()) {
+		for (const arc of contour) {
+			let a = glyph.gizmo.unapply(arc.eval(0));
+			for (let k = 1; k <= 120; k++) {
+				const b = glyph.gizmo.unapply(arc.eval(k / 120));
+				if ((a.x <= x && b.x > x) || (b.x <= x && a.x > x))
+					ys.push(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+				a = b;
+			}
+		}
+	}
+	return ys.sort((a, b) => a - b);
 }
 
 test("square-bottom W variants and derivatives build across weights and slopes", () => {
@@ -78,6 +93,16 @@ test("square-bottom selections remain accessible as live W variants", () => {
 		assert.ok(AnyCv.query(glyph).filter(gr => gr.tag === tag)
 			.map(gr => store.queryByName(gr.get(glyph))).filter(Boolean)
 			.some(alt => glyphPath(alt) !== glyphPath(glyph)), `U+${cp.toString(16)}`);
+		if ([0x57, 0x77, 0x2c72, 0x2c73].includes(cp)) {
+			const variants = para.variants.primes.get(prime).variants;
+			const cvs = AnyCv.query(glyph);
+			for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
+				const key = `${body}-${center}-serifless`;
+				const cv = cvs.find(gr => gr.tag === tag && gr.rank === variants.get(key).rank);
+				const alt = cv && store.queryByName(cv.get(glyph));
+				assert.ok(alt && glyphPath(alt) !== glyphPath(glyph), `${key} U+${cp.toString(16)}`);
+			}
+		}
 	}
 });
 
@@ -88,6 +113,93 @@ test("all square-bottom serif options resolve for W and w", () => {
 			const store = buildGlyphs(parameters(key, "upright", 420), mainFilter).glyphStore;
 			for (const cp of [0x57, 0x77, 0x2c72, 0x2c73]) {
 				assert.ok(glyphPath(store.queryByUnicodeEnsured(cp)), `${key} U+${cp.toString(16)}`);
+			}
+		}
+	}
+});
+
+test("square-bottom middle heights and base thickness remain distinct across weights", () => {
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+			const heights = new Map([[0x57, []], [0x77, []]]);
+			for (const center of ["short-stem-", "", "almost-flat-top-", "flat-top-"]) {
+				const key = `${body}-${center}serifless`;
+				const para = parameters(key, slope, weight, spacing);
+				const store = buildGlyphs(para, mainFilter).glyphStore;
+				for (const cp of heights.keys()) {
+					const glyph = store.queryByUnicodeEnsured(cp);
+					const mid = verticalCrossings(glyph, glyph.advanceWidth / 2);
+					const base = verticalCrossings(glyph, glyph.advanceWidth * 0.38);
+					assert.ok(mid.length >= 2 && base.length >= 2, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}`);
+					heights.get(cp).push(mid.at(-1));
+					assert.ok(base[1] - base[0] >= Math.min(para.stroke * 0.95, mid.at(-1) * 0.21), `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} base=${base}`);
+					if (center === "flat-top-") {
+						const top = crossings(glyph, mid.at(-1) * 0.9);
+						const minimum = Math.min(para.stroke * 1.14, glyph.advanceWidth * 0.175);
+						assert.equal(top.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top=${top}`);
+						assert.ok(top[1] - top[0] >= minimum && top[5] - top[4] >= minimum, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} stems=${top}`);
+					}
+					const nearBase = crossings(glyph, base[1] + Math.min(2, para.stroke * 0.1));
+					assert.equal(nearBase.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} near base=${nearBase}`);
+					assert.ok(nearBase[2] - nearBase[1] > 0.03 * para.width && nearBase[4] - nearBase[3] > 0.03 * para.width, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} near-base counters=${nearBase}`);
+					const inner = crossings(glyph, Math.max(base[1] + para.stroke * 0.2, para.stroke * 1.8));
+					assert.equal(inner.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} inner=${inner}`);
+					assert.ok(inner[2] - inner[1] > 0.03 * para.width && inner[4] - inner[3] > 0.03 * para.width, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} counters=${inner}`);
+				}
+			}
+			for (const [cp, values] of heights) {
+				assert.ok(values.every((v, i) => !i || v > values[i - 1] + 1), `${spacing} ${slope} ${weight} ${body} U+${cp.toString(16)} heights=${values}`);
+			}
+		}
+	}
+});
+
+test("new middle-height selectors preserve existing ranks and resolve derivatives", () => {
+	const baseline = parameters("square-bottom-flat-serifless", "upright", 420, "term", true);
+	for (const [prime, firstRank] of [["capital-w", 116], ["w", 135]]) {
+		const variants = baseline.variants.primes.get(prime).variants;
+		assert.equal(variants.get("square-bottom-flat-serifless").rank, firstRank);
+		assert.equal(variants.get("square-bottom-curly-flat-serifless").rank, firstRank + 5);
+		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+			for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
+				for (const serif of ["serifless", "motion-serifed", "serifed", "top-right-motion-serifed", "bilateral-motion-serifed"]) {
+					assert.ok(variants.has(`${body}-${center}-${serif}`), `${prime} ${body}-${center}-${serif}`);
+				}
+			}
+		}
+	}
+	for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const center of ["short-stem", "almost-flat-top", "flat-top"]) {
+		const key = `${body}-${center}-serifed`;
+		const store = buildGlyphs(parameters(key, "italic", 920), filter).glyphStore;
+		for (const cp of [0x57, 0x77, 0x1d21, 0x2c72, 0x2c73, 0x1df3f, 0x2ac, 0x28d, 0x51c, 0x51d, 0x20a9, 0xa7c2, 0xa7c3, 0x1df65])
+			assert.ok(glyphPath(store.queryByUnicodeEnsured(cp)), `${key} U+${cp.toString(16)}`);
+	}
+	for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) {
+		const key = `${body}-almost-flat-top-serifed`;
+		const store = buildGlyphs(parameters(key, "upright", 420), mainFilter).glyphStore;
+		for (const cp of [0x57, 0x77]) {
+			const glyph = store.queryByUnicodeEnsured(cp);
+			const sans = store.queryByName(MathSansSerif.get(glyph));
+			assert.ok(sans && glyphPath(sans) !== glyphPath(glyph), `${key} U+${cp.toString(16)} math sans serif`);
+			assert.equal(verticalCrossings(sans, sans.advanceWidth / 2).at(-1), verticalCrossings(glyph, glyph.advanceWidth / 2).at(-1), `${key} U+${cp.toString(16)} middle height`);
+		}
+	}
+});
+
+test("square-bottom outer terminals do not protrude above the top", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom-flat", "square-bottom-curly-flat"]) for (const serif of ["serifless", "serifed"]) {
+			const key = `${body}-flat-top-${serif}`;
+			const store = buildGlyphs(parameters(key, slope, weight), mainFilter).glyphStore;
+			for (const cp of [0x57, 0x77]) {
+				const glyph = store.queryByUnicodeEnsured(cp);
+				const top = verticalCrossings(glyph, glyph.advanceWidth / 2).at(-1);
+				let maximum = -Infinity;
+				for (const contour of new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs()) {
+					for (const arc of contour) for (let k = 0; k <= 60; k++)
+						maximum = Math.max(maximum, glyph.gizmo.unapply(arc.eval(k / 60)).y);
+				}
+				assert.ok(maximum <= top + 0.1, `${slope} ${weight} ${key} U+${cp.toString(16)} top=${top} maximum=${maximum}`);
 			}
 		}
 	}

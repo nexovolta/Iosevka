@@ -8,7 +8,8 @@ Cyrillic ksi (`Ѯѯ`). Its `flat-top-broken-alt` variants support optional serif
 and bottom hooks, including independently selected tresillo hooks.
 
 The `capital-w` and `w` selectors include `square-bottom-flat` and
-`square-bottom-curly-flat` constructions with optional top serifs.
+`square-bottom-curly-flat` constructions with optional top serifs and
+`short-stem`, `almost-flat-top`, and `flat-top` middle-stem heights.
 
 The `two` selector includes straight- and curly-neck diagonal-bottom
 constructions with optional hooks and serifs. The `seven` selector combines

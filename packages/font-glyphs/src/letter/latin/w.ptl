@@ -30,6 +30,7 @@ glyph-block Letter-Latin-W : begin
 	define MIDH-OTHER 0
 	define MIDH-TOP 1
 	define MIDH-ALMOST-TOP 2
+	define MIDH-SHORT-STEM 3
 
 	glyph-block-export SERIFS-NONE SERIFS-MOTION SERIFS-CYRL-OMEGA SERIFS-ALL SERIFS-ALL-OUTER SERIFS-ALL-ASYMMETRIC SERIFS-ALL-REVERSE-ASYMMETRIC SERIFS-BILATERAL-MOTION
 	define SERIFS-NONE 0
@@ -73,6 +74,7 @@ glyph-block Letter-Latin-W : begin
 		[Just MIDH-TOP] top
 		[Just MIDH-ALMOST-TOP] : top - Stroke
 		[Just MIDH-OTHER] midh
+		[Just MIDH-SHORT-STEM] midh
 
 	glyph-block-export WDim WShapeImpl WSquareTopShape WConfig
 	define [WDim df top bodyType slabType midHClass] : begin
@@ -325,10 +327,19 @@ glyph-block Letter-Latin-W : begin
 		include : WInnerBody df top bodyType dim fReverse
 		include : WSerifs df top bodyType slabType dim
 
+	define [WSquareBottomStroke df dim] : Math.min (dim.strokeOuter * 1.12) : VSwToH ((df.rightSB - df.leftSB) * 0.22)
+
 	define [WSquareBottomImpl df top bodyType slabType midHClass yRight fHook] : glyph-proc
 		local dim : WDim df top bodyType slabType midHClass
-		local sw : Math.min dim.strokeOuter : VSwToH ((df.rightSB - df.leftSB) * 0.19)
+		local sw : WSquareBottomStroke df dim
 		local fine : Math.min [df.adviceStroke 3] : VSwToH ((df.rightSB - df.leftSB) * 0.13)
+		local baseSw : Math.min Stroke : top * 0.22
+		local midDefault : WMidHeight df top bodyType MIDH-OTHER
+		local midHeight : match midHClass
+			[Just MIDH-SHORT-STEM] : top * 0.45
+			[Just MIDH-ALMOST-TOP] : Math.max (top - Stroke) ((top + midDefault) / 2)
+			[Just MIDH-TOP] top
+			__ midDefault
 		local xLeft : mix df.leftSB df.rightSB 0.18
 		local xRight : mix df.leftSB df.rightSB 0.82
 		include : union
@@ -339,6 +350,7 @@ glyph-block Letter-Latin-W : begin
 						list [flat df.leftSB top [heading Downward]] [curl df.leftSB (top * 0.75) [heading Downward]] [g4 xLeft 0]
 						list [flat df.leftSB top] [curl xLeft 0]
 				MaskAbove 0
+				MaskBelow top
 			intersection
 				dispiro
 					widths.rhs sw
@@ -346,8 +358,9 @@ glyph-block Letter-Latin-W : begin
 						list [flat df.rightSB yRight [heading Downward]] [curl df.rightSB (yRight * 0.75) [heading Downward]] [g4 xRight 0]
 						list [flat df.rightSB yRight] [curl xRight 0]
 				MaskAbove 0
-			HBar.b xLeft xRight 0 fine
-			VBar.m df.middle 0 [WMidHeight df top bodyType midHClass] fine
+				MaskBelow yRight
+			HBar.b xLeft xRight 0 baseSw
+			VBar.m df.middle 0 midHeight fine
 		include : WSerifs df top FORM-CURLY slabType dim sw
 		if fHook : begin
 			eject-contour 'serifRT'
@@ -356,7 +369,7 @@ glyph-block Letter-Latin-W : begin
 	define [WSquareBottomShape df top bodyType slabType midHClass] : WSquareBottomImpl df top bodyType slabType midHClass top false
 	define [WSquareBottomHookRightShape df top bodyType slabType midHClass] : begin
 		local dim : WDim df top bodyType slabType midHClass
-		local sw : Math.min dim.strokeOuter : VSwToH ((df.rightSB - df.leftSB) * 0.19)
+		local sw : WSquareBottomStroke df dim
 		WSquareBottomImpl df top bodyType slabType midHClass (top - TailY - 0.5 * sw - O) true
 
 	define [WReverseAsymmetricShape df top asymBodyType slabType midHClass] : glyph-proc
@@ -589,6 +602,12 @@ glyph-block Letter-Latin-W : begin
 			squareTopDoubleV {WSquareTopShape WSquareTopHookRightShape FORM-DOUBLE-V MIDH-TOP para.advanceScaleM para.advanceScaleT}
 			squareBottomFlat {WSquareBottomShape WSquareBottomHookRightShape FORM-STRAIGHT MIDH-OTHER para.advanceScaleM para.advanceScaleM}
 			squareBottomCurlyFlat {WSquareBottomShape WSquareBottomHookRightShape FORM-CURLY MIDH-OTHER para.advanceScaleM para.advanceScaleM}
+			squareBottomFlatShortStem {WSquareBottomShape WSquareBottomHookRightShape FORM-STRAIGHT MIDH-SHORT-STEM para.advanceScaleM para.advanceScaleM}
+			squareBottomFlatAlmostFlatTop {WSquareBottomShape WSquareBottomHookRightShape FORM-STRAIGHT MIDH-ALMOST-TOP para.advanceScaleM para.advanceScaleM}
+			squareBottomFlatFlatTop {WSquareBottomShape WSquareBottomHookRightShape FORM-STRAIGHT MIDH-TOP para.advanceScaleM para.advanceScaleM}
+			squareBottomCurlyFlatShortStem {WSquareBottomShape WSquareBottomHookRightShape FORM-CURLY MIDH-SHORT-STEM para.advanceScaleM para.advanceScaleM}
+			squareBottomCurlyFlatAlmostFlatTop {WSquareBottomShape WSquareBottomHookRightShape FORM-CURLY MIDH-ALMOST-TOP para.advanceScaleM para.advanceScaleM}
+			squareBottomCurlyFlatFlatTop {WSquareBottomShape WSquareBottomHookRightShape FORM-CURLY MIDH-TOP para.advanceScaleM para.advanceScaleM}
 			cursive {WCursiveImpl WHookRightCursive FORM-CURSIVE MIDH-OTHER para.advanceScaleMM para.advanceScaleM}
 			cursiveFlatTop {WCursiveImpl WHookRightCursive FORM-CURSIVE MIDH-TOP para.advanceScaleMM para.advanceScaleM}
 			cyrlOmega {WShapeImpl WHookRightShape FORM-CYRL-OMEGA MIDH-OTHER para.advanceScaleMM para.advanceScaleM}
