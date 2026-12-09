@@ -9,7 +9,7 @@ glyph-block Letter-Latin-V : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Letter-Shared : CreateTurnedLetter
-	glyph-block-import Letter-Shared-Shapes : SerifFrame PalatalHook uBowl VerticalHook
+	glyph-block-import Letter-Shared-Shapes : SerifFrame PalatalHook uBowl VerticalHook RightwardTailedBar
 
 	glyph-block-export VCornerHalfWidth
 	define VCornerHalfWidth : HSwToV : 1.15 * HalfStroke
@@ -204,19 +204,33 @@ glyph-block Letter-Latin-V : begin
 			g4 (df.middle + cornerHW) 0 [widths.rhs fine]
 
 	glyph-block-export VHookLeftShape
-	define [VHookLeftShape] : with-params [df fBarStraight top [sw Stroke] [hookWidthOuter (TailX / 3)] [hookWidthInner (TailX / 3)]] : glyph-proc
-		include : VShape df fBarStraight top (sw -- sw)
+	define [VHookLeftShape] : with-params [df fBarStraight top [sw Stroke] [hookWidthOuter (TailX / 3)] [hookWidthInner (TailX / 3)] [fSquareTop false]] : glyph-proc
+		if fSquareTop : include : VSquareTopShape df top (sw -- sw)
+		: else : include : VShape df fBarStraight top (sw -- sw)
 		eject-contour 'strokeDown'
 		eject-contour 'bottomCap'
 
 		define cornerHW : VCornerHalfWidth * (sw / Stroke)
 		define fine : Math.min sw : [if fBarStraight VShapeFineStraight VShapeFine] * (sw / Stroke)
-		include : union [VBottomCapShape df fBarStraight sw] : dispiro
-			widths.lhs sw
-			straight.right.start (df.leftSB - hookWidthOuter - [Math.max 0 : 1.2 * sw * TanSlope]) ((top - O) - sw)
-			g4 (df.leftSB + hookWidthInner) (top - TailY - 0.5 * sw)
-			quadControls 0.6 0.75 64 unimportant
-			g4 (df.middle - cornerHW) 0 [widths.lhs fine]
+		if fSquareTop : begin
+			local yJoin : VSquareTopYJoin top
+			local hw : VSquareTopHw sw
+			include : union
+				new-glyph : glyph-proc
+					include : RightwardTailedBar (2 * df.middle - df.leftSB) 0 (top - yJoin + TINY) sw
+					include : FlipAround df.middle (top / 2)
+				spiro-outline
+					corner df.leftSB yJoin
+					corner (df.leftSB + hw) yJoin
+					corner df.middle 0
+					corner (df.middle - hw) 0
+		: else : begin
+			include : union [VBottomCapShape df fBarStraight sw] : dispiro
+				widths.lhs sw
+				straight.right.start (df.leftSB - hookWidthOuter - [Math.max 0 : 1.2 * sw * TanSlope]) ((top - O) - sw)
+				g4 (df.leftSB + hookWidthInner) (top - TailY - 0.5 * sw)
+				quadControls 0.6 0.75 64 unimportant
+				g4 (df.middle - cornerHW) 0 [widths.lhs fine]
 
 	define [VLoopShape] : with-params [df fBarStraight top [sw Stroke]] : glyph-proc
 		include : VShape df fBarStraight top (sw -- sw)

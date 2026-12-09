@@ -12,7 +12,7 @@ glyph-block Letter-Cyrillic-El : begin
 	glyph-block-import Letter-Shared : CreateSelectorVariants DefineSelectorGlyph
 	glyph-block-import Letter-Shared-Shapes : SerifFrame LegShape RightwardTailedBar
 	glyph-block-import Letter-Shared-Shapes : CyrDescender CyrTailDescender PalatalHook MidHook UpwardHookShape KomiHookSerifs KomiHookSerif
-	glyph-block-import Letter-Latin-Upper-Lambda-Delta : LambdaShape
+	glyph-block-import Letter-Latin-Upper-Lambda-Delta : LambdaShape LambdaHookRightShape
 
 	define BODY-NONE 0
 	define BODY-STRAIGHT 1
@@ -20,6 +20,9 @@ glyph-block Letter-Cyrillic-El : begin
 	define BODY-LAMBDA-TRI 10
 	define BODY-LAMBDA-CURLY 11
 	define BODY-LAMBDA-SQUARE 12
+	define BODY-LAMBDA-TRI-TAILED 13
+	define BODY-LAMBDA-CURLY-TAILED 14
+	define BODY-LAMBDA-SQUARE-TAILED 15
 
 	define SLAB-NONE 0
 	define SLAB-ALL 1
@@ -33,8 +36,9 @@ glyph-block Letter-Cyrillic-El : begin
 	define SERIF-ALL 2
 
 	glyph-block-export CyrElShape
-	define [CyrElShape left right top bodyType slabType _sw] : glyph-proc
+	define [CyrElShape left right top bodyType slabType _sw _topSerifExtra] : glyph-proc
 		local sw : fallback _sw Stroke
+		local topSerifExtra : fallback _topSerifExtra 0
 		local xTopLeft : mix left right 0.075
 		local xBotLeft : mix SB 0 : if SLAB 1.00 0.75
 		include : match bodyType
@@ -49,11 +53,11 @@ glyph-block Letter-Cyrillic-El : begin
 			sw -- sw
 
 		include : tagged 'serifLT' : match slabType
-			[Just SLAB-ALL] : HSerif.lt xTopLeft top SideJut sw
-			[Just SLAB-LOWER] : HSerif.lt xTopLeft top SideJut sw
-			[Just SLAB-TAILED-U] : HSerif.lt xTopLeft top SideJut sw
-			[Just SLAB-TAILED-I] : HSerif.lt xTopLeft top SideJut sw
-			[Just SLAB-MOTION] : HSerif.lt xTopLeft top SideJut sw
+			[Just SLAB-ALL] : HSerif.lt xTopLeft top (SideJut + topSerifExtra) sw
+			[Just SLAB-LOWER] : HSerif.lt xTopLeft top (SideJut + topSerifExtra) sw
+			[Just SLAB-TAILED-U] : HSerif.lt xTopLeft top (SideJut + topSerifExtra) sw
+			[Just SLAB-TAILED-I] : HSerif.lt xTopLeft top (SideJut + topSerifExtra) sw
+			[Just SLAB-MOTION] : HSerif.lt xTopLeft top (SideJut + topSerifExtra) sw
 			__ : glyph-proc
 		include : tagged 'SerifRT' : match slabType
 			[Just SLAB-ALL] : HSerif.rt right top SideJut sw
@@ -69,7 +73,8 @@ glyph-block Letter-Cyrillic-El : begin
 	define LAMBDA-SLAB-RIGHT 4
 	define LAMBDA-SLAB-SMALL-CYRL 8
 
-	define [ElIsLambda bodyType] : (bodyType === BODY-LAMBDA-TRI) || (bodyType === BODY-LAMBDA-CURLY) || (bodyType === BODY-LAMBDA-SQUARE)
+	define [ElIsLambda bodyType] : (bodyType >= BODY-LAMBDA-TRI) && (bodyType <= BODY-LAMBDA-SQUARE-TAILED)
+	define [ElLambdaIsTailed bodyType] : bodyType >= BODY-LAMBDA-TRI-TAILED
 
 	define [ElStandardSlab serifType fCapital bodyType] : begin
 		local italicLower : (!fCapital) && para.isItalic
@@ -96,8 +101,8 @@ glyph-block Letter-Cyrillic-El : begin
 		local xTopBarRightEnd : mix df.width df.rightSB : if vSlab 0.25 0.375
 
 		if [ElIsLambda bodyType] : begin
-			local elDf : df.slice 3 2
-			include : LambdaShape
+			local elDf : df.sliceFine 3 2 0.75
+			include : [if [ElLambdaIsTailed bodyType] LambdaHookRightShape LambdaShape]
 				df -- elDf
 				fBarStraight -- fBarStraight
 				slabKind -- [ElLambdaSlabKind serifType fLower]
@@ -110,17 +115,18 @@ glyph-block Letter-Cyrillic-El : begin
 				local swVJut : Math.min (VJutStroke * (sw / Stroke)) : VSwToH : 0.625 * (xTopBarRightEnd - xJoin)
 				include : VSerif.dr xTopBarRightEnd top VJut swVJut
 		: else : begin
-			local xm : if SLAB
+			local originalXm : if SLAB
 				[mix df.leftSB df.rightSB 0.625] + [HSwToV : 0.25 * sw]
 				mix df.leftSB df.rightSB : if (df.adws > 1) (2 / 3) (3 / 4)
+			local xm : Math.min (df.leftSB + 1.5 * (originalXm - df.leftSB)) (xTopBarRightEnd - [HSwToV sw])
 			include : CyrElShape df.leftSB xm top bodyType [ElStandardSlab serifType (!fLower) bodyType] sw
 			include : HBar.t xm xTopBarRightEnd top sw
 			if vSlab : begin
 				local swVJut : Math.min (VJutStroke * (sw / Stroke)) : VSwToH : 0.625 * (xTopBarRightEnd - xm)
 				include : VSerif.dr xTopBarRightEnd top VJut swVJut
 
-	define [CyrElLambdaLikeShape fBarStraight fSquareBottom top fLower serifType] : glyph-proc
-		include : LambdaShape
+	define [CyrElLambdaLikeShape bodyType fBarStraight fSquareBottom top fLower serifType] : glyph-proc
+		include : [if [ElLambdaIsTailed bodyType] LambdaHookRightShape LambdaShape]
 			df -- [DivFrame 1]
 			fBarStraight -- fBarStraight
 			slabKind -- [ElLambdaSlabKind serifType fLower]
@@ -130,7 +136,7 @@ glyph-block Letter-Cyrillic-El : begin
 
 	define [CyrElBodyShape bodyType fBarStraight fSquareBottom top fCapital serifType] : glyph-proc
 		include : if [ElIsLambda bodyType]
-			then : CyrElLambdaLikeShape fBarStraight fSquareBottom top (!fCapital) serifType
+			then : CyrElLambdaLikeShape bodyType fBarStraight fSquareBottom top (!fCapital) serifType
 			else : CyrElShape SB RightSB top bodyType [ElStandardSlab serifType fCapital bodyType]
 
 	define [CyrElLeftHalf df top bodyType fBarStraight fSquareBottom serifType fLower] : glyph-proc
@@ -145,12 +151,13 @@ glyph-block Letter-Cyrillic-El : begin
 						top -- top
 						sw -- df.mvs
 						fSquareBottom -- fSquareBottom
+						topSerifExtra -- [if para.isQuasiProportional [HSwToV : 0.5 * df.mvs] 0]
 					intersection [MaskRight df.middle] [MaskBelow : top - df.mvs]
 				MaskLeft xRight
-			include : HBar.t df.middle xRight top df.mvs
+			include : HBar.t (df.middle - [HSwToV df.mvs]) xRight top df.mvs
 		: else : begin
 			local slab : if (serifType === SERIF-NONE) SLAB-NONE SLAB-MOTION
-			include : CyrElShape df.leftSB (df.middle + [HSwToV : 0.5 * df.mvs]) top BODY-NONE slab df.mvs
+			include : CyrElShape df.leftSB (df.middle + [HSwToV : 0.5 * df.mvs]) top BODY-NONE slab df.mvs [if para.isQuasiProportional [HSwToV : 0.5 * df.mvs] 0]
 
 	define [CyrElMidHookShape df top bodyType fBarStraight fSquareBottom serifType fLower] : glyph-proc
 		local xm : df.middle + [HSwToV : 0.5 * df.mvs]
@@ -172,7 +179,7 @@ glyph-block Letter-Cyrillic-El : begin
 			local body : if (bodyType === BODY-TAILED) BODY-TAILED BODY-STRAIGHT
 			local slab : ElStandardSlab serifType (!fLower) body
 			include : difference
-				CyrElShape df.leftSB xm top body slab df.mvs
+				CyrElShape df.leftSB xm top body slab df.mvs [if para.isQuasiProportional [HSwToV : 0.5 * df.mvs] 0]
 				intersection [MaskBelow Stroke] [MaskRight : mix xm (df.rightSB - [HSwToV df.mvs]) 0.625]
 		include : MidHook.m df top
 
@@ -194,6 +201,9 @@ glyph-block Letter-Cyrillic-El : begin
 			curly {BODY-LAMBDA-CURLY false false}
 			square {BODY-LAMBDA-SQUARE true true}
 			tailed {BODY-TAILED false false}
+			triangularTailed {BODY-LAMBDA-TRI-TAILED true false}
+			curlyTailed {BODY-LAMBDA-CURLY-TAILED false false}
+			squareTailed {BODY-LAMBDA-SQUARE-TAILED true true}
 		object
 			serifless SERIF-NONE
 			motionSerifed SERIF-MOTION
@@ -204,7 +214,7 @@ glyph-block Letter-Cyrillic-El : begin
 		topRightSerifed true
 
 	foreach {suffix {{bodyType fBarStraight fSquareBottom} serifType}} [Object.entries ElConfig] : do
-		local fTailed : bodyType === BODY-TAILED
+		local fTailed : (bodyType === BODY-TAILED) || [ElLambdaIsTailed bodyType]
 
 		if (!fTailed) : begin
 			create-glyph "cyrl/El.\(suffix)" : glyph-proc
@@ -263,16 +273,16 @@ glyph-block Letter-Cyrillic-El : begin
 			include : MarkSet.e
 			include : CyrElBodyShape bodyType fBarStraight fSquareBottom XH false serifType
 
-		if (!fTailed) : begin
+		if (bodyType !== BODY-TAILED) : begin
 			create-glyph "cyrl/elDescender.\(suffix)" : glyph-proc
 				include [refer-glyph "cyrl/el.\(suffix)"] AS_BASE ALSO_METRICS
-				include [CyrDescender.rSideJut RightSB 0]
+				include [CyrDescender.rSideJut RightSB 0 (fTailed -- [ElLambdaIsTailed bodyType])]
 			create-glyph "cyrl/elTail.\(suffix)" : glyph-proc
 				include [refer-glyph "cyrl/el.\(suffix)"] AS_BASE ALSO_METRICS
-				include [CyrTailDescender.rSideJut RightSB 0]
+				include [CyrTailDescender.rSideJut RightSB 0 (fTailed -- [ElLambdaIsTailed bodyType])]
 			create-glyph "cyrl/elHook.\(suffix)" : glyph-proc
 				include [refer-glyph "cyrl/el.\(suffix)"] AS_BASE ALSO_METRICS
-				include [PalatalHook.rSideJut RightSB 0]
+				include [PalatalHook.rSideJut RightSB 0 (fTailed -- [ElLambdaIsTailed bodyType])]
 
 		create-glyph "cyrl/elMidHook.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleMM 3
@@ -312,6 +322,10 @@ glyph-block Letter-Cyrillic-El : begin
 			include : CyrElLeftHalf df XH bodyType fBarStraight fSquareBottom serifType true
 
 	foreach ser [items-of : list 'Serifless' 'MotionSerifed' 'Serifed'] : do
+		foreach body [items-of : list 'triangular' 'curly' 'square'] : do
+			alias "cyrl/lje/leftHalf.\(body)Tailed\(ser)" null "cyrl/lje/leftHalf.\(body)\(ser)"
+			foreach {hookSuffix _} [Object.entries KomiHookSerifs] : do
+				alias "cyrl/ljeKomi.\(body)Tailed\(ser).\(hookSuffix)" null "cyrl/ljeKomi.\(body)\(ser).\(hookSuffix)"
 		alias "cyrl/elDescender.tailed\(ser)" null "cyrl/elDescender.standard\(ser)"
 		alias "cyrl/elTail.tailed\(ser)" null "cyrl/elTail.standard\(ser)"
 		alias "cyrl/elHook.tailed\(ser)" null "cyrl/elHook.standard\(ser)"

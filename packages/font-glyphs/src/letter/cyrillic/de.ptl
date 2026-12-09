@@ -9,6 +9,7 @@ glyph-block Letter-Cyrillic-De : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : ExtendAboveBaseAnchors ExtendBelowBaseAnchors
+	glyph-block-import Mark-Above : MeasureGlyphBoundsInY
 	glyph-block-import Letter-Shared : CreateAccentedComposition CreateSelectorVariants
 	glyph-block-import Letter-Shared-Shapes : OBarRight
 	glyph-block-import Letter-Cyrillic-Ze : CyrZe ZeConfig SLAB-FLAT-HOOK SLAB-CORNER-HOOK
@@ -193,10 +194,12 @@ glyph-block Letter-Cyrillic-De : begin
 
 	define [CyrSoftDeShape vSlab] : function [fCapital df top bodyType serifType _sw _desc _fLegs] : glyph-proc
 		local sw : fallback _sw Stroke
-		local xm : if SLAB
+		local originalXm : if SLAB
 			[mix df.leftSB df.rightSB 0.625] + [HSwToV : 0.25 * sw]
 			mix df.leftSB df.rightSB : if (df.adws > 1) (2 / 3) (3 / 4)
-		local deDf : df.slice 3 2
+		local xTopBarRightEnd : mix df.width df.rightSB : if vSlab 0.250 0.375
+		local xm : Math.min (df.leftSB + 1.5 * (originalXm - df.leftSB)) (xTopBarRightEnd - [HSwToV sw])
+		local deDf : df.sliceFine 3 2 0.75
 
 		local [object xTopRight] : include : match bodyType
 			[Just BODY-TRIANGULAR] : CyrDeDeltaLikeShape true false top serifType deDf sw _desc _fLegs
@@ -206,7 +209,6 @@ glyph-block Letter-Cyrillic-De : begin
 
 		local fDeltaLike : (bodyType === BODY-TRIANGULAR) || (bodyType === BODY-CURLY) || (bodyType === BODY-SQUARE)
 		local xJoin : if fDeltaLike [deDf.middle + [HSwToV : 0.5 * sw]] xTopRight
-		local xTopBarRightEnd : mix df.width df.rightSB : if vSlab 0.250 0.375
 		include : HBar.t (xJoin + O) xTopBarRightEnd top sw
 		if vSlab : begin
 			local swVJut : Math.min (VJutStroke * (sw / Stroke)) : VSwToH : 0.625 * (xTopBarRightEnd - xJoin)
@@ -308,7 +310,6 @@ glyph-block Letter-Cyrillic-De : begin
 	alias 'cyrl/de.upright' null 'cyrl/de.standardSerifless'
 
 	CreateSelectorVariants 'cyrl/DeSoft' 0xA662 DeUprightSuffixes (follow -- 'cyrl/De')
-	CreateSelectorVariants 'cyrl/deSoft' 0xA663 DeUprightSuffixes
 	CreateSelectorVariants 'cyrl/Dzze' 0xA688 DeUprightSuffixes (follow -- 'cyrl/De')
 	CreateSelectorVariants 'cyrl/dzze.upright' null DeUprightSuffixes
 
@@ -363,6 +364,30 @@ glyph-block Letter-Cyrillic-De : begin
 		return : if [fallback _fFlat false]
 			then : CyrDeItalicFlatParts df sw
 			else : spiro-outline : CyrDeItalicKnots df sw
+
+	define cyrSoftDeCursiveDf : DivFrame para.advanceScaleM 3
+	define cyrSoftDeCursiveConfig : object
+		cursiveSerifless false
+		cursiveFlatBowlSerifless true
+	foreach {suffix fFlat} [Object.entries cyrSoftDeCursiveConfig] : do
+		DefineDeSelectorGlyph 'cyrl/deSoft' suffix cyrSoftDeCursiveDf 'b'
+		foreach {suffixGhe cyrSoftDeVSlab} [Object.entries CyrSoftDeGheConfig] : do
+			create-glyph "cyrl/deSoft.\(suffix).\(suffixGhe)" : glyph-proc
+				set-width 0
+				set-mark-anchor 'cvDecompose' 0 0
+				local deDf : cyrSoftDeCursiveDf.sliceFine 3 2 0.75
+				local sw : 0 + cyrSoftDeCursiveDf.mvs
+				local xEnd : mix cyrSoftDeCursiveDf.width cyrSoftDeCursiveDf.rightSB : if cyrSoftDeVSlab 0.25 0.375
+				include : CyrDeItalicShape deDf sw fFlat
+				local bounds : include : MeasureGlyphBoundsInY (XH - 0.5 * sw) XH
+				if (!bounds) : throw : new Error "Cannot locate cursive soft-de bar attachment"
+				local xJoin : bounds.xMax - [HSwToV : 0.25 * sw]
+				include : HBar.t xJoin xEnd XH sw
+				if cyrSoftDeVSlab : begin
+					local swVJut : Math.min (VJutStroke * (sw / Stroke)) : VSwToH : 0.625 * (xEnd - xJoin)
+					include : VSerif.dr xEnd XH VJut swVJut
+		select-variant "cyrl/deSoft.\(suffix)" (follow -- 'cyrl/enghe/ghe')
+	CreateSelectorVariants 'cyrl/deSoft' 0xA663 [DeUprightSuffixes.concat {'cursiveSerifless' 'cursiveFlatBowlSerifless'}]
 
 	create-glyph 'cyrl/de.cursiveSerifless' : glyph-proc
 		include : MarkSet.b

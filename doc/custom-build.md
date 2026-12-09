@@ -5531,13 +5531,19 @@ attachment-compatible bottom terminal.
     <tr><td>Cyrillic Lower Ka with rounded connected arms, and serifs on the vertical stem</td></tr>
     </table></details>
   - Styles for `л` (Cyrillic Lower El)
-    <details><summary>2 variants</summary>
+    <details><summary>24 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-el-straight.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-el-straight.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-el = 'straight'</code>, <code>cv95 = 1</code></td></tr>
-    <tr><td>Cyrillic Lower El (<code>л</code>) with standard shape (default)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-el-tailed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-el-tailed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-el = 'tailed'</code>, <code>cv95 = 2</code></td></tr>
-    <tr><td>Cyrillic Lower El (<code>л</code>) with tail shape</td></tr>
+    <tr><th>Shape</th><th>Serifless / motion-serifed / serifed</th><th>VXBZ values</th></tr>
+    <tr><td>Standard</td><td><code>standard-serifless</code> / <code>standard-motion-serifed</code> / <code>standard-serifed</code></td><td>1–3</td></tr>
+    <tr><td>Triangular</td><td><code>triangular-serifless</code> / <code>triangular-motion-serifed</code> / <code>triangular-serifed</code></td><td>4–6</td></tr>
+    <tr><td>Curly</td><td><code>curly-serifless</code> / <code>curly-motion-serifed</code> / <code>curly-serifed</code></td><td>7–9</td></tr>
+    <tr><td>Square</td><td><code>square-serifless</code> / <code>square-motion-serifed</code> / <code>square-serifed</code></td><td>10–12</td></tr>
+    <tr><td>Cursive tailed</td><td><code>tailed-serifless</code> / <code>tailed-motion-serifed</code> / <code>tailed-serifed</code></td><td>13–15</td></tr>
+    <tr><td>Triangular tailed</td><td><code>triangular-tailed-serifless</code> / <code>triangular-tailed-motion-serifed</code> / <code>triangular-tailed-serifed</code></td><td>16–18</td></tr>
+    <tr><td>Curly tailed</td><td><code>curly-tailed-serifless</code> / <code>curly-tailed-motion-serifed</code> / <code>curly-tailed-serifed</code></td><td>19–21</td></tr>
+    <tr><td>Square tailed</td><td><code>square-tailed-serifless</code> / <code>square-tailed-motion-serifed</code> / <code>square-tailed-serifed</code></td><td>22–24</td></tr>
     </table></details>
+  - Cursive `cyrl-de` choices also select cursive forms for `ԫ`, `ԭ`, `ꙣ`, `ꚁ`, and `ꚉ` in upright fonts.
   - Styles for `м` (Cyrillic Lower Em)
     <details><summary>12 variants</summary>
     <table>

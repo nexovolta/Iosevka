@@ -33,13 +33,13 @@ glyph-block Letter-Latin-Upper-Lambda-Delta : begin
 			baseSerifed [bitOr SLAB-LEFT SLAB-RIGHT]
 			triSerifed [bitOr SLAB-TOP SLAB-LEFT SLAB-RIGHT]
 
-	glyph-block-export LambdaShape
-	define [LambdaShape] : with-params [df fBarStraight slabKind top sw fSquareBottom] : union
+	glyph-block-export LambdaShape LambdaHookRightShape
+	define [LambdaShape] : with-params [df fBarStraight slabKind top sw fSquareBottom [topSerifExtra 0]] : union
 		new-glyph : glyph-proc
 			if fSquareBottom : include : VSquareTopShape df top sw
 			: else : include : VShape df fBarStraight top sw
 			include : FlipAround df.middle (top / 2)
-		ASerifs df top sw slabKind fSquareBottom
+		ASerifs df top sw slabKind fSquareBottom slabKind topSerifExtra
 
 	define [LambdaMask] : with-params [df fBarStraight top sw fSquareBottom] : new-glyph : glyph-proc
 		if fSquareBottom : include : VSquareTopOutline df top sw
@@ -73,6 +73,7 @@ glyph-block Letter-Latin-Upper-Lambda-Delta : begin
 		local-parameter : slabKind
 		local-parameter : top
 		local-parameter : sw
+		local-parameter : fSquareBottom -- false
 		local-parameter : hookWidthOuter -- (TailX / 3)
 		local-parameter : hookWidthInner -- (TailX / 3 - [HSwToV : 0.25 * sw])
 
@@ -85,8 +86,9 @@ glyph-block Letter-Latin-Upper-Lambda-Delta : begin
 					sw -- sw
 					hookWidthOuter -- hookWidthOuter
 					hookWidthInner -- hookWidthInner
+					fSquareTop -- fSquareBottom
 				FlipAround df.middle (top / 2)
-			ASerifs df top sw [maskOffBits slabKind SLAB-RIGHT]
+			ASerifs df top sw [maskOffBits slabKind SLAB-RIGHT] fSquareBottom slabKind
 
 	foreach {suffix {{fStraightBar fSquareBottom} slabKind}} [Object.entries LambdaConfig] : do
 
@@ -121,21 +123,13 @@ glyph-block Letter-Latin-Upper-Lambda-Delta : begin
 				top -- XH
 				sw -- Stroke
 				fSquareBottom -- fSquareBottom
-			if fSquareBottom : begin
-				create-forked-glyph "cyrl/el.BGR.\(suffix).tailed" : LambdaShape
-					df -- [DivFrame 1]
-					fBarStraight -- fStraightBar
-					slabKind -- [bitOr slabKind SLAB-SMALL-CYRL]
-					top -- XH
-					sw -- Stroke
-					fSquareBottom -- fSquareBottom
-			: else : begin
-				create-forked-glyph "cyrl/el.BGR.\(suffix).tailed" : LambdaHookRightShape
-					df -- [DivFrame 1]
-					fBarStraight -- fStraightBar
-					slabKind -- [bitOr slabKind SLAB-SMALL-CYRL]
-					top -- XH
-					sw -- Stroke
+			create-forked-glyph "cyrl/el.BGR.\(suffix).tailed" : LambdaHookRightShape
+				df -- [DivFrame 1]
+				fBarStraight -- fStraightBar
+				slabKind -- [bitOr slabKind SLAB-SMALL-CYRL]
+				top -- XH
+				sw -- Stroke
+				fSquareBottom -- fSquareBottom
 		select-variant "cyrl/el.BGR.\(suffix)" (follow -- 'cyrl/el.BGR/tail')
 
 		create-glyph "cyrl/Yn.\(suffix)" : glyph-proc

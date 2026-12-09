@@ -114,6 +114,7 @@ glyph-block Letter-Latin-Upper-AE-OE : begin
 		define [AEAHalf df bodyShape top slabKind diag] : glyph-proc
 			define sw : AEOEStroke df top
 			define eLeft : df.middle - [HSwToV : 0.25 * sw]
+			define serifExtra : if para.isQuasiProportional [HSwToV : 0.5 * sw] 0
 			define triSerifLen : MidJutSide - [HSwToV : 0.5 * (HalfStroke - sw)]
 			define topSerifLen : [mix MidJutSide LongJut 0.5] - [HSwToV : 0.5 * (Stroke - sw)]
 			define squareTopSerifMin : [HSwToV sw] + 0.75 * Jut
@@ -127,12 +128,12 @@ glyph-block Letter-Latin-Upper-AE-OE : begin
 				__ : no-shape
 			include : match slabKind
 				[Just SLAB-TRI] : begin
-					local serif : HSerif.lt eLeft top [if (bodyShape === BODY-SQUARE-BOTTOM) [Math.max triSerifLen squareTopSerifMin] triSerifLen] sw
+					local serif : HSerif.lt eLeft top ([if (bodyShape === BODY-SQUARE-BOTTOM) [Math.max triSerifLen squareTopSerifMin] triSerifLen] + serifExtra) sw
 					if (bodyShape === BODY-SQUARE-BOTTOM)
 						intersection serif [MaskLeftLine (df.leftSB + [HSwToV sw]) (top / 2) eLeft top 2]
 						begin serif
 				[Just SLAB-TOP] : begin
-					local serif : HSerif.lt eLeft top [if (bodyShape === BODY-SQUARE-BOTTOM) [Math.max topSerifLen squareTopSerifMin] topSerifLen] sw
+					local serif : HSerif.lt eLeft top ([if (bodyShape === BODY-SQUARE-BOTTOM) [Math.max topSerifLen squareTopSerifMin] topSerifLen] + serifExtra) sw
 					if (bodyShape === BODY-SQUARE-BOTTOM)
 						intersection serif [MaskLeftLine (df.leftSB + [HSwToV sw]) (top / 2) eLeft top 2]
 						begin serif
