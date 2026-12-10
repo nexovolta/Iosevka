@@ -214,6 +214,24 @@ test("square-bottom middle stems widen towards the notch", () => {
 	}
 });
 
+test("square-bottom middle strokes match the outer legs near the notch", () => {
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) for (const center of ["", "flat-top-"]) {
+			const key = `${body}-${center}serifless`;
+			const store = buildGlyphs(parameters(key, slope, weight, spacing), mainFilter).glyphStore;
+			for (const cp of [0x57, 0x77]) {
+				const glyph = store.queryByUnicodeEnsured(cp);
+				const height = verticalCrossings(glyph, glyph.advanceWidth / 2).at(-1);
+				const xs = crossings(glyph, height * 0.95);
+				assert.equal(xs.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${xs}`);
+				const widths = [xs[1] - xs[0], xs[3] - xs[2], xs[5] - xs[4]];
+				const outer = (widths[0] + widths[2]) / 2;
+				assert.ok(widths[1] >= 0.93 * outer && widths[1] <= 1.07 * outer, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${widths}`);
+			}
+		}
+	}
+});
+
 test("quasi-proportional square-bottom stems match default W weight", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
 		const defaultPara = parameters("straight-serifless", slope, weight, "quasi-proportional");
@@ -249,6 +267,60 @@ test("top serifs clear the tall middle stem in both spacings", () => {
 					const xs = crossings(glyph, height - Math.min(1, para.stroke * 0.05));
 					assert.equal(xs.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top=${xs}`);
 					assert.ok(xs[2] - xs[1] > 0.03 * para.width && xs[4] - xs[3] > 0.03 * para.width, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top clearance=${xs}`);
+				}
+			}
+		}
+	}
+});
+
+test("tall square-bottom middle stems leave room beside the inner serifs", () => {
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) for (const center of ["almost-flat-top", "flat-top"]) {
+			const prefix = `${body}-${center}`;
+			const para = parameters(`${prefix}-serifless`, slope, weight, spacing);
+			const ref = buildGlyphs(para, mainFilter).glyphStore;
+			for (const serif of ["serifed", "top-right-motion-serifed", "bilateral-motion-serifed"]) {
+				const key = `${prefix}-${serif}`;
+				const store = buildGlyphs(parameters(key, slope, weight, spacing), mainFilter).glyphStore;
+				for (const cp of [0x57, 0x77]) {
+					const plain = ref.queryByUnicodeEnsured(cp);
+					const glyph = store.queryByUnicodeEnsured(cp);
+					const height = verticalCrossings(plain, plain.advanceWidth / 2).at(-1);
+					const y = height - Math.min(para.stroke * 0.5, height * 0.1);
+					const p = crossings(plain, y);
+					const s = crossings(glyph, y);
+					assert.equal(p.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} plain=${p}`);
+					assert.equal(s.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} serifed=${s}`);
+					const plainGap = p[4] - p[3];
+					assert.ok(s[4] - s[3] >= 0.7 * plainGap, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} gaps=${p}, ${s}`);
+					if (serif === "serifed")
+						assert.ok(s[2] - s[1] >= 0.65 * (p[2] - p[1]), `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} gaps=${p}, ${s}`);
+				}
+			}
+		}
+	}
+});
+
+test("short and default square-bottom serifs extend into the open top", () => {
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) for (const serif of ["serifed", "top-right-motion-serifed"]) {
+			const refKey = `${body}-flat-top-${serif}`;
+			const para = parameters(refKey, slope, weight, spacing);
+			const ref = buildGlyphs(para, mainFilter).glyphStore;
+			for (const center of ["", "short-stem-"]) {
+				const key = `${body}-${center}${serif}`;
+				const store = buildGlyphs(parameters(key, slope, weight, spacing), mainFilter).glyphStore;
+				for (const [cp, top] of [[0x57, para.cap], [0x77, para.xHeight]]) {
+					const glyph = store.queryByUnicodeEnsured(cp);
+					const y = top - para.stroke * 0.5;
+					const extended = crossings(glyph, y);
+					const tall = crossings(ref.queryByUnicodeEnsured(cp), y);
+					assert.equal(extended.length, 4, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${extended}`);
+					assert.equal(tall.length, 6, `${spacing} ${slope} ${weight} ${refKey} U+${cp.toString(16)}: ${tall}`);
+					assert.ok(tall[4] - extended[2] > 0.018 * glyph.advanceWidth, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${extended}, ${tall}`);
+					assert.ok(extended[2] - extended[1] > 0.08 * glyph.advanceWidth, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${extended}`);
+					if (serif === "serifed")
+						assert.ok(extended[1] - tall[1] > 0.018 * glyph.advanceWidth, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${extended}, ${tall}`);
 				}
 			}
 		}

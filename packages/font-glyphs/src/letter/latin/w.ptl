@@ -271,9 +271,6 @@ glyph-block Letter-Latin-W : begin
 
 		include : WSerifs df top bodyType slabType dim
 
-	# Square-top W: V-style outer diagonals (constant width, both edges on the
-	# baseline) plus a separate inner body that follows bodyType. Inner and outer
-	# share vertices at dim.xBot1 / dim.xBot2.
 	define [WSquareTopOuterLeft df top dim hw yJoin xBot] : union
 		dispiro
 			widths.lhs dim.strokeOuter
@@ -302,7 +299,6 @@ glyph-block Letter-Latin-W : begin
 			[Just FORM-ASYMMETRIC] 0
 			__ 1
 		local shiftT : HSwToV : kTopShift * (0.5 * dim.wCoCr - 0.5 * dim.fineInnerCrTop)
-		# Outward edge of each inner diagonal sits on the shared baseline vertex.
 		local innerUp : dispiro
 			flat (dim.xRight1 - shiftT) dim.wMidHeight [widths.center.heading dim.fineInnerCrTop Downward]
 			curl (dim.xBot1 + [HSwToV : 0.5 * dim.fineOuterCr]) 0 [widths.center.heading dim.fineOuterCr Downward]
@@ -365,17 +361,32 @@ glyph-block Letter-Latin-W : begin
 			HBar.b xLeft xRight 0 baseSw
 			spiro-outline
 				corner (df.middle - [HSwToV : 0.35 * fine]) 0
-				if (bodyType === FORM-CURLY) {[g4 (df.middle - [HSwToV : 0.58 * fine]) (0.65 * midHeight) [heading Upward]]} {}
-				corner (df.middle - [HSwToV : 0.65 * fine]) midHeight
-				corner (df.middle + [HSwToV : 0.65 * fine]) midHeight
-				if (bodyType === FORM-CURLY) {[g4 (df.middle + [HSwToV : 0.58 * fine]) (0.65 * midHeight) [heading Downward]]} {}
+				if (bodyType === FORM-CURLY) {[g4 (df.middle - [HSwToV : 0.46 * sw]) (0.65 * midHeight) [heading Upward]]} {}
+				corner (df.middle - [HSwToV : 0.51 * sw]) midHeight
+				corner (df.middle + [HSwToV : 0.51 * sw]) midHeight
+				if (bodyType === FORM-CURLY) {[g4 (df.middle + [HSwToV : 0.46 * sw]) (0.65 * midHeight) [heading Downward]]} {}
 				corner (df.middle + [HSwToV : 0.35 * fine]) 0
 		local sf : SerifFrame top 0 df.leftSB df.rightSB (hSplit -- 3) (swRef -- sw)
+		local fTallMiddle : (midHClass === MIDH-TOP) || (midHClass === MIDH-ALMOST-TOP)
+		local middleHalf : HSwToV : 0.51 * sw
+		local leftLimit : mix (df.leftSB + [HSwToV sw]) (df.middle - middleHalf) 0.25
+		local rightLimit : mix (df.rightSB - [HSwToV sw]) (df.middle + middleHalf) 0.25
+		local ink : HSwToV sw
+		local extendedJut : Math.max sf.jutIn : Math.min (sf.jutIn + 0.25 * sf.jut) (0.5 * ink + 0.4 * (df.rightSB - df.leftSB - 2 * ink))
+		local leftSerif : if fTallMiddle
+			tagged 'serifLT' : intersection sf.lt.full [MaskLeft leftLimit]
+			tagged 'serifLT' : HSerif.mtAsymmetric (df.leftSB + 0.5 * ink) top sf.jut extendedJut sw
+		local rightSerif : if fTallMiddle
+			tagged 'serifRT' : intersection sf.rt.full [MaskRight rightLimit]
+			tagged 'serifRT' : HSerif.mtAsymmetric (df.rightSB - 0.5 * ink) top extendedJut sf.jut sw
+		local rightInnerSerif : if fTallMiddle
+			tagged 'serifRT' : intersection sf.rt.inner [MaskRight rightLimit]
+			tagged 'serifRT' : HSerif.lt (df.rightSB - ink) top (extendedJut - 0.5 * ink) sw
 		include : match slabType
-			[Just SERIFS-ALL] : composite-proc sf.lt.full sf.rt.full
+			[Just SERIFS-ALL] : composite-proc leftSerif rightSerif
 			[Just SERIFS-MOTION] sf.lt.outer
-			[Just SERIFS-TOP-RIGHT-MOTION] sf.rt.inner
-			[Just SERIFS-BILATERAL-MOTION] : composite-proc sf.lt.outer sf.rt.inner
+			[Just SERIFS-TOP-RIGHT-MOTION] rightInnerSerif
+			[Just SERIFS-BILATERAL-MOTION] : composite-proc sf.lt.outer rightInnerSerif
 			__ : glyph-proc
 		if fHook : begin
 			eject-contour 'serifRT'
