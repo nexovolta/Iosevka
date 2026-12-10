@@ -1,6 +1,7 @@
 $$include '../meta/macros.ptl'
 
-import [mix linreg clamp fallback] from '@iosevka/util'
+import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
+import [BezToContoursSink] from '@iosevka/geometry/curve-util'
 import [MathSansSerif] from '@iosevka/glyph/relation'
 
 glyph-module
@@ -34,31 +35,164 @@ glyph-block Digits-One : begin
 				corner sl (top - (sr - sl) * pTopSerif)
 				corner sr top
 
+		# Match dispiro's contrast-aware stroke expansion after italic shear.
+		define [ArmWidth sw dx dy] : begin
+			local transformedX : dx + TanSlope * dy
+			return : sw * (transformedX * transformedX + Contrast * dy * dy) / (dx * [Math.hypot transformedX dy])
+		define [LongBoost top] : 1 + 0.25 * (1 - [clamp 0 1 (Stroke / (0.16 * top))])
+		define [WingX balance] : Math.max SB (Middle + balance - [HSwToV HalfStroke] - HookX * 1.25)
+		define [WingY top fLong] : top - [Math.max ([if fLong 0.40 0.25] * top) (1.2 * Stroke)]
+
+		define [Diagonal top balance fLong] : glyph-proc
+			local xMid : Middle + balance
+			local xL : xMid - [HSwToV HalfStroke]
+			local xJoin xL
+			local xWing : WingX balance
+			local yTop : [WingY top fLong] + Stroke
+			local sw : [AdviceStroke 3.5] * [if fLong [LongBoost top] 1]
+			local wingH : ArmWidth sw (xJoin - xWing) (top - yTop)
+			include : union
+				VBar.m xMid 0 top
+				spiro-outline
+					corner xWing (yTop - wingH)
+					corner xJoin (top - wingH)
+					corner xJoin top
+					corner xWing yTop
+
+		define [Sharp top balance fLong] : glyph-proc
+			local xMid : Middle + balance
+			local xL : xMid - [HSwToV HalfStroke]
+			local xR : xMid + [HSwToV HalfStroke]
+			local xWing : WingX balance
+			local rise : top * [if fLong 0.29 0.12]
+			local yWingTop : top - rise
+			local yStemTop : top - rise * (xR - xL) / (xR - xWing)
+			local sw : [AdviceStroke 3.5] * [if fLong [LongBoost top] 1]
+			local wingH : ArmWidth sw (xR - xWing) rise
+			include : spiro-outline
+				corner xR 0
+				corner xL 0
+				corner xL (yStemTop - wingH)
+				corner xWing (yWingTop - wingH)
+				corner xWing yWingTop
+				corner xR top
+
+		define [SlopedFlat top balance fRising] : glyph-proc
+			local xMid : Middle + balance
+			local xL : xMid - [HSwToV HalfStroke]
+			local xJoin : xL + [HSwToV : 0.2 * Stroke]
+			local xWing : WingX balance
+			local y : [WingY top false] - [if fRising (0.10 * top) 0]
+			local dy : [if fRising (-0.08) 0.08] * top
+			local wingH : ArmWidth Stroke (xJoin - xWing) (-dy)
+			include : union
+				VBar.m xMid 0 top
+				spiro-outline
+					corner xWing y
+					corner xJoin (y - dy)
+					corner xJoin (y - dy + wingH)
+					corner xWing (y + wingH)
+
+		define [Curved top balance fLong fCurved] : glyph-proc
+			local xMid : Middle + balance
+			local xL : xMid - [HSwToV HalfStroke]
+			local xWing : WingX balance
+			local y : WingY top fLong
+			local xJoin : xL + [HSwToV : 0.2 * Stroke]
+			include : union
+				VBar.m xMid 0 top
+				new-glyph : glyph-proc
+					local cs : new BezToContoursSink currentGlyph.gizmo
+					cs.moveTo xWing y
+					cs.lineTo xWing (y + Stroke)
+					if fCurved : begin
+						cs.cubicTo [mix xWing xL 0.6] (y + Stroke) xL [mix (y + Stroke) top 0.55] xL top
+						cs.lineTo xJoin top
+						cs.cubicTo xJoin [mix y top 0.55] [mix xWing xJoin 0.6] y xWing y
+					if (!fCurved) : begin
+						cs.cubicTo [mix xWing xJoin 0.8] (y + Stroke) xJoin (y + Stroke) xJoin top
+						cs.lineTo xJoin y
+						cs.lineTo xWing y
+					cs.endShape
+					currentGlyph.includeContours cs.contours
+
+		define [Blunt top balance fLow] : glyph-proc
+			local xMid : Middle + balance
+			local xL : xMid - [HSwToV HalfStroke]
+			local shift : if fLow (0.15 * top) 0
+			local y : [WingY top false] - shift
+			local xNose : Math.max SB (xL - 0.6 * HookX - [HSwToV : 0.45 * Stroke])
+			include : union
+				VBar.m xMid 0 top
+				spiro-outline
+					corner xNose y
+					corner xL y
+					corner xL (top - shift)
+					corner xNose (y + 0.25 * Stroke)
+
+		export : define [Standard top balance pTopSerif] : Diagonal top balance false
+		export : define [Long top balance pTopSerif] : Diagonal top balance true
+		export : define [SharpTop top balance pTopSerif] : Sharp top balance false
+		export : define [LongSharp top balance pTopSerif] : Sharp top balance true
+		export : define [FlatFalling top balance pTopSerif] : SlopedFlat top balance false
+		export : define [FlatRising top balance pTopSerif] : SlopedFlat top balance true
+		export : define [FlatTop top balance pTopSerif] : union
+			VBar.m (Middle + balance) 0 top
+			HBar.t [WingX balance] (Middle + balance + [HSwToV HalfStroke]) top Stroke
+		export : define [CurvedTop top balance pTopSerif] : Curved top balance false true
+		export : define [LongCurved top balance pTopSerif] : Curved top balance true true
+		export : define [Grotesk top balance pTopSerif] : Curved top balance false false
+		export : define [LowGrotesk top balance pTopSerif] : Curved top balance true false
+		export : define [BluntTop top balance pTopSerif] : Blunt top balance false
+		export : define [LowBlunt top balance pTopSerif] : Blunt top balance true
+		export : define [DiagonalTopCut top balance pTopSerif] : TopCut top balance 1
 		export : define [Base] : HSerif.mb Middle 0 LongJut
 
-	define OneConfig : object
-		line {Shape.Line null 0.75 0}
-		noBase {Shape.Serifed null 0.75 1}
-		base {Shape.Serifed Shape.Base 0.75 1}
-		noBaseLongTopSerif {Shape.Serifed null 1.875 1}
-		baseLongTopSerif {Shape.Serifed Shape.Base 1.875 1}
-		noBaseFlatTopSerif {Shape.FlatSerifed null 0.75 1}
-		baseFlatTopSerif {Shape.FlatSerifed Shape.Base 0.75 1}
-		noBaseTopCut {Shape.TopCut null 0.75 0}
-		baseTopCut {Shape.TopCut Shape.Base 0.75 0}
+	define OneConfig : SuffixCfg.combine
+		object
+			line {{Shape.Line 0.75 0} false}
+			noBase {{Shape.Serifed 0.75 1} false}
+			base {{Shape.Serifed 0.75 1} true}
+			noBaseLongTopSerif {{Shape.Serifed 1.875 1} false}
+			baseLongTopSerif {{Shape.Serifed 1.875 1} true}
+			noBaseFlatTopSerif {{Shape.FlatSerifed 0.75 1} false}
+			baseFlatTopSerif {{Shape.FlatSerifed 0.75 1} true}
+			noBaseTopCut {{Shape.TopCut 0.75 0} false}
+			baseTopCut {{Shape.TopCut 0.75 0} true}
+		SuffixCfg.weave
+			object
+				standard {Shape.Standard 1 1}
+				long {Shape.Long 1 1}
+				flat {Shape.FlatSerifed 0.75 1}
+				flatFalling {Shape.FlatFalling 1 1}
+				flatRising {Shape.FlatRising 1 1}
+				flatTop {Shape.FlatTop 1 1}
+				curved {Shape.CurvedTop 1 1}
+				longCurved {Shape.LongCurved 1 1}
+				grotesk {Shape.Grotesk 1 1}
+				lowGrotesk {Shape.LowGrotesk 1 1}
+				blunt {Shape.BluntTop 1 1}
+				lowBlunt {Shape.LowBlunt 1 1}
+				sharp {Shape.SharpTop 1 1}
+				longSharp {Shape.LongSharp 1 1}
+				topCut {Shape.DiagonalTopCut 1 1}
+				topSerifless {Shape.Line 0 1}
+				legacy {Shape.Serifed 0.75 1}
+				longLegacy {Shape.Serifed 1.875 1}
+			object
+				noBase false
+				base true
 
-	foreach {suffix {Shape Base pTS pBalance}} [Object.entries OneConfig] : do
-		local balance : pBalance * [if Base (OneBalance / 4) OneBalance]
-
+	foreach {suffix {{oneShape pTS pBalance} fBase}} [Object.entries OneConfig] : do
+		local balance : pBalance * [if fBase (OneBalance / 4) OneBalance]
 		create-glyph "one.lnum.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : Shape CAP balance pTS
-			if Base : include [Base]
-
+			include : oneShape CAP balance pTS
+			if fBase : include : Shape.Base
 		create-glyph "one.onum.\(suffix)" : glyph-proc
 			include : OnumMarks.e
-			include : Shape OnumHeight balance (pTS * 5 / 6)
-			if Base : include [Base]
+			include : oneShape OnumHeight balance (pTS * 5 / 6)
+			if fBase : include : Shape.Base
 
 	select-variant 'one.lnum' [CodeLnum '1'] (follow -- 'one')
 	select-variant 'one.onum' [CodeOnum '1'] (follow -- 'one')

@@ -327,7 +327,10 @@ glyph-block Letter-Latin-W : begin
 		include : WInnerBody df top bodyType dim fReverse
 		include : WSerifs df top bodyType slabType dim
 
-	define [WSquareBottomStroke df dim] : Math.min (dim.strokeOuter * 1.12) : VSwToH ((df.rightSB - df.leftSB) * 0.22)
+	define [WSquareBottomStroke df dim] : begin
+		local sw : dim.strokeOuter * [if para.isQuasiProportional 1 1.12]
+		local cap : VSwToH ((df.rightSB - df.leftSB) * [if para.isQuasiProportional 0.215 0.22])
+		return : Math.min sw cap
 
 	define [WSquareBottomImpl df top bodyType slabType midHClass yRight fHook] : glyph-proc
 		local dim : WDim df top bodyType slabType midHClass
@@ -360,7 +363,13 @@ glyph-block Letter-Latin-W : begin
 				MaskAbove 0
 				MaskBelow yRight
 			HBar.b xLeft xRight 0 baseSw
-			VBar.m df.middle 0 midHeight fine
+			spiro-outline
+				corner (df.middle - [HSwToV : 0.35 * fine]) 0
+				if (bodyType === FORM-CURLY) {[g4 (df.middle - [HSwToV : 0.58 * fine]) (0.65 * midHeight) [heading Upward]]} {}
+				corner (df.middle - [HSwToV : 0.65 * fine]) midHeight
+				corner (df.middle + [HSwToV : 0.65 * fine]) midHeight
+				if (bodyType === FORM-CURLY) {[g4 (df.middle + [HSwToV : 0.58 * fine]) (0.65 * midHeight) [heading Downward]]} {}
+				corner (df.middle + [HSwToV : 0.35 * fine]) 0
 		local sf : SerifFrame top 0 df.leftSB df.rightSB (hSplit -- 3) (swRef -- sw)
 		include : match slabType
 			[Just SERIFS-ALL] : composite-proc sf.lt.full sf.rt.full

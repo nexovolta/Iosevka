@@ -143,7 +143,7 @@ test("square-bottom middle heights and base thickness remain distinct across wei
 					assert.ok(mid.length >= 2 && base.length >= 2, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}`);
 					heights.get(cp).push(mid.at(-1));
 					assert.ok(Math.abs(base[1] - base[0] - para.stroke) < 0.1, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} base=${base}`);
-					if (center === "flat-top-") {
+					if (center === "flat-top-" && spacing === "term") {
 						const top = crossings(glyph, mid.at(-1) * 0.9);
 						const minimum = Math.min(para.stroke * 1.14, glyph.advanceWidth * 0.175);
 						assert.equal(top.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top=${top}`);
@@ -185,9 +185,51 @@ test("quasi-proportional square-bottom stems match across serif combinations", (
 						const xs = crossings(glyph, y);
 						assert.equal(xs.length, 6, `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} stems=${xs}`);
 						const widths = [xs[1] - xs[0], xs[3] - xs[2], xs[5] - xs[4]];
-						if (sample === "middle") assert.ok(Math.max(...widths) / Math.min(...widths) < 1.1, `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} widths=${widths}`);
+						if (sample === "middle") {
+							assert.ok(Math.max(widths[0], widths[2]) / Math.min(widths[0], widths[2]) < 1.1, `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} widths=${widths}`);
+							assert.ok(widths[1] > 0.65 * widths[0] && widths[1] < 1.4 * widths[0], `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} widths=${widths}`);
+						}
 						assert.ok(xs[2] - xs[1] > 0.03 * para.width && xs[4] - xs[3] > 0.03 * para.width, `${slope} ${weight} ${key} U+${cp.toString(16)} y=${y} counters=${xs}`);
 					}
+				}
+			}
+		}
+	}
+});
+
+test("square-bottom middle stems widen towards the notch", () => {
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) {
+			const para = parameters(`${body}-flat-top-serifless`, slope, weight, spacing);
+			const store = buildGlyphs(para, mainFilter).glyphStore;
+			for (const [cp, height] of [[0x57, para.cap], [0x77, para.xHeight]]) {
+				const glyph = store.queryByUnicodeEnsured(cp);
+				const lower = crossings(glyph, height * 0.4);
+				const upper = crossings(glyph, height * 0.8);
+				assert.equal(lower.length, 6, `${spacing} ${slope} ${weight} ${body} U+${cp.toString(16)} lower=${lower}`);
+				assert.equal(upper.length, 6, `${spacing} ${slope} ${weight} ${body} U+${cp.toString(16)} upper=${upper}`);
+				assert.ok(upper[3] - upper[2] > 1.08 * (lower[3] - lower[2]), `${spacing} ${slope} ${weight} ${body} U+${cp.toString(16)} lower=${lower} upper=${upper}`);
+			}
+		}
+	}
+});
+
+test("quasi-proportional square-bottom stems match default W weight", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
+		const defaultPara = parameters("straight-serifless", slope, weight, "quasi-proportional");
+		const defaultStore = buildGlyphs(defaultPara, mainFilter).glyphStore;
+		for (const body of ["square-bottom", "square-bottom-curly"]) {
+			const para = parameters(`${body}-flat-top-serifless`, slope, weight, "quasi-proportional");
+			const store = buildGlyphs(para, mainFilter).glyphStore;
+			for (const [cp, height] of [[0x57, para.cap], [0x77, para.xHeight]]) {
+				const reference = crossings(defaultStore.queryByUnicodeEnsured(cp), height * 0.8);
+				const actual = crossings(store.queryByUnicodeEnsured(cp), height * 0.8);
+				assert.ok(reference.length >= 4 && actual.length >= 4, `${slope} ${weight} ${body} U+${cp.toString(16)}`);
+				for (const [refWidth, width] of [
+					[reference[1] - reference[0], actual[1] - actual[0]],
+					[reference.at(-1) - reference.at(-2), actual.at(-1) - actual.at(-2)],
+				]) {
+					assert.ok(width >= 0.9 * refWidth && width <= 1.1 * refWidth, `${slope} ${weight} ${body} U+${cp.toString(16)} default=${refWidth} square=${width}`);
 				}
 			}
 		}

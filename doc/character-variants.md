@@ -10,8 +10,13 @@ and bottom hooks, including independently selected tresillo hooks.
 The `capital-w` and `w` selectors include `square-bottom` and
 `square-bottom-curly` constructions with optional top serifs and
 `short-stem`, `almost-flat-top`, and `flat-top` middle-stem heights. The short
-stem reaches half the letter height; quasi-proportional versions use matching
-weights for all three stems.
+stem reaches half the letter height. Its tapered sides are straight or curved
+to follow the outer strokes.
+
+The `one` selector includes the illustrated top shapes, plus `legacy` and
+`long-legacy`, with independent `base` and `no-base` options, for example
+`standard-base` and `long-curved-no-base`. The existing selections remain
+available.
 
 The `two` selector includes straight- and curly-neck diagonal-bottom
 constructions with optional hooks and serifs. The `seven` selector combines
