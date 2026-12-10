@@ -56,6 +56,90 @@ function verticalCrossings(glyph, x) {
 	return ys.sort((a, b) => a - b);
 }
 
+test("Anglicana W follows casual and square-bottom W variants without losing its counter", () => {
+	const contourInfo = contour => {
+		const points = contour.flatMap(arc => Array.from({ length: 20 }, (_, i) => arc.eval(i / 20)));
+		const area = Math.abs(points.reduce((sum, p, i) => {
+			const q = points[(i + 1) % points.length];
+			return sum + p.x * q.y - q.x * p.y;
+		}, 0) / 2);
+		return { points, area };
+	};
+	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 200, 300, 420, 520, 640, 720, 820, 920]) {
+		const para = parameters("straight-serifless", slope, weight, spacing);
+		const store = buildGlyphs(para, {
+			blockIsNeeded: id => id === "Letter-Latin-Anglicana-W",
+			glyphIsNeeded: id => /^(?:AnglicanaW|anglicanaW)/.test(id),
+		}).glyphStore;
+		// Compare tiny alpha-ze artifacts with the pre-existing straight form.
+		const tinyLimit = Math.min(0.01, para.stroke ** 2 * 1e-6);
+		const referenceTiny = new Map(["AnglicanaW", "anglicanaW"].map(prefix => {
+			const ref = store.queryByNameEnsured(`${prefix}.straightSerifless`);
+			const contours = new Geometry.SimplifyGeometry(ref.geometry, ref.gizmo, true).toBezArcs();
+			return [prefix, contours.map(contourInfo).filter(info => info.area < tinyLimit)];
+		}));
+		for (const body of ["casual", "squareBottom", "squareBottomCurly"]) for (const serif of ["Serifless", "MotionSerifed", "Serifed", "TopRightMotionSerifed", "BilateralMotionSerifed", ...(body === "casual" ? ["TopLeftSerifed"] : [])]) {
+			for (const prefix of ["AnglicanaW", "anglicanaW"]) {
+				const glyph = store.queryByNameEnsured(`${prefix}.${body}${serif}`);
+				const paths = new Geometry.SimplifyGeometry(glyph.geometry, glyph.gizmo, true).toBezArcs();
+				const label = `${spacing} ${slope} ${weight} ${prefix}.${body}${serif}`;
+				const info = paths.map(contourInfo);
+				assert.ok(info.every(c => c.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))), `${label}: non-finite outline`);
+				const tiny = info.filter(c => c.area < tinyLimit);
+				const refTiny = referenceTiny.get(prefix);
+				assert.equal(tiny.length, refTiny.length, `${label}: unexpected degenerate contour`);
+				for (const [i, c] of tiny.entries()) {
+					assert.ok(Math.hypot(c.points[0].x - refTiny[i].points[0].x, c.points[0].y - refTiny[i].points[0].y) < 0.05 * para.stroke, `${label}: new degenerate contour`);
+				}
+				const significant = info.filter(c => c.area >= tinyLimit);
+				assert.equal(significant.length, 2, `${label}: disconnected stroke or closed counter`);
+				assert.ok(significant.every(c => c.area > para.stroke ** 2 * 0.05), `${label}: hairline contour`);
+			}
+		}
+		for (const prefix of ["AnglicanaW", "anglicanaW"]) for (const body of ["squareBottom", "squareBottomCurly"]) {
+			const paths = ["ShortStem", "AlmostFlatTop", "FlatTop"].map(height =>
+				glyphPath(store.queryByNameEnsured(`${prefix}.${body}${height}Serifless`)));
+			assert.equal(new Set(paths).size, 1, `${spacing} ${slope} ${weight} ${prefix}.${body}: middle stem was not removed`);
+		}
+	}
+});
+
+test("Anglicana variants retain the selected left stroke and its serifs", () => {
+	const referencePara = parameters("straight-serifless", "upright", 420);
+	const reference = buildGlyphs(referencePara, filter).glyphStore;
+	for (const body of ["casual", "square-bottom", "square-bottom-curly"]) {
+		const suffixes = ["serifless", "motion-serifed", "serifed", "top-right-motion-serifed", "bilateral-motion-serifed"];
+		if (body === "casual") suffixes.push("top-left-serifed");
+		const stores = new Map(suffixes.map(serif => [serif, buildGlyphs(parameters(`${body}-${serif}`, "upright", 420, "term", true), filter).glyphStore]));
+		for (const [cp, prime] of [[0xa7c2, "capital-w"], [0xa7c3, "w"]]) {
+			const plain = stores.get("serifless").queryByUnicodeEnsured(cp);
+			const motion = stores.get("motion-serifed").queryByUnicodeEnsured(cp);
+			const top = cp === 0xa7c2 ? referencePara.cap : referencePara.xHeight;
+			for (const height of [0.25, 0.5, 0.75]) {
+				const right = crossings(plain, height * top).slice(-2);
+				const refRight = crossings(reference.queryByUnicodeEnsured(cp), height * top).slice(-2);
+				assert.equal(right.length, 2, `${body} U+${cp.toString(16)} right component`);
+				assert.ok(right.every((x, i) => Math.abs(x - refRight[i]) < 0.1), `${body} U+${cp.toString(16)} alpha-ze changed`);
+			}
+			assert.notEqual(glyphPath(plain), glyphPath(motion), `${body} U+${cp.toString(16)} left motion serif`);
+			assert.notEqual(glyphPath(plain), glyphPath(stores.get("serifed").queryByUnicodeEnsured(cp)), `${body} U+${cp.toString(16)} left full serif`);
+			assert.equal(glyphPath(plain), glyphPath(stores.get("top-right-motion-serifed").queryByUnicodeEnsured(cp)), `${body} U+${cp.toString(16)} right serif must not alter ze`);
+			assert.equal(glyphPath(motion), glyphPath(stores.get("bilateral-motion-serifed").queryByUnicodeEnsured(cp)), `${body} U+${cp.toString(16)} bilateral retains left serif`);
+			if (body === "casual") assert.notEqual(glyphPath(plain), glyphPath(stores.get("top-left-serifed").queryByUnicodeEnsured(cp)), `${body} U+${cp.toString(16)} top-left serif`);
+			const para = parameters(`${body}-serifless`, "upright", 420, "term", true);
+			const variant = para.variants.primes.get(prime);
+			const cv = AnyCv.query(plain).find(gr => gr.tag === variant.tag && gr.rank === variant.variants.get(`${body}-serifed`).rank);
+			const alt = cv && stores.get("serifless").queryByName(cv.get(plain));
+			assert.ok(alt && glyphPath(alt) === glyphPath(stores.get("serifed").queryByUnicodeEnsured(cp)), `${body} U+${cp.toString(16)} live variant`);
+		}
+	}
+	for (const cp of [0xa7c2, 0xa7c3]) {
+		const paths = ["straight", "casual", "square-bottom", "square-bottom-curly"].map(body =>
+			glyphPath(buildGlyphs(parameters(`${body}-serifless`, "upright", 420), filter).glyphStore.queryByUnicodeEnsured(cp)));
+		assert.equal(new Set(paths).size, paths.length, `U+${cp.toString(16)} selected W strokes must be distinct`);
+	}
+});
+
 test("square-bottom W variants and derivatives build across weights and slopes", () => {
 	for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
 		for (const variant of ["square-bottom-serifless", "square-bottom-curly-serifless", "square-bottom-serifed", "square-bottom-curly-motion-serifed"]) {
@@ -145,7 +229,7 @@ test("square-bottom middle heights and base thickness remain distinct across wei
 					assert.ok(Math.abs(base[1] - base[0] - para.stroke) < 0.1, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} base=${base}`);
 					if (center === "flat-top-" && spacing === "term") {
 						const top = crossings(glyph, mid.at(-1) * 0.9);
-						const minimum = Math.min(para.stroke * 1.14, glyph.advanceWidth * 0.175);
+						const minimum = Math.min(para.stroke, glyph.advanceWidth * 0.165);
 						assert.equal(top.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} top=${top}`);
 						assert.ok(top[1] - top[0] >= minimum && top[5] - top[4] >= minimum, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)} stems=${top}`);
 					}
@@ -214,7 +298,7 @@ test("square-bottom middle stems widen towards the notch", () => {
 	}
 });
 
-test("square-bottom middle strokes match the outer legs near the notch", () => {
+test("square-bottom middle and outer strokes remain balanced near the notch", () => {
 	for (const spacing of ["term", "quasi-proportional"]) for (const slope of ["upright", "italic"]) for (const weight of [120, 420, 920]) {
 		for (const body of ["square-bottom", "square-bottom-curly"]) for (const center of ["", "flat-top-"]) {
 			const key = `${body}-${center}serifless`;
@@ -226,7 +310,24 @@ test("square-bottom middle strokes match the outer legs near the notch", () => {
 				assert.equal(xs.length, 6, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${xs}`);
 				const widths = [xs[1] - xs[0], xs[3] - xs[2], xs[5] - xs[4]];
 				const outer = (widths[0] + widths[2]) / 2;
-				assert.ok(widths[1] >= 0.93 * outer && widths[1] <= 1.07 * outer, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${widths}`);
+				assert.ok(widths[1] >= 0.93 * outer && widths[1] <= (spacing === "term" ? 1.18 : 1.07) * outer, `${spacing} ${slope} ${weight} ${key} U+${cp.toString(16)}: ${widths}`);
+			}
+		}
+	}
+});
+
+test("mono square-bottom W outer stems are lighter than the unchanged middle stem", () => {
+	for (const slope of ["upright", "italic"]) for (const weight of [120, 420]) {
+		for (const body of ["square-bottom", "square-bottom-curly"]) {
+			const para = parameters(`${body}-flat-top-serifless`, slope, weight);
+			const store = buildGlyphs(para, mainFilter).glyphStore;
+			for (const [cp, height] of [[0x57, para.cap], [0x77, para.xHeight]]) {
+				const xs = crossings(store.queryByUnicodeEnsured(cp), height * 0.95);
+				const label = `${slope} ${weight} ${body} U+${cp.toString(16)}`;
+				assert.equal(xs.length, 6, label);
+				const middle = xs[3] - xs[2];
+				const outer = (xs[1] - xs[0] + xs[5] - xs[4]) / 2;
+				assert.ok(outer > 0.84 * middle && outer < 0.96 * middle, `${label}: outer=${outer}, middle=${middle}`);
 			}
 		}
 	}

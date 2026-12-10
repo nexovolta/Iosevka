@@ -7,9 +7,9 @@ glyph-module
 glyph-block Letter-Latin-Anglicana-W : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
-	glyph-block-import Letter-Latin-W : WDim WShapeImpl WSquareTopShape WConfig FORM-STRAIGHT FORM-VERTICAL FORM-CURSIVE
-	glyph-block-import Letter-Latin-V : VSquareTopYJoin
-	glyph-block-import Letter-Latin-W : SERIFS-NONE SERIFS-MOTION SERIFS-CYRL-OMEGA SERIFS-ALL SERIFS-ALL-OUTER SERIFS-ALL-ASYMMETRIC SERIFS-ALL-REVERSE-ASYMMETRIC SERIFS-BILATERAL-MOTION
+	glyph-block-import Letter-Latin-W : WDim WShapeImpl WSquareTopShape WSquareBottomStroke WSquareBottomLeftX WSquareBottomLeftStroke WConfig FORM-STRAIGHT FORM-VERTICAL FORM-CURSIVE
+	glyph-block-import Letter-Latin-V : VSquareTopYJoin VExtendedLtFull NuBaseLeftShape NuBaseSerifedLeftShape NuBaseSerifedLeftSerif
+	glyph-block-import Letter-Latin-W : SERIFS-NONE SERIFS-MOTION SERIFS-CYRL-OMEGA SERIFS-ALL SERIFS-ALL-OUTER SERIFS-ALL-ASYMMETRIC SERIFS-ALL-REVERSE-ASYMMETRIC SERIFS-BILATERAL-MOTION SERIFS-TOP-LEFT
 	glyph-block-import Letter-Latin-Lower-A : CrossingBody
 	glyph-block-import Letter-Cyrillic-Ze : CyrZe FLAT-CONNECTION
 	glyph-block-import Letter-Shared-Shapes : SerifFrame
@@ -65,8 +65,31 @@ glyph-block Letter-Latin-Anglicana-W : begin
 			with-transform [ScaleAround subDf.middle (top / 2) (-1) (-1)] : CrossingBody subDf top zeStroke ada adb true offset
 			AnglicanaAlphaMask subDf top cutX zeStroke
 
-	define [AnglicanaLeft df top bodyType slabType midHClass fSquareTop] : glyph-proc
+	define [AnglicanaLeft df top bodyType slabType midHClass fSquareTop fSquareBottom fCasual] : glyph-proc
 		local leftSlab : if (slabType === SERIFS-CYRL-OMEGA) SERIFS-NONE slabType
+		if fSquareBottom : begin
+			local xLeft : WSquareBottomLeftX df
+			local cutX : mix xLeft df.middle 0.5
+			local dim : WDim df top bodyType slabType midHClass
+			local sw : WSquareBottomStroke df dim
+			local sf : SerifFrame top 0 df.leftSB df.rightSB (hSplit -- 3) (swRef -- sw)
+			include : union
+				WSquareBottomLeftStroke df top bodyType sw xLeft
+				HBar.b xLeft cutX 0 Stroke
+			if (slabType === SERIFS-MOTION || slabType === SERIFS-BILATERAL-MOTION) : include sf.lt.outer
+			if (slabType === SERIFS-ALL) : include : intersection sf.lt.full : MaskLeft : Math.max (df.leftSB + [HSwToV sw]) (cutX - [HSwToV : 0.75 * sw])
+			return nothing
+		if fCasual : begin
+			local sw : df.adviceStroke 3.25
+			local leftSB df.leftSB
+			local rightSB : mix df.middle df.rightSB 0.25
+			local middle : mix leftSB rightSB 0.5
+			local leftDf : object leftSB rightSB middle
+			local hasLeftSerif : slabType === SERIFS-ALL || slabType === SERIFS-MOTION || slabType === SERIFS-TOP-LEFT || slabType === SERIFS-BILATERAL-MOTION
+			include : if hasLeftSerif [NuBaseSerifedLeftShape leftDf top sw] [NuBaseLeftShape leftDf top 0.4 O sw]
+			if (slabType === SERIFS-MOTION || slabType === SERIFS-BILATERAL-MOTION) : include : NuBaseSerifedLeftSerif leftDf top sw
+			if (slabType === SERIFS-ALL || slabType === SERIFS-TOP-LEFT) : include : VExtendedLtFull : SerifFrame top 0 df.leftSB df.rightSB (swRef -- sw) (swSerif -- sw)
+			return nothing
 		if fSquareTop : include : WSquareTopShape df top bodyType leftSlab midHClass
 		: else : include : WShapeImpl df top bodyType leftSlab midHClass
 		eject-contour 'strokeUp1'
@@ -95,7 +118,7 @@ glyph-block Letter-Latin-Anglicana-W : begin
 		include shape
 		if (offset > 0) : include : with-outlined offset shape true
 
-	define [BuildAnglicanaW bodyTop mak bodyType slabType midHClass fSquareTop] : glyph-proc
+	define [BuildAnglicanaW bodyTop mak bodyType slabType midHClass fSquareTop fSquareBottom fCasual] : glyph-proc
 		local df : include : DivFrame [if (bodyTop === CAP) para.advanceScaleMM para.advanceScaleM] 3
 		include : df.markSet.(mak)
 		local subDf : df.slice 3 2 OX
@@ -106,11 +129,14 @@ glyph-block Letter-Latin-Anglicana-W : begin
 		local ada : if (bodyTop === CAP) ArchDepthA SmallArchDepthA
 		local adb : if (bodyTop === CAP) ArchDepthB SmallArchDepthB
 		local shift : xBottom - subDf.leftSB - OX * 1.75
-		local wScale : 1.2 * (xBottom - df.leftSB) / (dim.xBot1 - df.leftSB)
+		local xLeft : WSquareBottomLeftX df
+		local casualEnd : [mix df.leftSB [mix df.middle df.rightSB 0.25] 0.5] + 0.375 * [df.adviceStroke 3.25]
+		local leftEnd : if fSquareBottom [mix xLeft df.middle 0.5] [if fCasual casualEnd dim.xBot1]
+		local wScale : 1.2 * (xBottom - df.leftSB) / (leftEnd - df.leftSB)
 		local zeStroke : 0.75 * subDf.mvs
 		local cutX : 2 * subDf.middle - [mix subDf.leftSB subDf.rightSB 0.42]
-		local joinY : 0.25 * [subDf.adviceStroke 3.25]
-		local joinHalf : HSwToV joinY
+		local joinHalf : HSwToV : 0.25 * [subDf.adviceStroke 3.25]
+		local joinY : [if fSquareBottom 0.75 0.25] * [subDf.adviceStroke 3.25]
 		local offset : if para.isQuasiProportional (0.05 * df.mvs) 0
 		local rightShape : new-glyph : with-transform [ApparentTranslate shift 0] : union
 			AnglicanaAlpha subDf bodyTop cutX ada adb zeStroke offset
@@ -138,8 +164,8 @@ glyph-block Letter-Latin-Anglicana-W : begin
 
 		local shape : new-glyph : glyph-proc
 			include : union
-				with-transform [ApparentTranslate (xBottom - dim.xBot1) 0] : with-transform [ScaleAround dim.xBot1 0 wScale 1] : AnglicanaLeft df bodyTop actualBody slabType midHClass fSquareTop
-				if fSquareTop [Rect joinY 0 (xBottom - joinHalf) (xBottom + joinHalf)] [no-shape]
+				with-transform [ApparentTranslate (xBottom - leftEnd) 0] : with-transform [ScaleAround leftEnd 0 wScale 1] : AnglicanaLeft df bodyTop actualBody slabType midHClass fSquareTop fSquareBottom fCasual
+				if (fSquareTop || fSquareBottom || fCasual) [Rect joinY 0 (xBottom - joinHalf) (xBottom + joinHalf)] [no-shape]
 			include rightShape
 		include : AnglicanaOffset shape offset
 		currentGlyph.applyTransform [Scale fitScale 1] true
@@ -147,8 +173,10 @@ glyph-block Letter-Latin-Anglicana-W : begin
 
 	foreach {suffix {{implT hookRightImplT bodyType midHClass adwsUpper adwsLower} slabType}} [Object.entries WConfig] : do
 		local fSquareTop : suffix.startsWith 'squareTop'
-		create-glyph "AnglicanaW.\(suffix)" : BuildAnglicanaW CAP 'capital' bodyType slabType midHClass fSquareTop
-		create-glyph "anglicanaW.\(suffix)" : BuildAnglicanaW XH 'e' bodyType slabType midHClass fSquareTop
+		local fSquareBottom : suffix.startsWith 'squareBottom'
+		local fCasual : suffix.startsWith 'casual'
+		create-glyph "AnglicanaW.\(suffix)" : BuildAnglicanaW CAP 'capital' bodyType slabType midHClass fSquareTop fSquareBottom fCasual
+		create-glyph "anglicanaW.\(suffix)" : BuildAnglicanaW XH 'e' bodyType slabType midHClass fSquareTop fSquareBottom fCasual
 
 	select-variant 'AnglicanaW' 0xA7C2 (follow -- 'W')
 	select-variant 'anglicanaW' 0xA7C3 (follow -- 'w')
