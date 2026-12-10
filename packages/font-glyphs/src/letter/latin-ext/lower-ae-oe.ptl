@@ -203,12 +203,16 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 	define [AvAyOverlapK] : mix 0.3 0.08 [AvAyHeavyT]
 
 	do 'v and y subglyphs for av/ay'
-		glyph-block-import Letter-Latin-V : VShape VShapeOutline VSquareTopShape VSquareTopOutline VSerifs VMotionSerifs VTopRightMotionSerifs VBilateralMotionSerifs
+		glyph-block-import Letter-Latin-V : VShape VShapeOutline VSquareTopShape VSquareTopOutline VSerifs VMotionSerifs VTopLeftSerifs VTopRightMotionSerifs VBilateralMotionSerifs NuBaseShape NuBaseLeftShape NuBaseRightShape NuBaseOutline
 		glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig
 
 		define dfVY : DivFrame para.advanceScaleMM 3
 		define {subDfVY shiftVY0} : SubDfAndShift 1 dfVY 0
+		define aDfVY : dfVY.slice 3 2
 		define shiftVY : shiftVY0 - [HSwToV : dfVY.mvs * [AvAyOverlapK]]
+		define avBarEndX : Math.min (subDfVY.rightSB - [HSwToV : 0.1 * dfVY.mvs]) (subDfVY.middle + 1.375 * dfVY.mvs)
+		define avBarRightShift : HSwToV : 0.2 * dfVY.mvs
+		define avBarDf : object [leftSB subDfVY.leftSB] [rightSB (subDfVY.rightSB + avBarRightShift)] [middle subDfVY.middle]
 
 		define [AvVAutoSerifs df fBarStraight top sw] : NeedSlab SLAB : VSerifs df fBarStraight top sw
 
@@ -218,15 +222,17 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 				curly {false 0}
 				squareTop {true 1}
 				cursive {true 0}
+				casual {false 0 true}
 			object # serifs
 				'' AvVAutoSerifs
 				serifless no-shape
 				motionSerifed VMotionSerifs
+				topLeftSerifed VTopLeftSerifs
 				topRightMotionSerifed VTopRightMotionSerifs
 				bilateralMotionSerifed VBilateralMotionSerifs
 				serifed VSerifs
 
-		foreach {suffix {{fStraightBar fSquareTop} Serifs}} [Object.entries avVConfig] : do
+		foreach {suffix {{fStraightBar fSquareTop fCasual} Serifs}} [Object.entries avVConfig] : do
 			local fSerifStraight : if fSquareTop 0 fStraightBar
 			local SerifShape : if [suffix.startsWith 'cursive'] no-shape Serifs
 			create-glyph "av/v.\(suffix)" : glyph-proc
@@ -234,31 +240,63 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 					if fSquareTop : include : union
 						VSquareTopShape subDfVY XH dfVY.mvs
 						Rect (dfVY.mvs / 8) 0 (subDfVY.middle - [HSwToV : dfVY.mvs / 4]) (subDfVY.middle + [HSwToV : dfVY.mvs / 4])
-					if (!fSquareTop) : include : VShape subDfVY fStraightBar XH (sw -- dfVY.mvs)
+					if fCasual : include : NuBaseShape subDfVY XH 0.4 O dfVY.mvs
+					if (!fSquareTop && !fCasual) : include : VShape subDfVY fStraightBar XH (sw -- dfVY.mvs)
 					include : SerifShape subDfVY fSerifStraight XH dfVY.mvs
 					eject-contour 'serifLT'
 			create-glyph "av/vRight.\(suffix)" : glyph-proc
 				include : refer-glyph "av/v.\(suffix)"
 				eject-contour 'strokeDown'
 			create-glyph "av/vMask.\(suffix)" : glyph-proc
-				include : with-transform [ApparentTranslate shiftVY 0]
-					if fSquareTop [VSquareTopOutline subDfVY XH dfVY.mvs] [VShapeOutline subDfVY fStraightBar XH (sw -- dfVY.mvs)]
+				include : with-transform [ApparentTranslate shiftVY 0] : glyph-proc
+					if fCasual : include : union
+						NuBaseOutline subDfVY XH 0.4 O dfVY.mvs
+						NuBaseShape subDfVY XH 0.4 O dfVY.mvs
+						# Overlap the bar with the curved stroke rather than sharing a coincident edge.
+						with-transform [ApparentTranslate (0.005 * dfVY.mvs) 0]
+							NuBaseShape subDfVY XH 0.4 O dfVY.mvs
+					: else : include : if fSquareTop [VSquareTopOutline subDfVY XH dfVY.mvs] [VShapeOutline subDfVY fStraightBar XH (sw -- dfVY.mvs)]
+			create-glyph "avBar/v.\(suffix)" : glyph-proc
+				if fCasual : include : with-transform [ApparentTranslate shiftVY 0] : glyph-proc
+					include : tagged 'strokeDown' : NuBaseLeftShape subDfVY XH 0.4 O dfVY.mvs
+					include : tagged 'strokeUp' : union
+						with-transform [ApparentTranslate avBarRightShift 0] : intersection
+							NuBaseRightShape subDfVY XH dfVY.mvs avBarEndX
+							MaskAbove 0
+						Rect (0.75 * dfVY.mvs) 0 subDfVY.middle (avBarEndX + avBarRightShift)
+					include : SerifShape subDfVY fSerifStraight XH dfVY.mvs
+					eject-contour 'serifLT'
+				: else : include : refer-glyph "av/v.\(suffix)"
+			create-glyph "avBar/vRight.\(suffix)" : glyph-proc
+				include : refer-glyph "avBar/v.\(suffix)"
+				eject-contour 'strokeDown'
+			create-glyph "avBar/vMask.\(suffix)" : glyph-proc
+				if fCasual : include : with-transform [ApparentTranslate shiftVY 0] : union
+					NuBaseOutline avBarDf XH 0.4 O dfVY.mvs (avBarEndX + avBarRightShift)
+					NuBaseLeftShape subDfVY XH 0.4 O dfVY.mvs
+					MaskLeft : Math.min (subDfVY.middle + [HSwToV : 2 * dfVY.mvs]) (avBarDf.rightSB - [HSwToV dfVY.mvs])
+					NuBaseRightShape avBarDf XH dfVY.mvs (avBarEndX + avBarRightShift)
+				: else : include : intersection
+					refer-glyph "av/vMask.\(suffix)"
+					MaskLeft (shiftVY + subDfVY.width)
+					MaskRight (aDfVY.rightSB - [HSwToV : 0.5 * dfVY.mvs])
 
-		foreach {suffix {{straightBar fSquareTop} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
+		foreach {suffix {{straightBar fSquareTop fCasual} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
 			if (!fSquareTop) : begin
-				local {doSlabBottom doSlabMotion} slabKind
+				local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion doSlabTopLeft} slabKind
 				local ySlabKind {false doSlabBottom doSlabMotion false}
+				local ySerifSlabKind {doSlabTop doSlabBottom doSlabMotion (doSlabTopRightMotion && !fCasual) doSlabTopLeft}
 				create-glyph "ay/y.\(suffix)" : glyph-proc
-					local YShape : NonCursiveYShapeT straightBar bottomShape ySlabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs
-					local YSerifs : NonCursiveYShapeT straightBar bottomShape slabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs
+					local YShape : NonCursiveYShapeT straightBar bottomShape ySlabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs fCasual
+					local YSerifs : NonCursiveYShapeT straightBar bottomShape ySerifSlabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs fCasual
 					include : with-transform [ApparentTranslate shiftVY 0] : glyph-proc
 						include : YShape.SmallYShape XH Descender
 						include : YShape.SmallYWholeRightHalfShape XH Descender
 						eject-contour 'serifLT'
 						include : YSerifs.SmallYRightTopSerifs XH Descender
 				create-glyph "ay/yRight.\(suffix)" : glyph-proc
-					local YShape : NonCursiveYShapeT straightBar bottomShape ySlabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs
-					local YSerifs : NonCursiveYShapeT straightBar bottomShape slabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs
+					local YShape : NonCursiveYShapeT straightBar bottomShape ySlabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs fCasual
+					local YSerifs : NonCursiveYShapeT straightBar bottomShape ySerifSlabKind 0 subDfVY.width subDfVY.leftSB dfVY.mvs fCasual
 					include : with-transform [ApparentTranslate shiftVY 0] : glyph-proc
 						include : YShape.SmallYWholeRightHalfShape XH Descender
 						include : YSerifs.SmallYRightTopSerifs XH Descender
@@ -483,15 +521,15 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 	select-variant 'ay/y' (follow -- 'y/nonCursive')
 	select-variant 'av/vRight' (follow -- 'v')
 	select-variant 'av/vMask' (follow -- 'v')
+	select-variant 'avBar/v' (follow -- 'av/v')
+	select-variant 'avBar/vRight' (follow -- 'av/v')
+	select-variant 'avBar/vMask' (follow -- 'av/v')
 	select-variant 'ay/yRight' (follow -- 'y/nonCursive')
 
 	glyph-block-import Letter-Latin-Lower-A : DoubleStorey
 	define [AvAyJoinX df] : begin
 		local aSub : df.slice 3 2
 		return : aSub.rightSB - [HSwToV : 0.5 * df.mvs]
-	define [AvAyRightShift df] : begin
-		local {subDf shift0} : SubDfAndShift 1 df 0
-		return : shift0 - [HSwToV : df.mvs * [AvAyOverlapK]]
 	define [AvAyClipRight df mask src rightStroke] : glyph-proc
 		local aSub : df.slice 3 2
 		define [overlapMask] : intersection
@@ -520,17 +558,19 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 			include : df.markSet.p
 			define {left right mask rightStroke} srcs
 			include [refer-glyph left] AS_BASE ALSO_METRICS
-			include : df.markSet.p
 			include : AvAyClipRight df mask right rightStroke
-	derive-glyphs 'avBar' 0xA73B 'av' : function [src sel] : glyph-proc
-		define df : DivFrame para.advanceScaleMM 3
-		local {subDf} : SubDfAndShift 1 df 0
-		local xJoin : AvAyJoinX df
-		local barY : [mix 0 XH DesignParameters.aBarPos] + df.mvs * DesignParameters.aBarStrokeAdj
-		include [refer-glyph src] AS_BASE ALSO_METRICS
-		include : intersection
-			HBar.m xJoin ([AvAyRightShift df] + subDf.width) barY df.mvs
-			refer-glyph 'av/vMask'
+	derive-multi-part-glyphs-baked 'avBar' 0xA73B {'av/a' 'avBar/v' 'av/aMask' 'avBar/vRight' 'avBar/vMask'}
+		function [srcs gr] : glyph-proc
+			define df : include : DivFrame para.advanceScaleMM 3
+			include : df.markSet.e
+			define {left right mask rightStroke barMask} srcs
+			local xJoin : AvAyJoinX df
+			local barY : [mix 0 XH DesignParameters.aBarPos] + df.mvs * DesignParameters.aBarStrokeAdj
+			include [refer-glyph left] AS_BASE ALSO_METRICS
+			include : AvAyClipRight df mask right rightStroke
+			include : intersection
+				HBar.m (xJoin - [HSwToV df.mvs]) df.width barY df.mvs
+				refer-glyph barMask
 	derive-composites 'uo' 0xAB63 'uo/u' 'uo/o'
 
 	CreateTurnedLetter 'turnae' 0x1D02 'ae' HalfAdvance (XH / 2) [DivFrame para.advanceScaleMM 3]

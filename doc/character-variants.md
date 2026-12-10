@@ -22,6 +22,16 @@ The `two` selector includes straight- and curly-neck diagonal-bottom
 constructions with optional hooks and serifs. The `seven` selector combines
 diagonal tops with each stem construction, optional serifs and crossbars.
 
+The `v`, `w`, `y`, `cyrl-capital-u`, and `lower-lambda` selectors include
+casual constructions based on Greek nu, including `top-left-serifed`
+choices. The `y`, Cyrillic U, and vertically reflected lambda choices
+include a bent `turn` form. `ꜹ`, `ꜻ`, and `ꝩ` follow `v`, while `ꜽ`
+and `ꝡ` follow `y`; casual vend places its serifs on the stem.
+The curly and casual hooked `v` derivatives use a nu-based right stroke;
+the hooked `w` uses the casual construction, while hooked `y` retains its
+right stroke. Looped `Y` and `y` use the nu-based left stroke in their
+curly forms. The casual `v` with curl places its motion serif on the right.
+
 <!-- BEGIN Section-OT-Character-Variants -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 

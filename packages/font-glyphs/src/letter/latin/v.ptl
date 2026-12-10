@@ -11,6 +11,63 @@ glyph-block Letter-Latin-V : begin
 	glyph-block-import Letter-Shared : CreateTurnedLetter
 	glyph-block-import Letter-Shared-Shapes : SerifFrame PalatalHook uBowl VerticalHook RightwardTailedBar
 
+	glyph-block-export NuBaseShape NuBaseSerifedShape NuBaseLeftShape NuBaseSerifedLeftShape NuBaseSerifedLeftSerif NuBaseRightShape NuBaseOutline NuBaseRightTerminalHeading
+	define [NuBaseLeftShape df top k ltOvershoot _sw _bottom] : glyph-proc
+		local sw : fallback _sw Stroke
+		local bottom : fallback _bottom 0
+		local xMid : df.middle + 0.375 * sw
+		local xStart : df.leftSB + [HSwToV : k * sw]
+		local yStart : top - ltOvershoot
+		include : dispiro
+			widths.rhs sw
+			g4 xStart yStart
+			bezControls 0.33 0.2 1 0.76 6 important
+			g4.down.end xMid bottom [heading Downward]
+
+	define [NuBaseRightShape df top _sw _xEnd _bottom] : glyph-proc
+		local sw : fallback _sw Stroke
+		local xMid : fallback _xEnd (df.middle + 0.375 * sw)
+		local bottom : fallback _bottom 0
+		include : dispiro
+			widths.rhs sw
+			flat df.rightSB top [heading Downward]
+			curl df.rightSB [mix top 0 0.1] [heading Downward]
+			quadControls 0 0.35 6
+			g4 xMid bottom
+
+	define [NuBaseSerifedLeftShape df top _sw _bottom _overlap] : glyph-proc
+		local sw : fallback _sw Stroke
+		include : difference
+			NuBaseLeftShape df top 0.75 0 sw _bottom
+			Rect top (top - sw) 0 (df.leftSB + [HSwToV : 0.5 * sw] - [fallback _overlap 0])
+
+	define [NuBaseSerifedLeftSerif df top _sw] : glyph-proc
+		local sw : fallback _sw Stroke
+		include : tagged 'serifLT' : HSerif.lt (df.leftSB + [HSwToV : 0.25 * sw]) top (SideJut + [HSwToV : 0.25 * sw]) sw
+
+	define [NuBaseRightTerminalHeading df top bottom xEnd controlY] : begin
+		local yStart : mix top bottom 0.1
+		local dx : xEnd - df.rightSB
+		local dy : (1 - controlY) * (bottom - yStart)
+		local length : Math.hypot dx dy
+		return : object [x : (-dy) / length * HVContrast] [y : dx / length]
+
+	define [NuBaseShape df top k ltOvershoot _sw] : glyph-proc
+		include : tagged 'strokeDown' : NuBaseLeftShape df top k ltOvershoot _sw
+		include : tagged 'strokeUp' : NuBaseRightShape df top _sw
+
+	define [NuBaseSerifedShape df top sw _overlap] : glyph-proc
+		include : tagged 'strokeDown' : NuBaseSerifedLeftShape df top sw nothing _overlap
+		include : tagged 'strokeUp' : NuBaseRightShape df top sw
+
+	define [NuBaseOutline df top k ltOvershoot sw _xEnd] : spiro-outline
+		g4 (df.leftSB + [HSwToV : k * sw]) (top - ltOvershoot)
+		bezControls 0.33 0.2 1 0.76 6 important
+		corner [fallback _xEnd (df.middle + 0.375 * sw)] 0
+		quadControls 1 0.65 6
+		flat df.rightSB [mix top 0 0.1]
+		curl df.rightSB top
+
 	glyph-block-export VCornerHalfWidth
 	define VCornerHalfWidth : HSwToV : 1.15 * HalfStroke
 
@@ -188,20 +245,29 @@ glyph-block Letter-Latin-V : begin
 					g4 vxEndR 0 [widths.rhs sw]
 
 	glyph-block-export VHookRightShape
-	define [VHookRightShape] : with-params [df fBarStraight top [sw Stroke] [fSquareTop false] [hookWidthOuter (TailX / 3)] [hookWidthInner (TailX / 3)]] : glyph-proc
+	define [VHookRightShape] : with-params [df fBarStraight top [sw Stroke] [fSquareTop false] [hookWidthOuter (TailX / 3)] [hookWidthInner (TailX / 3)] [fCasual false]] : glyph-proc
+		define cornerHW : VCornerHalfWidth * (sw / Stroke)
+		define fine : Math.min sw : [if fBarStraight VShapeFineStraight VShapeFine] * (sw / Stroke)
+		define hookStroke : dispiro
+			widths.rhs sw
+			straight.left.start (df.rightSB + hookWidthOuter - [Math.min 0 : 1.2 * sw * TanSlope]) ((top - O) - sw)
+			g4 (df.rightSB - hookWidthInner) (top - TailY - 0.5 * sw)
+			if fCasual [quadControls 0 0.35 6] [quadControls 0.4 0.75 64 unimportant]
+			if fCasual [g4 (df.middle + 0.375 * sw) (-0.5 * sw)] [g4 (df.middle + cornerHW) 0 [widths.rhs fine]]
+		if fCasual : begin
+			include : intersection [MaskAbove 0] : union
+				glyph-proc
+					include : VShape df fBarStraight top (sw -- sw)
+					eject-contour 'strokeUp'
+					eject-contour 'bottomCap'
+				* hookStroke
+			return nothing
 		if fSquareTop : include : VSquareTopShape df top (sw -- sw)
 		: else : include : VShape df fBarStraight top (sw -- sw)
 		eject-contour 'strokeUp'
 		eject-contour 'bottomCap'
 
-		define cornerHW : VCornerHalfWidth * (sw / Stroke)
-		define fine : Math.min sw : [if fBarStraight VShapeFineStraight VShapeFine] * (sw / Stroke)
-		include : union [VBottomCapShape df [if fSquareTop true fBarStraight] sw] : dispiro
-			widths.rhs sw
-			straight.left.start (df.rightSB + hookWidthOuter - [Math.min 0 : 1.2 * sw * TanSlope]) ((top - O) - sw)
-			g4 (df.rightSB - hookWidthInner) (top - TailY - 0.5 * sw)
-			quadControls 0.4 0.75 64 unimportant
-			g4 (df.middle + cornerHW) 0 [widths.rhs fine]
+		include : union [VBottomCapShape df [if fSquareTop true fBarStraight] sw] hookStroke
 
 	glyph-block-export VHookLeftShape
 	define [VHookLeftShape] : with-params [df fBarStraight top [sw Stroke] [hookWidthOuter (TailX / 3)] [hookWidthInner (TailX / 3)] [fSquareTop false]] : glyph-proc
@@ -232,7 +298,7 @@ glyph-block Letter-Latin-V : begin
 				quadControls 0.6 0.75 64 unimportant
 				g4 (df.middle - cornerHW) 0 [widths.lhs fine]
 
-	define [VLoopShape] : with-params [df fBarStraight top [sw Stroke]] : glyph-proc
+	define [VLoopShape] : with-params [df fBarStraight top [sw Stroke] [fCasual false]] : glyph-proc
 		include : VShape df fBarStraight top (sw -- sw)
 		eject-contour 'strokeDown'
 		eject-contour 'bottomCap'
@@ -251,7 +317,7 @@ glyph-block Letter-Latin-V : begin
 		local swLoopMix1 : mix swLoop coFine 0.375
 		local swLoopMix2 : mix swLoop coFine 0.750
 
-		include : union [VBottomCapShape df fBarStraight sw] : dispiro
+		define loopStroke : dispiro
 			widths.lhs swLoop
 			flat [mix 0 df.leftSB 0.5] yLoopB
 			curl [mix xLoopL xLoopR 0.5] yLoopB
@@ -261,6 +327,7 @@ glyph-block Letter-Latin-V : begin
 			g4 (xLoopL + 0) [mix top yLoopB 0.5] [widths.lhs swLoopMix2]
 			flat [mix vxStartL vxEndL : if fBarStraight 0.500 0.425] [mix top 0 0.5] [widths.lhs coFine]
 			curl vxEndL 0 [widths.lhs fine]
+		include : if fCasual loopStroke [union [VBottomCapShape df fBarStraight sw] loopStroke]
 
 	glyph-block-export VRightSerifExtend VExtendedLtFull VExtendedLbFull VExtendedRtInner VExtendedRtFull VExtendedRbInner VExtendedRbFull VExtendedRbOuter
 	define [VRightSerifExtend sf] : StrokeWidthBlend 0 : Jut * [if (sf.top > [mix XH CAP 0.5]) 1 0.5]
@@ -297,6 +364,13 @@ glyph-block Letter-Latin-V : begin
 		local sf : SerifFrame top 0 ([mix 0 df.leftSB sbScale] - sbOffset) ([mix df.width df.rightSB sbScale] + sbOffset) (swRef -- swRef) (swSerif -- sw)
 		return : composite-proc sf.lt.outer
 
+	glyph-block-export VTopLeftSerifs
+	define [VTopLeftSerifs] : with-params [df fBarStraight top [sw Stroke] [swRef sw]] : begin
+		local sbScale : if fBarStraight VStraightSbShrink 1
+		local sbOffset : if fBarStraight VStraightSbOffset 0
+		local sf : SerifFrame top 0 ([mix 0 df.leftSB sbScale] - sbOffset) ([mix df.width df.rightSB sbScale] + sbOffset) (swRef -- swRef) (swSerif -- sw)
+		return : VExtendedLtFull sf
+
 	glyph-block-export VTopRightMotionSerifs
 	define [VTopRightMotionSerifs] : with-params [df fBarStraight top [sw Stroke] [swRef sw]] : begin
 		local sbScale : if fBarStraight VStraightSbShrink 1
@@ -325,10 +399,12 @@ glyph-block Letter-Latin-V : begin
 			straight {true 0}
 			curly {false 0}
 			squareTop {true 1}
+			casual {false 0 true}
 		object # serifs
 			'' VAutoSerifs
 			serifless no-shape
 			motionSerifed VMotionSerifs
+			topLeftSerifed VTopLeftSerifs
 			topRightMotionSerifed VTopRightMotionSerifs
 			bilateralMotionSerifed VBilateralMotionSerifs
 			serifed VSerifs
@@ -342,12 +418,26 @@ glyph-block Letter-Latin-V : begin
 			OShape bowlTop 0 df.leftSB df.rightSB sw
 			with-transform [ApparentTranslate 0 yJoin] : Arm df (top - yJoin) sw
 
-	foreach {suffix {{fStraightBar fSquareTop} Serifs}} [Object.entries VStandardConfig] : do
+	foreach {suffix {{fStraightBar fSquareTop fCasual} Serifs}} [Object.entries VStandardConfig] : do
 		local fSerifStraight : if fSquareTop 0 fStraightBar
+		local fCasualLeftSerif : fCasual && (suffix === 'casualSerifed' || suffix === 'casualMotionSerifed' || suffix === 'casualTopLeftSerifed' || suffix === 'casualBilateralMotionSerifed' || (suffix === 'casual' && SLAB))
+		local fHookCasual : !fStraightBar && !fSquareTop
 		define [RamsHornArm df top sw] : glyph-proc
-			if fSquareTop : include : VSquareTopShape df top sw
-			: else : include : VShape df fStraightBar top sw
+			if fCasual : include : NuBaseShape df top 0.4 O sw
+			: else : begin
+				if fSquareTop : include : VSquareTopShape df top sw
+				: else : include : VShape df fStraightBar top sw
 			include : Serifs df fSerifStraight top sw
+		define [HookRightWithSerifs top] : glyph-proc
+			if fHookCasual : include : union
+				VHookRightShape [DivFrame 1] fStraightBar top (fSquareTop -- fSquareTop) (fCasual -- true)
+				glyph-proc
+					include : Serifs [DivFrame 1] fSerifStraight top
+					eject-contour 'serifRT'
+			: else : begin
+				include : VHookRightShape [DivFrame 1] fStraightBar top (fSquareTop -- fSquareTop)
+				include : Serifs [DivFrame 1] fSerifStraight top
+				eject-contour 'serifRT'
 
 		create-glyph "Ramshorn.phonotypic.\(suffix)" : glyph-proc
 			include : MarkSet.capital
@@ -359,15 +449,22 @@ glyph-block Letter-Latin-V : begin
 
 		create-glyph "V.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			if fSquareTop : include : VSquareTopShape [DivFrame 1] CAP Stroke
-			: else : include : VShape [DivFrame 1] fStraightBar CAP Stroke
+			if fCasual : include : if fCasualLeftSerif [NuBaseSerifedShape [DivFrame 1] CAP Stroke] [NuBaseShape [DivFrame 1] CAP 0.4 O Stroke]
+			: else : begin
+				if fSquareTop : include : VSquareTopShape [DivFrame 1] CAP Stroke
+				: else : include : VShape [DivFrame 1] fStraightBar CAP Stroke
 			include : Serifs [DivFrame 1] fSerifStraight CAP Stroke
 
 		create-glyph "v.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			if fSquareTop : include : VSquareTopShape [DivFrame 1] XH Stroke
-			: else : include : VShape [DivFrame 1] fStraightBar XH Stroke
-			include : Serifs [DivFrame 1] fSerifStraight XH Stroke
+			if fCasual : include : if fCasualLeftSerif [NuBaseSerifedShape [DivFrame 1] XH Stroke] [NuBaseShape [DivFrame 1] XH 0.4 O Stroke]
+			: else : begin
+				if fSquareTop : include : VSquareTopShape [DivFrame 1] XH Stroke
+				: else : include : VShape [DivFrame 1] fStraightBar XH Stroke
+			if (fCasual && (suffix === 'casualMotionSerifed' || suffix === 'casualBilateralMotionSerifed')) : begin
+				include : NuBaseSerifedLeftSerif [DivFrame 1] XH Stroke
+				if (suffix === 'casualBilateralMotionSerifed') : include : VTopRightMotionSerifs [DivFrame 1] fSerifStraight XH Stroke
+			: else : include : Serifs [DivFrame 1] fSerifStraight XH Stroke
 
 		create-glyph "vPalatalHook.\(suffix)" : glyph-proc
 			include [refer-glyph "v.\(suffix)"] AS_BASE ALSO_METRICS
@@ -386,21 +483,28 @@ glyph-block Letter-Latin-V : begin
 
 		create-glyph "VHookRight.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : VHookRightShape [DivFrame 1] fStraightBar CAP (fSquareTop -- fSquareTop)
-			include : Serifs [DivFrame 1] fSerifStraight CAP
-			eject-contour 'serifRT'
+			include : HookRightWithSerifs CAP
 
 		create-glyph "vHookRight.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			include : VHookRightShape [DivFrame 1] fStraightBar XH (fSquareTop -- fSquareTop)
-			include : Serifs [DivFrame 1] fSerifStraight XH
-			eject-contour 'serifRT'
+			include : HookRightWithSerifs XH
 
 		create-glyph "vLoop.\(suffix)" : glyph-proc
 			include : MarkSet.e
-			include : VLoopShape [DivFrame 1] fStraightBar XH
-			include : Serifs [DivFrame 1] fStraightBar XH
-			eject-contour 'serifLT'
+			local loopDf : DivFrame 1
+			local casualLoopDf : object [width loopDf.width] [leftSB loopDf.leftSB] [middle loopDf.middle] [rightSB (loopDf.rightSB + [HSwToV : 0.4 * Stroke])]
+			if fHookCasual : include : intersection [MaskAbove 0] : union
+				glyph-proc
+					include : VLoopShape loopDf fStraightBar XH (fCasual -- true)
+					eject-contour 'strokeUp'
+				NuBaseRightShape casualLoopDf XH Stroke nothing (-0.5 * Stroke)
+			: else : include : VLoopShape [DivFrame 1] fStraightBar XH
+			if (fHookCasual && [suffix.endsWith 'MotionSerifed']) : begin
+				local sf : SerifFrame XH 0 casualLoopDf.leftSB casualLoopDf.rightSB
+				include : HSerif.mtAsymmetric (sf.right - [HSwToV : 0.5 * sf.swRef]) sf.top sf.jut 0 sf.swSerif
+			: else : begin
+				include : Serifs [if fHookCasual casualLoopDf [DivFrame 1]] fStraightBar XH
+				eject-contour 'serifLT'
 
 		create-glyph "cyrl/Uk.\(suffix)" : glyph-proc
 			include : MarkSet.capital

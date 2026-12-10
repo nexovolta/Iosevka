@@ -10,7 +10,7 @@ glyph-block Letter-Latin-W : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Above : CenterInkInFrame
 	glyph-block-import Letter-Shared : CreateTurnedLetter
-	glyph-block-import Letter-Latin-V : VSquareTopYJoin VSquareTopHw VExtendedRtInner VExtendedRtFull VExtendedLtFull
+	glyph-block-import Letter-Latin-V : VSquareTopYJoin VSquareTopHw VExtendedRtInner VExtendedRtFull VExtendedLtFull NuBaseShape NuBaseSerifedShape NuBaseSerifedLeftSerif NuBaseLeftShape NuBaseRightShape
 	glyph-block-import Letter-Shared-Shapes : SerifFrame VerticalHook
 	glyph-block-import Letter-Latin-Lower-M : EarlessRoundedDoubleArchSmallMShape EarlessRoundedSingleArchSmallMShape
 	glyph-block-import Letter-Latin-Upper-M : MShape
@@ -46,6 +46,7 @@ glyph-block Letter-Latin-W : begin
 	define SERIFS-ALL-REVERSE-ASYMMETRIC 10
 	define SERIFS-TOP-RIGHT-MOTION 11
 	define SERIFS-BILATERAL-MOTION 12
+	define SERIFS-TOP-LEFT 13
 
 	define CwFineOuter 5.0
 	define CwFineInner 6.0
@@ -177,6 +178,7 @@ glyph-block Letter-Latin-W : begin
 			[Just SERIFS-ALL-ASYMMETRIC] : composite-proc sfm.lt.outer [VExtendedRtFull sfm]
 			[Just SERIFS-ALL-REVERSE-ASYMMETRIC] : composite-proc sfm.lt.full sfm.rt.outer
 			[Just SERIFS-MOTION] : begin sfm.lt.outer
+			[Just SERIFS-TOP-LEFT] : begin sfm.lt.full
 			[Just SERIFS-TOP-RIGHT-MOTION] : VExtendedRtInner sfm
 			[Just SERIFS-BILATERAL-MOTION] : composite-proc sfm.lt.outer [VExtendedRtInner sfm]
 			[Just SERIFS-DOUBLE-V] : NeedSlab SLAB : composite-proc sfm.lt.outer sfm.rt.outer
@@ -450,24 +452,45 @@ glyph-block Letter-Latin-W : begin
 			yDepth -- (-TailY)
 			sw -- dim.strokeOuter
 
-	define [VYShape df top straightBar bottomShape slabKind] : glyph-proc
+	define [VYShape df top straightBar bottomShape slabKind fCasual] : glyph-proc
 		# Y -> W configs
 		local wBodyType : if straightBar FORM-STRAIGHT FORM-CURLY
-		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
-		local wSlabType : if doSlabTop SERIFS-ALL-OUTER : if (doSlabMotion && doSlabTopRightMotion) SERIFS-BILATERAL-MOTION : if doSlabMotion SERIFS-MOTION : if doSlabTopRightMotion SERIFS-TOP-RIGHT-MOTION SERIFS-NONE
+		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion doSlabTopLeft} slabKind
+		local wRightMotion : doSlabTopRightMotion && !fCasual
+		local wSlabType : if doSlabTop SERIFS-ALL-OUTER : if doSlabTopLeft SERIFS-TOP-LEFT : if (doSlabMotion && wRightMotion) SERIFS-BILATERAL-MOTION : if doSlabMotion SERIFS-MOTION : if wRightMotion SERIFS-TOP-RIGHT-MOTION SERIFS-NONE
 		local dim : WDim df top wBodyType wSlabType MIDH-TOP
 
 		local r df.width
 		local l : mix r dim.xBot2 2
 
-		local YShape : NonCursiveYShapeT straightBar bottomShape {false doSlabBottom false} l r (l + df.leftSB) df.mvs
+		local YShape : NonCursiveYShapeT straightBar bottomShape {false doSlabBottom false} l r (l + df.leftSB) df.mvs fCasual
 		local YShapeRight : YShape.RightHalf 0 1 # = TS-NONE SHRINK-INNER
+		if fCasual : begin
+			local sw : df.adviceStroke 3.25
+			local rightDf : WCasualRightFrame df sw
+			local leftSB df.leftSB
+			local rightSB : mix df.middle df.rightSB 0.25
+			local middle : mix leftSB rightSB 0.5
+			local leftDf : object leftSB rightSB middle
+			local xStart : rightDf.leftSB + [HSwToV : 0.6 * sw]
+			local xJoin : rightDf.middle + 0.375 * sw
+			local yLeft : rightDf.leftSB + rightDf.rightSB - df.width
+			local casualY : NonCursiveYShapeT false bottomShape {false false false false} yLeft df.width rightDf.leftSB sw true
+			include : difference
+				if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedShape leftDf top sw [HSwToV : 0.01 * sw]] [NuBaseShape leftDf top 0.4 O sw]
+				CasualNuClip df.width top xStart xJoin 0 Descender sw
+			include : casualY.SmallYWholeRightHalfShape top Descender
+			include : difference
+				WCasualMiddleStroke rightDf top sw
+				casualY.CasualRightMask top Descender
+			include : WCasualSerifs df top wSlabType rightDf sw
+			return nothing
 		include : YShape.SmallYShape top Descender df.mvs
 
 		eject-contour 'leftHalf'
 
 		include : difference
-			WShapeImpl df top wBodyType wSlabType MIDH-TOP
+			if fCasual [WCasualShape df top wBodyType wSlabType MIDH-TOP] [WShapeImpl df top wBodyType wSlabType MIDH-TOP]
 			intersection [MaskBelow : top / 2] [MaskAbove : Descender + df.mvs] : YShapeRight.splitMask top Descender
 
 		eject-contour 'strokeUp2'
@@ -597,6 +620,81 @@ glyph-block Letter-Latin-W : begin
 	define [WCursiveImpl df top bodyType slabType midHClass] : WCursiveImplImpl false df top bodyType slabType midHClass
 	define [WHookRightCursive df top bodyType slabType midHClass] : WCursiveImplImpl true df top bodyType slabType midHClass
 
+	define [CasualNuClip width top xStart xBottom yBottom yMin sw] : spiro-outline
+		corner (width + 2 * sw) (top + 2 * sw)
+		corner xStart (top + 2 * sw)
+		corner xStart (top - O)
+		corner xBottom yBottom
+		corner xBottom (yMin - 2 * sw)
+		corner (width + 2 * sw) (yMin - 2 * sw)
+
+	define [WCasualRightFrame df sw] : begin
+		local leftSB : df.middle - [HSwToV : 0.4 * sw]
+		local rightSB df.rightSB
+		local middle : mix leftSB rightSB 0.5
+		return : object leftSB rightSB middle
+
+	define [WCasualMiddleStroke df top sw] : glyph-proc
+		local xStart : df.leftSB + [HSwToV : 0.6 * sw]
+		local xBottom : df.middle + 0.375 * sw
+		include : intersection
+			dispiro
+				widths.rhs sw
+				flat (xStart + (xStart - xBottom) * (2 * sw) / (top - O)) (top - O + 2 * sw)
+				flat xBottom 0
+			MaskBelow top
+			MaskAbove 0
+
+	define [WCasualSerifs df top slabType rightDf sw] : glyph-proc
+		local sf : SerifFrame top 0 df.leftSB df.rightSB (swRef -- sw) (swSerif -- sw)
+		local rightCenter : df.rightSB - [HSwToV : 0.5 * sw]
+		local rightLimit : rightDf.leftSB + [HSwToV : 0.8 * sw]
+		local rightJut : Math.max 0 : Math.min sf.jut (rightCenter - rightLimit)
+		local rightMotionSerif : tagged 'serifRT' : HSerif.mtAsymmetric rightCenter top rightJut 0 sw
+		if (slabType == SERIFS-MOTION || slabType == SERIFS-BILATERAL-MOTION) : begin
+			include : NuBaseSerifedLeftSerif df top sw
+			if (slabType == SERIFS-BILATERAL-MOTION) : include rightMotionSerif
+		: else : begin
+			if (slabType == SERIFS-TOP-LEFT || slabType == SERIFS-ALL) : include : intersection
+				WSerifs df top FORM-CURLY slabType nothing sw
+				union
+					MaskLeft (rightDf.leftSB - [HSwToV : 0.65 * sw])
+					MaskRight df.middle
+			if (slabType == SERIFS-TOP-RIGHT-MOTION) : include rightMotionSerif
+			if (slabType != SERIFS-TOP-LEFT && slabType != SERIFS-ALL && slabType != SERIFS-TOP-RIGHT-MOTION) : include : WSerifs df top FORM-CURLY slabType nothing sw
+
+	define [WCasualShape df top bodyType slabType midHClass] : glyph-proc
+		local sw : df.adviceStroke 3.25
+		local leftSB df.leftSB
+		local rightSB : mix df.middle df.rightSB 0.25
+		local middle : mix leftSB rightSB 0.5
+		local leftDf : object leftSB rightSB middle
+		local rightDf : WCasualRightFrame df sw
+		local xStart : rightDf.leftSB + [HSwToV : 0.6 * sw]
+		local xBottom : rightDf.middle + 0.375 * sw
+		local hasLeftSerif : slabType == SERIFS-ALL || slabType == SERIFS-MOTION || slabType == SERIFS-TOP-LEFT || slabType == SERIFS-BILATERAL-MOTION || (slabType == SERIFS-AUTO && SLAB)
+		include : tagged 'strokeDown1' : difference
+			if hasLeftSerif [NuBaseSerifedShape leftDf top sw [HSwToV : 0.01 * sw]] [NuBaseShape leftDf top 0.4 O sw]
+			CasualNuClip df.width top xStart xBottom 0 0 sw
+		include : tagged 'strokeDown2' : WCasualMiddleStroke rightDf top sw
+		include : tagged 'strokeUp2' : NuBaseRightShape rightDf top sw
+		include : WCasualSerifs df top slabType rightDf sw
+
+	define [WHookRightCasual df top bodyType slabType midHClass] : glyph-proc
+		local sw : df.adviceStroke 3.25
+		local rightDf : WCasualRightFrame df sw
+		local hookY : top - TailY - 0.5 * sw - O
+		include : WCasualShape df top bodyType slabType midHClass
+		eject-contour 'strokeUp2'
+		eject-contour 'serifRT'
+		include : dispiro
+			widths.rhs sw
+			flat df.rightSB hookY [heading Downward]
+			curl df.rightSB [mix hookY 0 0.1] [heading Downward]
+			quadControls 0 0.35 6
+			g4 (rightDf.middle + 0.375 * sw) 0
+		include : VerticalHook.r df.rightSB hookY TailX (-TailY) (sw -- sw)
+
 	define WConfig : SuffixCfg.weave
 		# Body
 		object
@@ -615,7 +713,7 @@ glyph-block Letter-Latin-W : begin
 			roundedSingleArch {WRoundedSingleArch WHookRightRoundedSingleArch FORM-CURLY MIDH-OTHER para.advanceScaleMM para.advanceScaleMM}
 			roundedSingleArchAlmostFlatTop {WRoundedSingleArch WHookRightRoundedSingleArch FORM-CURLY MIDH-ALMOST-TOP para.advanceScaleMM para.advanceScaleMM}
 			roundedSingleArchFlatTop {WRoundedSingleArch WHookRightRoundedSingleArch FORM-CURLY MIDH-TOP para.advanceScaleMM para.advanceScaleMM}
-			curly {WShapeImpl WHookRightShape FORM-CURLY MIDH-OTHER para.advanceScaleM para.advanceScaleM}
+			curly {WShapeImpl WHookRightCasual FORM-CURLY MIDH-OTHER para.advanceScaleM para.advanceScaleM}
 			curlyAlmostFlatTop {WShapeImpl WHookRightShape FORM-CURLY MIDH-ALMOST-TOP para.advanceScaleMM para.advanceScaleM}
 			curlyFlatTop {WShapeImpl WHookRightShape FORM-CURLY MIDH-TOP para.advanceScaleMM para.advanceScaleM}
 			curlyAsymmetric {WShapeImpl WHookRightShape FORM-CURLY-ASYMMETRIC MIDH-TOP para.advanceScaleM para.advanceScaleT}
@@ -636,6 +734,7 @@ glyph-block Letter-Latin-W : begin
 			squareBottomCurlyFlatTop {WSquareBottomShape WSquareBottomHookRightShape FORM-CURLY MIDH-TOP para.advanceScaleM para.advanceScaleM}
 			cursive {WCursiveImpl WHookRightCursive FORM-CURSIVE MIDH-OTHER para.advanceScaleMM para.advanceScaleM}
 			cursiveFlatTop {WCursiveImpl WHookRightCursive FORM-CURSIVE MIDH-TOP para.advanceScaleMM para.advanceScaleM}
+			casual {WCasualShape WHookRightCasual FORM-CURLY MIDH-OTHER para.advanceScaleM para.advanceScaleM}
 			cyrlOmega {WShapeImpl WHookRightShape FORM-CYRL-OMEGA MIDH-OTHER para.advanceScaleMM para.advanceScaleM}
 
 		# Serifs
@@ -644,6 +743,7 @@ glyph-block Letter-Latin-W : begin
 			else : object
 				serifless SERIFS-NONE
 				motionSerifed SERIFS-MOTION
+				topLeftSerifed SERIFS-TOP-LEFT
 				topRightMotionSerifed SERIFS-TOP-RIGHT-MOTION
 				bilateralMotionSerifed SERIFS-BILATERAL-MOTION
 				serifed : match body
@@ -733,6 +833,12 @@ glyph-block Letter-Latin-W : begin
 
 	define [WhImpl implT hookRightImplT df top bodyType slabType midHClass] : glyph-proc
 		local yRight Ascender
+		if (hookRightImplT === WHookRightCasual) : begin
+			local sw : df.adviceStroke 3.25
+			include : WCasualShape df top bodyType slabType midHClass
+			eject-contour 'strokeUp2'
+			eject-contour 'serifRT'
+			include : NuBaseRightShape [WCasualRightFrame df sw] yRight sw
 		if (hookRightImplT === WHookRightShape) : include : WhStdShape df top bodyType slabType midHClass false yRight
 		if (hookRightImplT === WHookRightReverseAsymmetricShape) : include : WhStdShape df top bodyType slabType midHClass true yRight
 		if (hookRightImplT === WSquareTopHookRightShape) : include : WhSquareTopShape df top bodyType slabType midHClass false yRight
@@ -774,17 +880,17 @@ glyph-block Letter-Latin-W : begin
 
 	select-variant 'latn/wh' 0x1DF65 (follow -- 'w')
 	# VY
-	foreach {suffix {{straightBar fSquareTop} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
+	foreach {suffix {{straightBar fSquareTop fCasual} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
 		if (!fSquareTop) : begin
 			create-glyph "VY.\(suffix)" : glyph-proc
 				local df : include : DivFrame adwsLower 3
 				include : df.markSet.p
-				include : VYShape df CAP straightBar bottomShape slabKind
+				include : VYShape df CAP straightBar bottomShape slabKind fCasual
 
 			create-glyph "vy.\(suffix)" : glyph-proc
 				local df : include : DivFrame adwsLower 3
 				include : df.markSet.p
-				include : VYShape df XH straightBar bottomShape slabKind
+				include : VYShape df XH straightBar bottomShape slabKind fCasual
 
 	select-variant 'VY' 0xA760 (follow -- 'y/nonCursive')
 	select-variant 'vy' 0xA761 (follow -- 'y/nonCursive')

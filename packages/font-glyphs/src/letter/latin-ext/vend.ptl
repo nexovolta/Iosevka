@@ -9,7 +9,7 @@ glyph-block Letter-Latin-Vend : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Letter-Shared-Shapes : SerifFrame
-	glyph-block-import Letter-Latin-V : VRightHalfShape VSerifs VMotionSerifs VTopRightMotionSerifs VBilateralMotionSerifs VCursiveShape VCursiveShapeBarPos
+	glyph-block-import Letter-Latin-V : VRightHalfShape VSerifs VMotionSerifs VTopRightMotionSerifs VBilateralMotionSerifs VCursiveShape VCursiveShapeBarPos NuBaseRightShape
 
 	define [VendStemLT top bot] : return [SerifFrame.fromDf [DivFrame 1] top bot].lt.outer
 	define [VendStemLTFull top bot] : return [SerifFrame.fromDf [DivFrame 1] top bot].lt.full
@@ -19,10 +19,11 @@ glyph-block Letter-Latin-Vend : begin
 
 	define [VendVAutoSerifs df fBarStraight top sw] : NeedSlab SLAB : VSerifs df fBarStraight top sw
 
-	define [VendBody] : with-params [bot top fBarStraight fSquareTop [yJoin 0]] : glyph-proc
+	define [VendBody] : with-params [bot top fBarStraight fSquareTop [yJoin 0] [fCasual false]] : glyph-proc
 		include : VBar.l SB bot top
-		include : with-transform [ApparentTranslate 0 yJoin]
-			VRightHalfShape [DivFrame 1] fBarStraight fSquareTop (top - yJoin) (sw -- Stroke) (xEnd -- (SB + [HSwToV Stroke]))
+		include : with-transform [ApparentTranslate 0 yJoin] : glyph-proc
+			if fCasual : include : NuBaseRightShape [DivFrame 1] (top - yJoin) Stroke (SB + [HSwToV Stroke])
+			: else : include : VRightHalfShape [DivFrame 1] fBarStraight fSquareTop (top - yJoin) (sw -- Stroke) (xEnd -- (SB + [HSwToV Stroke]))
 		include : LeaningAnchor.Below.VBar.l SB
 
 	define [VendCursiveBody] : with-params [bot top k] : glyph-proc
@@ -36,28 +37,36 @@ glyph-block Letter-Latin-Vend : begin
 			straight {true 0}
 			curly {false 0}
 			squareTop {true 1}
+			casual {false 0 true}
 		object # serifs
 			'' {VendVAutoSerifs VendAutoStemSerif}
 			serifless {no-shape no-shape}
 			motionSerifed {VMotionSerifs VendMotionStemSerif}
+			topLeftSerifed {no-shape VendFullStemSerif}
 			topRightMotionSerifed {VTopRightMotionSerifs no-shape}
 			bilateralMotionSerifed {VBilateralMotionSerifs VendMotionStemSerif}
 			serifed {VSerifs VendFullStemSerif}
 
-	foreach {suffix {{fStraightBar fSquareTop} {VSlabs StemSlab}}} [Object.entries VendConfig] : do
+	foreach {suffix {{fStraightBar fSquareTop fCasual} {VSlabs StemSlab}}} [Object.entries VendConfig] : do
 		local fSerifStraight : if fSquareTop 0 fStraightBar
 		create-glyph "Vend.\(suffix)" : glyph-proc
 			include : MarkSet.capital
-			include : VendBody 0 CAP fStraightBar fSquareTop (yJoin -- (CAP / 3))
-			include : VSlabs [DivFrame 1] fSerifStraight CAP Stroke
-			eject-contour 'serifLT'
+			include : VendBody 0 CAP fStraightBar fSquareTop (yJoin -- (CAP / 3)) (fCasual -- fCasual)
+			if (!fCasual) : begin
+				include : VSlabs [DivFrame 1] fSerifStraight CAP Stroke
+				eject-contour 'serifLT'
 			include : StemSlab CAP 0
+			if (fCasual && suffix === 'casualSerifed') : include [SerifFrame.fromDf [DivFrame 1] CAP 0].lb.full
+			if (fCasual && suffix === 'casual') : include : NeedSlab SLAB [SerifFrame.fromDf [DivFrame 1] CAP 0].lb.full
 		create-glyph "vend.\(suffix)" : glyph-proc
 			include : MarkSet.p
-			include : VendBody Descender XH fStraightBar fSquareTop
-			include : VSlabs [DivFrame 1] fSerifStraight XH Stroke
-			eject-contour 'serifLT'
+			include : VendBody Descender XH fStraightBar fSquareTop (fCasual -- fCasual)
+			if (!fCasual) : begin
+				include : VSlabs [DivFrame 1] fSerifStraight XH Stroke
+				eject-contour 'serifLT'
 			include : StemSlab XH Descender
+			if (fCasual && suffix === 'casualSerifed') : include [SerifFrame.fromDf [DivFrame 1] XH Descender].lb.full
+			if (fCasual && suffix === 'casual') : include : NeedSlab SLAB [SerifFrame.fromDf [DivFrame 1] XH Descender].lb.full
 
 	define VendCursiveConfig : object
 		cursiveSerifless {(1/24) false}

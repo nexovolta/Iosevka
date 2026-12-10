@@ -16940,6 +16940,19 @@ selectorAffix."av/v" = "squareTop"
 selectorAffix.vend = "squareTop"
 selectorAffix."cyrl/izhitsa" = "squareTop"
 
+[prime.v.variants-buildup.stages.body.casual]
+rank = 5
+descriptionAffix = "casual shape"
+selectorAffix.v = "casual"
+selectorAffix."v/sansSerif" = "casual"
+selectorAffix.vScript = "rounded"
+selectorAffix."hv/v" = "rounded"
+selectorAffix.vHookRight = "curly"
+selectorAffix.vLoop = "curly"
+selectorAffix."av/v" = "casual"
+selectorAffix.vend = "casual"
+selectorAffix."cyrl/izhitsa" = "curly"
+
 [prime.v.variants-buildup.stages.serifs.serifless]
 rank = 1
 descriptionAffix = "serifs"
@@ -16963,7 +16976,7 @@ selectorAffix."v/sansSerif" = "serifless"
 selectorAffix.vScript = "motionSerifed"
 selectorAffix."hv/v" = "serifless"
 selectorAffix.vHookRight = "motionSerifed"
-selectorAffix.vLoop = "serifless"
+selectorAffix.vLoop = { if = [{ body = "casual" }], then = "topRightMotionSerifed", else = "serifless" }
 selectorAffix."av/v" = "motionSerifed"
 selectorAffix.vend = "motionSerifed"
 selectorAffix."cyrl/izhitsa" = "motionSerifed"
@@ -17008,6 +17021,21 @@ selectorAffix.vLoop = "topRightMotionSerifed"
 selectorAffix."av/v" = "bilateralMotionSerifed"
 selectorAffix.vend = "bilateralMotionSerifed"
 selectorAffix."cyrl/izhitsa" = "motionSerifed"
+
+[prime.v.variants-buildup.stages.serifs.top-left-serifed]
+rank = 6
+variantRank = 23
+enableIf = [{ body = "casual" }]
+descriptionAffix = "a full top-left serif"
+selectorAffix.v = "topLeftSerifed"
+selectorAffix."v/sansSerif" = "serifless"
+selectorAffix.vScript = "serifed"
+selectorAffix."hv/v" = "serifless"
+selectorAffix.vHookRight = "topLeftSerifed"
+selectorAffix.vLoop = "topLeftSerifed"
+selectorAffix."av/v" = "topLeftSerifed"
+selectorAffix.vend = "topLeftSerifed"
+selectorAffix."cyrl/izhitsa" = "topLeftSerifed"
 
 
 [prime.latin-gamma]
@@ -17168,6 +17196,15 @@ selectorAffix.w = "squareBottomCurly"
 selectorAffix."w/sansSerif" = "squareBottomCurly"
 selectorAffix.wHookRight = "squareBottomCurly"
 
+[prime.w.variants-buildup.stages.body.casual]
+rank = 13
+groupRank = 7
+next = "serifs"
+descriptionAffix = "casual shape"
+selectorAffix.w = "casual"
+selectorAffix."w/sansSerif" = "casual"
+selectorAffix.wHookRight = "curly"
+
 [prime.w.variants-buildup.stages.center."*"]
 next = "serifs"
 
@@ -17266,6 +17303,15 @@ descriptionAffix = "motion serifs at top-left and top-right"
 selectorAffix.w = "bilateralMotionSerifed"
 selectorAffix."w/sansSerif" = "serifless"
 selectorAffix.wHookRight = "motionSerifed"
+
+[prime.w.variants-buildup.stages.serifs.top-left-serifed]
+rank = 6
+variantRank = 180
+enableIf = [{ body = "casual" }]
+descriptionAffix = "a full top-left serif"
+selectorAffix.w = "topLeftSerifed"
+selectorAffix."w/sansSerif" = "serifless"
+selectorAffix.wHookRight = "topLeftSerifed"
 
 
 [prime.x]
@@ -17701,6 +17747,16 @@ selectorAffix."y/nonCursive" = "straight"
 selectorAffix.yHookRight = "cursive"
 selectorAffix.yLoop = "straightLoop"
 
+[prime.y.variants-extra-buildup.stages.body.casual]
+rank = 4
+descriptionAffix = "casual shape"
+selectorAffix.y = "casual"
+selectorAffix.yShortLeg = "casual"
+selectorAffix."y/sansSerif" = "casual"
+selectorAffix."y/nonCursive" = "casual"
+selectorAffix.yHookRight = "curly"
+selectorAffix.yLoop = "curlyLoop"
+
 [prime.y.variants-extra-buildup.stages.hump."*"]
 next = "hook"
 
@@ -17729,6 +17785,7 @@ next = "serifs"
 
 [prime.y.variants-extra-buildup.stages.hook.vertical-cut]
 rank = 1
+disableIf = [{ body = "NOT cursive" }]
 descriptionAffix = "vertical-cut terminal"
 selectorAffix.y = "verticalCut"
 selectorAffix.yShortLeg = "verticalCut"
@@ -17739,12 +17796,35 @@ selectorAffix.yLoop = ""
 
 [prime.y.variants-extra-buildup.stages.hook.diagonal-cut]
 rank = 2
+disableIf = [{ body = "NOT cursive" }]
 descriptionAffix = "diagonal-cut terminal"
 selectorAffix.y = "diagonalCut"
 selectorAffix.yShortLeg = "diagonalCut"
 selectorAffix."y/sansSerif" = "diagonalCut"
 selectorAffix."y/nonCursive" = ""
 selectorAffix.yHookRight = ""
+selectorAffix.yLoop = ""
+
+[prime.y.variants-extra-buildup.stages.hook.standard]
+rank = 3
+disableIf = [{ body = "cursive" }]
+keyAffix = ""
+selectorAffix.y = ""
+selectorAffix.yShortLeg = ""
+selectorAffix."y/sansSerif" = ""
+selectorAffix."y/nonCursive" = ""
+selectorAffix.yHookRight = ""
+selectorAffix.yLoop = ""
+
+[prime.y.variants-extra-buildup.stages.hook.turn]
+rank = 4
+disableIf = [{ body = "cursive" }]
+descriptionAffix = "a tail turns leftward"
+selectorAffix.y = "turn"
+selectorAffix.yShortLeg = "turn"
+selectorAffix."y/sansSerif" = "turn"
+selectorAffix."y/nonCursive" = "turn"
+selectorAffix.yHookRight = "turn"
 selectorAffix.yLoop = ""
 
 [prime.y.variants-extra-buildup.stages.serifs.serifless]
@@ -17801,6 +17881,19 @@ selectorAffix."y/sansSerif" = "serifless"
 selectorAffix."y/nonCursive" = "bilateralMotionSerifed"
 selectorAffix.yHookRight = "motionSerifed"
 selectorAffix.yLoop = "bilateralMotionSerifed"
+selectorAffix."cyrl/yu" = "motionSerifed"
+
+[prime.y.variants-extra-buildup.stages.serifs.top-left-serifed]
+rank = 6
+variantRank = { hook = { standard = 91, turn = 92 } }
+enableIf = [{ body = "casual" }]
+descriptionAffix = "a full top-left serif"
+selectorAffix.y = "topLeftSerifed"
+selectorAffix.yShortLeg = "topLeftSerifed"
+selectorAffix."y/sansSerif" = "serifless"
+selectorAffix."y/nonCursive" = "topLeftSerifed"
+selectorAffix.yHookRight = "topLeftSerifed"
+selectorAffix.yLoop = "topLeftSerifed"
 selectorAffix."cyrl/yu" = "motionSerifed"
 
 
@@ -21563,6 +21656,12 @@ descriptionAffix = "square top"
 selectorAffix."grek/lambda" = "squareTop"
 selectorAffix."latn/lambda" = "squareTop"
 
+[prime.lower-lambda.variants-extra-buildup.stages.body.casual]
+rank = 5
+descriptionAffix = "casual shape"
+selectorAffix."grek/lambda" = "casual"
+selectorAffix."latn/lambda" = "casual"
+
 [prime.lower-lambda.variants-extra-buildup.stages.hump."*"]
 next = "hook"
 
@@ -21638,6 +21737,14 @@ rank = 5
 descriptionAffix = "motion serifs at top-left and top-right"
 selectorAffix."grek/lambda" = "bilateralMotionSerifed"
 selectorAffix."latn/lambda" = "bilateralMotionSerifed"
+
+[prime.lower-lambda.variants-extra-buildup.stages.serifs.top-left-serifed]
+rank = 6
+variantRank = { hook = { standard = 111, turn = 112 } }
+enableIf = [{ body = "casual" }]
+descriptionAffix = "a full top-left serif before vertical reflection"
+selectorAffix."grek/lambda" = "topLeftSerifed"
+selectorAffix."latn/lambda" = "topLeftSerifed"
 
 [prime.lower-lambda.variants-extra-buildup.stages.hook.vertical-cut]
 rank = 5
@@ -27092,6 +27199,11 @@ next = "hump"
 descriptionAffix = "cursive shape"
 selectorAffix."cyrl/U" = "cursive"
 
+[prime.cyrl-capital-u.variants-extra-buildup.stages.body.casual]
+rank = 4
+descriptionAffix = "casual shape"
+selectorAffix."cyrl/U" = "casual"
+
 [prime.cyrl-capital-u.variants-extra-buildup.stages.hump."*"]
 next = "hook"
 
@@ -27110,13 +27222,27 @@ next = "serifs"
 
 [prime.cyrl-capital-u.variants-extra-buildup.stages.hook.vertical-cut]
 rank = 1
+disableIf = [{ body = "NOT cursive" }]
 descriptionAffix = "vertical-cut terminal"
 selectorAffix."cyrl/U" = "verticalCut"
 
 [prime.cyrl-capital-u.variants-extra-buildup.stages.hook.diagonal-cut]
 rank = 2
+disableIf = [{ body = "NOT cursive" }]
 descriptionAffix = "diagonal-cut terminal"
 selectorAffix."cyrl/U" = "diagonalCut"
+
+[prime.cyrl-capital-u.variants-extra-buildup.stages.hook.standard]
+rank = 3
+disableIf = [{ body = "cursive" }]
+keyAffix = ""
+selectorAffix."cyrl/U" = ""
+
+[prime.cyrl-capital-u.variants-extra-buildup.stages.hook.turn]
+rank = 4
+disableIf = [{ body = "cursive" }]
+descriptionAffix = "a tail turns leftward"
+selectorAffix."cyrl/U" = "turn"
 
 [prime.cyrl-capital-u.variants-extra-buildup.stages.serifs.serifless]
 rank = 1
@@ -27143,6 +27269,13 @@ selectorAffix."cyrl/U" = "topRightMotionSerifed"
 rank = 5
 descriptionAffix = "motion serifs at top-left and top-right"
 selectorAffix."cyrl/U" = "bilateralMotionSerifed"
+
+[prime.cyrl-capital-u.variants-extra-buildup.stages.serifs.top-left-serifed]
+rank = 6
+variantRank = { hook = { standard = 91, turn = 92 } }
+enableIf = [{ body = "casual" }]
+descriptionAffix = "a full top-left serif"
+selectorAffix."cyrl/U" = "topLeftSerifed"
 
 
 [prime.cyrl-u]

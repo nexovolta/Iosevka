@@ -15,7 +15,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 	glyph-block-import Letter-Shared-Shapes : uBowl FlatHookDepth SerifFrame
 	glyph-block-import Letter-Arc-Hook : CornerHookDepthShortened CornerHookDepthFitted CornerHookOffset CornerHookOutset CornerHookEnd CutArcTerminal DeltaCutEnd VerticalCutExtension
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay BeltOverlay TopHook
-	glyph-block-import Letter-Latin-V : VSquareTopShape VSquareTopYJoin VCornerHalfWidth VSerifs VMotionSerifs VTopRightMotionSerifs VExtendedRtFull VExtendedRtInner VExtendedLtFull
+	glyph-block-import Letter-Latin-V : VSquareTopShape VSquareTopYJoin VCornerHalfWidth VSerifs VMotionSerifs VTopRightMotionSerifs VExtendedRtFull VExtendedRtInner VExtendedLtFull NuBaseLeftShape NuBaseSerifedLeftShape NuBaseSerifedLeftSerif NuBaseRightTerminalHeading
 
 	define SLAB-NONE {false false false false}
 	define SLAB-AUTO {SLAB SLAB false false}
@@ -23,6 +23,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 	define SLAB-MOTION {false false true false}
 	define SLAB-TOP-RIGHT-MOTION {false false false true}
 	define SLAB-BILATERAL-MOTION {false false true true}
+	define SLAB-TOP-LEFT {false false false false true}
 	define SLAB-CURSIVE-MOTION {true true true false}
 
 	define TS-NONE 0
@@ -31,6 +32,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 	define SHRINK-NONE 0
 	define SHRINK-INNER 1
 
+	glyph-block-export BS-TURN
 	define BS-STRAIGHT 0
 	define BS-TURN 1
 	define BS-LOOP 2
@@ -42,8 +44,8 @@ glyph-block Letter-Latin-Lower-Y : begin
 		MaskRight Middle
 
 	glyph-block-export NonCursiveYShapeT NonCursiveYConfig
-	define [NonCursiveYShapeT straightBar bottomShape slabKind _l _r _sb _sw] : namespace
-		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
+	define [NonCursiveYShapeT straightBar bottomShape slabKind _l _r _sb _sw fCasual] : namespace
+		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion doSlabTopLeft} slabKind
 
 		local l : fallback _l 0
 		local r : fallback _r Width
@@ -60,6 +62,28 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 		define yBottomJut : Jut * 1.25
 		define slabysize : 0.5 * yBottomJut * (Width / HalfUPM) + sw
+
+		define [CasualEndX] : mix sb m : if (bottomShape == BS-TURN) 0.2 0.4
+		define casualControlY : if (bottomShape == BS-TURN) 0.4 0.3
+		define casualDf : object [leftSB sb] [middle m] [rightSB rsb]
+		define [CasualRight top bottom] : begin
+			local xEnd : CasualEndX
+			return : dispiro
+				widths.rhs sw
+				flat rsb top [heading Downward]
+				curl rsb [mix top bottom 0.1] [heading Downward]
+				quadControls 0 casualControlY 6
+				g4 xEnd bottom [heading : NuBaseRightTerminalHeading casualDf top bottom xEnd casualControlY]
+
+		export : define [CasualRightMask top bottom] : spiro-outline
+			corner (r + 2 * sw) (top + 2 * sw)
+			corner rsb (top + 2 * sw)
+			flat rsb top
+			curl rsb [mix top bottom 0.1]
+			quadControls 0 casualControlY 6
+			g4 [CasualEndX] bottom
+			corner [CasualEndX] (bottom - 2 * sw)
+			corner (r + 2 * sw) (bottom - 2 * sw)
 
 		define [CalcDS top bottom] : begin
 			local pds 0.1
@@ -228,6 +252,10 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 		export : define [SmallYRightHalfShape top bottom yShCutoff] : glyph-proc
 			local right : RightHalf TS-NONE SHRINK-NONE
+			if (fCasual && bottomShape != BS-LOOP) : begin
+				include : right.ogonekAttach top bottom
+				include : tagged 'rightHalf' : CasualRight top bottom
+				return nothing
 			local rightSh : RightHalf TS-NONE SHRINK-INNER
 			local left : LeftHalf TS-NONE SHRINK-INNER
 
@@ -260,18 +288,32 @@ glyph-block Letter-Latin-Lower-Y : begin
 		export : define [SmallYWholeRightHalfShape top bottom] : glyph-proc
 			local right : RightHalf TS-NONE SHRINK-NONE
 			include : right.ogonekAttach top bottom
+			if (fCasual && bottomShape != BS-LOOP) : begin
+				include : tagged 'rightHalf' : CasualRight top bottom
+				return nothing
 			include : tagged 'rightHalf' : dispiro
 				right.topKnots top bottom
 				right.baseKnots top bottom
 			if doSlabBottom : include : right.baseSerif top bottom
 
-		export : define [SmallYShape top bottom yShCutoff] : glyph-proc
+		export : define [SmallYShape top bottom yShCutoff shortRightSerif] : glyph-proc
 			local right : RightHalf TS-NONE SHRINK-NONE
 			local left : LeftHalf TS-NONE SHRINK-INNER
+			local loopNuLeft : !straightBar && bottomShape == BS-LOOP
+			local loopMetrics : Metrics TS-NONE SHRINK-INNER
 
-			include : SmallYRightHalfShape top bottom yShCutoff
+			if loopNuLeft : include : union
+				SmallYRightHalfShape top bottom yShCutoff
+				difference
+					if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw [loopMetrics.yJoinHeight top bottom]] [NuBaseLeftShape casualDf top 0.4 O sw [loopMetrics.yJoinHeight top bottom]]
+					right.splitMask top bottom
+					Rect (bottom + sw / 2) (bottom - top) l r
+			: else : include : SmallYRightHalfShape top bottom yShCutoff
 
-			include : tagged 'leftHalf' : difference
+			if (!loopNuLeft && fCasual && bottomShape != BS-LOOP) : include : tagged 'leftHalf' : difference
+				if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw] [NuBaseLeftShape casualDf top 0.4 O sw]
+				CasualRightMask top bottom
+			if (!loopNuLeft && (!fCasual || bottomShape == BS-LOOP)) : include : tagged 'leftHalf' : difference
 				dispiro
 					left.topKnots top bottom
 					left.joinKnots top bottom
@@ -279,12 +321,18 @@ glyph-block Letter-Latin-Lower-Y : begin
 				Rect (bottom + sw / 2) (bottom - top) l r
 
 			if doSlabTop : include : let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] : composite-proc [VExtendedLtFull sf] [VExtendedRtFull sf]
-			if doSlabMotion : include : VMotionSerifs [DivFrame 1] false top
-			if doSlabTopRightMotion : include : VTopRightMotionSerifs [DivFrame 1] false top
+			if doSlabTopLeft : include : VExtendedLtFull : SerifFrame.fromDf [DivFrame 1] top bottom
+			if doSlabMotion : include : if (fCasual || loopNuLeft) [NuBaseSerifedLeftSerif casualDf top sw] [VMotionSerifs [DivFrame 1] false top]
+			# Shorten the inward serif to keep the reflected italic lambda open.
+			if doSlabTopRightMotion : include : if (fCasual && shortRightSerif)
+				let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] : HSerif.mtAsymmetric (sf.right - [HSwToV : 0.5 * sf.swRef]) sf.top sf.jut 0 sf.swSerif
+				VTopRightMotionSerifs [DivFrame 1] false top
 
 		export : define [SmallYHookRightShape top bottom yShCutoff] : glyph-proc
-			local right : RightHalf TS-HOOK-RIGHT SHRINK-NONE
-			local rightSh : RightHalf TS-HOOK-RIGHT SHRINK-INNER
+			local useHookUnslab : !straightBar && doSlabBottom && !bottomShape
+			local hookShape : NonCursiveYShapeT straightBar bottomShape {doSlabTop false doSlabMotion doSlabTopRightMotion doSlabTopLeft} l r sb sw fCasual
+			local right : if useHookUnslab [hookShape.RightHalf TS-HOOK-RIGHT SHRINK-NONE] [RightHalf TS-HOOK-RIGHT SHRINK-NONE]
+			local rightSh : if useHookUnslab [hookShape.RightHalf TS-HOOK-RIGHT SHRINK-INNER] [RightHalf TS-HOOK-RIGHT SHRINK-INNER]
 			local left : LeftHalf TS-NONE SHRINK-INNER
 
 			local leftSplitMask : if (yShCutoff !== nothing)
@@ -303,22 +351,28 @@ glyph-block Letter-Latin-Lower-Y : begin
 					dispiro
 						right.topKnots top bottom
 						rightSh.baseKnots top bottom
-					* leftSplitMask
+					if useHookUnslab [with-transform [ApparentTranslate 0 (-0.01 * sw)] leftSplitMask] leftSplitMask
 
 			include : tagged 'leftHalf' : difference
-				dispiro
-					left.topKnots top bottom
-					left.joinKnots top bottom
+				if (!straightBar)
+					if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw (bottom / 2)] [NuBaseLeftShape casualDf top 0.4 O sw (bottom / 2)]
+					dispiro
+						left.topKnots top bottom
+						left.joinKnots top bottom
 				right.splitMask top bottom
 				Rect (bottom + sw / 2) (bottom - top) l r
 
 			if doSlabTop : include : let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] sf.lt.full
+			if doSlabTopLeft : include : VExtendedLtFull : SerifFrame.fromDf [DivFrame 1] top bottom
 			if doSlabBottom : include : right.baseSerif top bottom
-			if doSlabMotion : include : HSerif.lt sb top SideJut
+			if doSlabMotion : include : if (!straightBar) [NuBaseSerifedLeftSerif casualDf top sw] [HSerif.lt sb top SideJut]
 
 		export : define [SmallLambdaShape top bottom] : union : glyph-proc
 			set currentGlyph.gizmo : Italify (-para.slopeAngle)
-			include : SmallYShape top bottom
+			if fCasual : begin
+				include : SmallYShape (top + Descender - bottom) Descender nothing true
+				include : Translate 0 (bottom - Descender)
+			: else : include : SmallYShape top bottom
 			set currentGlyph.gizmo : Italify (+para.slopeAngle)
 			include : Translate 0 (-[mix bottom top 0.5])
 			include : Scale (+1) (-1)
@@ -424,6 +478,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 			straight {true false}
 			curly {false false}
 			squareTop {true true}
+			casual {false false true}
 		object # hook
 			'' BS-STRAIGHT
 			turn BS-TURN
@@ -433,11 +488,12 @@ glyph-block Letter-Latin-Lower-Y : begin
 			serifless SLAB-NONE
 			serifed SLAB-ALL
 			motionSerifed SLAB-MOTION
+			topLeftSerifed SLAB-TOP-LEFT
 			topRightMotionSerifed SLAB-TOP-RIGHT-MOTION
 			bilateralMotionSerifed SLAB-BILATERAL-MOTION
 
-	foreach {suffix {{straightBar fSquareTop} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
-		define Shapes : NonCursiveYShapeT straightBar bottomShape slabKind
+	foreach {suffix {{straightBar fSquareTop fCasual} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
+		define Shapes : NonCursiveYShapeT straightBar bottomShape slabKind nothing nothing nothing nothing fCasual
 
 		create-glyph "y.\(suffix)" : glyph-proc
 			include : MarkSet.p

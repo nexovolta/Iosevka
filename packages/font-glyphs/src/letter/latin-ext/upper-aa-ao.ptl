@@ -220,13 +220,13 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 		define {subDfAY shiftAY0} : SubDfAndShift 1 dfAY
 		define shiftAY : subDfAY.rightSB - subDfAY.middle
 
-		foreach {suffix {{straightBar fSquareTop} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
+		foreach {suffix {{straightBar fSquareTop fCasual} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
 			if (!fSquareTop) : begin
 				local {doSlabBottom doSlabMotion} slabKind
 				local ySlabKind {false doSlabBottom doSlabMotion false}
 				create-glyph "AY/Y.\(suffix)" : glyph-proc
-					local YShape : NonCursiveYShapeT straightBar bottomShape ySlabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs
-					local YSerifs : NonCursiveYShapeT straightBar bottomShape slabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs
+					local YShape : NonCursiveYShapeT straightBar bottomShape ySlabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs fCasual
+					local YSerifs : NonCursiveYShapeT straightBar bottomShape slabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs fCasual
 					include : with-transform [ApparentTranslate shiftAY 0] : glyph-proc
 						include : YShape.SmallYWholeRightHalfShape CAP Descender
 						include : YSerifs.SmallYRightTopSerifs CAP Descender
