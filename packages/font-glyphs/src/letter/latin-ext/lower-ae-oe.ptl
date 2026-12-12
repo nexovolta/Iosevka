@@ -39,7 +39,8 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 				local df : DivFrame para.advanceScaleMM 3
 				local subDf : df.slice 3 2
 				local rise : DoubleStorey.SmoothA subDf
-				include : union
+				local maskShift : HSwToV : 0.5 * df.mvs
+				include : with-transform [ApparentTranslate (-maskShift) 0] : union
 					DoubleStorey.HookAndBarMask subDf hookStyle rise df.mvs
 					DoubleStorey.ArcMask subDf 2 rise df.mvs nothing nothing diag
 
