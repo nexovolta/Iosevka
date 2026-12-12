@@ -12,6 +12,8 @@ glyph-block Letter-Greek-Lower-Omega : begin
 	glyph-block-import Letter-Shared : CreateTurnedLetter
 	glyph-block-import Letter-Cyrillic-Omega : CyrlOmegaShape
 	glyph-block-import Letter-Latin-Lower-M : EarlessRoundedDoubleArchSmallMShape
+	glyph-block-import Letter-Latin-Rams-Horn : RamsHornShape RamsHornLoopKnots
+	glyph-block-import Recursive-Build : ForkUpright
 
 	define [NotchRatio terminal] : if (terminal === 'flat') 1.0 : if (terminal === 'almost') 0.85 0.65
 
@@ -68,47 +70,28 @@ glyph-block Letter-Greek-Lower-Omega : begin
 	define [LowerOmegaWithLoopShape df top body terminal] : glyph-proc
 		local stroke : df.adviceThinnerStroke 3
 		local fine : stroke * CThin
-		local k1 0.625
-		local k2 0.7
-		local kInt 0.2
-
-		local yCross : top * kInt
-		local loopHalf : 0.25 * df.width
-		local loopTop : top * [if (terminal === 'flat') 1.0 : if (terminal === 'almost') 0.85 0.72]
-		local lInner : df.middle - loopHalf
-		local rInner : df.middle + loopHalf
-		local d 0
-		local bottomGapHalf : 0.01 * df.width
-		local sw : Math.min (0.85 * stroke) (0.4 * loopHalf)
+		local maxLoopTop : top - 1.5 * stroke
+		local loopTop : if (terminal === 'flat') maxLoopTop : if (terminal === 'almost') [Math.min (0.85 * top) (0.95 * maxLoopTop)] [Math.min (0.72 * top) (0.9 * maxLoopTop)]
+		local loopAdws : 0.75 * df.adws
+		local loopDf : DivFrame loopAdws
+		local loopWidth : 0.625 * (loopDf.rightSB - loopDf.leftSB)
+		local sw : Math.min (0.85 * stroke) (0.4 * loopWidth)
 		local loopFine : Math.min sw : fine * 1.3
-		local coFine : mix sw loopFine : kInt / k2
-		local gap : -0.6 * sw
-		local xMask : [mix df.middle rInner k1] + 0.5 * sw + gap
-		local yMask : [mix 0 loopTop k2] + d
-		include : difference
-			LowerOmegaShape df top body terminal
-			new-glyph : glyph-proc
-				include : union
-					spiro-outline
-						corner df.middle (yCross + 0.35 * sw)
-						g4.up.mid (df.middle + xMask - df.middle) yMask
-						g4 df.middle (loopTop + 0.5 * loopFine + gap) [heading Leftward]
-						g4.down.mid (df.middle - xMask + df.middle) yMask
-						close
-					spiro-outline
-						corner df.middle (0.17 * top)
-						corner (df.middle + bottomGapHalf) (0.075 * top)
-						corner (df.middle + bottomGapHalf) (0 - 0.02 * top)
-						corner (df.middle - bottomGapHalf) (0 - 0.02 * top)
-						corner (df.middle - bottomGapHalf) (0.075 * top)
-						close
-		include : dispiro
-			widths.lhs sw
-			g4 df.middle yCross [widths.lhs coFine]
-			g4.up.mid [mix df.middle rInner k1] ([mix 0 loopTop k2] + d) [widths.lhs loopFine]
-			Arch.lhs loopTop (sw -- loopFine)
-			g4.down.mid [mix df.middle lInner k1] ([mix 0 loopTop k2] - d)
-			g4 df.middle yCross [widths.lhs coFine]
+		local loop : with-transform [FlipAround df.middle (loopTop / 2)]
+			union
+				RamsHornShape df loopTop 0 false true true sw 0.28 loopFine loopAdws 0
+				spiro-outline : RamsHornLoopKnots df loopTop 0 sw 0.28 loopFine loopAdws 0
+		local holeScaleX : Math.max 0.28 : 1 - 2 * sw / loopWidth
+		local holeScaleY : Math.max 0.28 : 1 - 2 * loopFine / (0.72 * loopTop)
+		local hole : with-transform [ScaleAround df.middle (0.64 * loopTop) holeScaleX holeScaleY] loop
+		local maskWidth : Math.min (0.75 * loopWidth) [HSwToV : 0.75 * stroke]
+		# Remove the omega's inner stems while retaining the lower joins.
+		local mask : union
+			intersection
+				MaskAbove (0.45 * loopTop)
+				with-transform [ScaleAround df.middle (0.64 * loopTop) 1.12 1.15] loop
+			Rect (top + stroke) (0.68 * loopTop) (df.middle - maskWidth) (df.middle + maskWidth)
+		include : difference [union [difference [LowerOmegaShape df top body terminal] mask] loop] hole
 
 	define [ClosedOmegaShape df top fLongLeg _body _terminal] : glyph-proc
 		local body : fallback _body 'round'
@@ -172,7 +155,7 @@ glyph-block Letter-Greek-Lower-Omega : begin
 					LowerOmegaShape df XH body terminal
 					MaskAbove XH
 
-		create-glyph "latn/omegaWithLoop.\(suffix)" : glyph-proc
+		create-glyph "latn/omegaWithLoop.uprightSource\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleM 3
 			include : df.markSet.e
 			include : LowerOmegaWithLoopShape df XH body terminal
@@ -186,6 +169,22 @@ glyph-block Letter-Greek-Lower-Omega : begin
 			local df : include : DivFrame para.advanceScaleM 3
 			include : df.markSet.e
 			include : ClosedOmegaShape df XH true body terminal
+
+	local omegaLoopSources : [Object.keys OmegaConfig].map : lambda [suffix] "latn/omegaWithLoop.uprightSource\(suffix)"
+	local useUprightOmegaLoop : para.slopeAngle || para.isItalic || para.isOblique
+	local uprightOmegaLoops
+	if (useUprightOmegaLoop && [omegaLoopSources.some : lambda [name] [query-glyph name]])
+		set uprightOmegaLoops : ForkUpright omegaLoopSources
+	foreach sourceName [items-of omegaLoopSources] : do
+		local targetName : sourceName.replace 'latn/omegaWithLoop.uprightSource' 'latn/omegaWithLoop.'
+		create-glyph targetName : glyph-proc
+			local source : refer-glyph sourceName
+			if useUprightOmegaLoop
+			: then : begin
+				currentGlyph.dependsOn source
+				include [uprightOmegaLoops.queryByName sourceName] AS_BASE ALSO_METRICS
+				include [Italify para.slopeAngle] AS_BASE
+			: else : include source AS_BASE ALSO_METRICS
 
 	select-variant 'grek/omega' 0x3C9
 	select-variant 'latn/Omega' 0xA7B6 (follow -- 'grek/omega')
