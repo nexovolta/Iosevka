@@ -13,6 +13,15 @@ glyph-block Letter-Latin-Upper-Q : begin
 
 	define TailDepth : 0 - Hook
 
+	glyph-block-export QFinalSwash
+	define [QFinalSwash xLB xRB xRB0 yLB yBump yBottom yTip fine sw tailSlope] : dispiro
+		g2 xLB yLB [widths.lhs (fine * CThin)]
+		g2.right.mid [mix xLB xRB (1 / 4)] yBump [widths.lhs.heading (fine * CThin) {.x (TanSlope + tailSlope) .y 1}]
+		alsoThru.g2 0.5 0.5
+		g2.right.mid ([mix xLB xRB (3 / 4)] + sw * tailSlope) yBottom [widths.lhs.heading sw {.x (TanSlope - tailSlope) .y 1}]
+		archv
+		g2 xRB0 yTip [widths.lhs.heading fine Upward]
+
 	# Bodies
 
 	define [QStdBody df top sw] : OShape top 0 df.leftSB df.rightSB sw ArchDepthA ArchDepthB
@@ -76,13 +85,7 @@ glyph-block Letter-Latin-Upper-Q : begin
 		if straight
 		: then : include : HBar.b xLB0 xRB0 yLB Stroke
 		: else : include : difference
-			dispiro
-				g2 xLB yLB [widths.lhs (fine * CThin)]
-				g2.right.mid [mix xLB xRB (1 / 4)] (yLB - Descender / 4 - Stroke * (1 / 16)) [widths.lhs.heading (fine * CThin) {.x (TanSlope + tailSlope) .y 1}]
-				alsoThru.g2 0.5 0.5
-				g2.right.mid ([mix xLB xRB (3 / 4)] + Stroke * tailSlope) (Descender + O) [widths.lhs.heading Stroke {.x (TanSlope - tailSlope) .y 1}]
-				archv
-				g2 xRB0 [mix Descender xLB 0.5] [widths.lhs.heading fine Upward]
+			QFinalSwash xLB xRB xRB0 yLB (yLB - Descender / 4 - Stroke * (1 / 16)) (Descender + O) [mix Descender xLB 0.5] fine Stroke tailSlope
 			MaskLeft xLB
 
 	define [QOpenSwashyBody df top sw] : QOpenSwashBody df top false
@@ -205,13 +208,7 @@ glyph-block Letter-Latin-Upper-Q : begin
 			OShapeOutline top 0 df.leftSB df.rightSB Stroke ArchDepthA ArchDepthB
 		# Final Swash stroke
 		include : difference
-			dispiro
-				g2 xLB yLB [widths.lhs (fine * CThin)]
-				g2.right.mid [mix xLB xRB (1 / 4)] (yLB - Descender / 4 - Stroke * (1 / 16)) [widths.lhs.heading (fine * CThin) {.x (TanSlope + tailSlope) .y 1}]
-				alsoThru.g2 0.5 0.5
-				g2.right.mid ([mix xLB xRB (3 / 4)] + Stroke * tailSlope) (Descender + O) [widths.lhs.heading Stroke {.x (TanSlope - tailSlope) .y 1}]
-				archv
-				g2 xRB0 [mix Descender xLB 0.5] [widths.lhs.heading fine Upward]
+			QFinalSwash xLB xRB xRB0 yLB (yLB - Descender / 4 - Stroke * (1 / 16)) (Descender + O) [mix Descender xLB 0.5] fine Stroke tailSlope
 			MaskLeft xLB
 
 	define [QStraightSwashTail df top sw] : QBrokenThreeTail df top sw

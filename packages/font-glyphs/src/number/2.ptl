@@ -243,9 +243,10 @@ glyph-block Digits-Two : begin
 				corner (xLeft + [HSwToV : 0.5 * cor * swSlash]) yBot
 				corner (xLeft - [HSwToV : 0.5 * cor * swSlash]) yBot
 
-		define [TwoBaseWithSlash xBarLeft xBarRight xSlashRefLeft sw top fDiagonal barMask] : glyph-proc
-			local xRight : mix xSlashRefLeft xBarRight 0.82
-			local xLeft : xRight - 0.20 * (xBarRight - xSlashRefLeft)
+		define [TwoBaseWithSlash xBarLeft xBarRight xSlashRefLeft sw top fDiagonal barMask centered] : glyph-proc
+			local dx : 0.20 * (xBarRight - xSlashRefLeft)
+			local xRight : if centered ([mix xSlashRefLeft xBarRight 0.5] + dx * (rumSlashYTop - sw / 2) / (rumSlashYTop - rumSlashYBot)) [mix xSlashRefLeft xBarRight 0.82]
+			local xLeft : xRight - dx
 			if fDiagonal
 				include : union
 					intersection [TwoDiagonalBar top xBarLeft xBarRight sw] barMask
@@ -324,7 +325,7 @@ glyph-block Digits-Two : begin
 		select-variant 'RumRotunda' 0xA75C (follow -- 'two')
 		select-variant 'rumRotunda' 0xA75D (follow -- 'two')
 		select-variant 'rRotundaLoop' 0x1DF94 (follow -- 'two')
-		define [MakeUmAt src adws _sw] : glyph-proc
+		define [MakeUmAt src adws _sw centerFromStem extendUnderLeg] : glyph-proc
 			local sw : fallback _sw Stroke
 			include : refer-glyph src
 			local b : include : MeasureGlyphBoundsInY 0 sw
@@ -333,7 +334,12 @@ glyph-block Digits-Two : begin
 			local xJoin : df.rightSB - [HSwToV : 0.5 * sw]
 			if b : set xJoin : [mix b.xMax b.xMax 0] - [HSwToV : 0.5 * sw]
 			if (xJoin > df.rightSB) : set xJoin : df.rightSB - [HSwToV : 0.5 * sw]
-			include : TwoBaseWithSlash xJoin df.rightSB xJoin sw
+			local xCenterLeft xJoin
+			if centerFromStem : begin
+				local stem : include : MeasureGlyphBoundsInY (0.55 * Ascender) (0.6 * Ascender)
+				if stem : set xCenterLeft : mix stem.xMax stem.xMax 0
+			if (extendUnderLeg && para.isQuasiProportional) : set xJoin : xJoin - [HSwToV : 0.5 * sw]
+			include : TwoBaseWithSlash xJoin df.rightSB xCenterLeft sw null false null true
 
 		define [MakeUm] : lambda [src gr] : glyph-proc
 			include : refer-glyph src
@@ -374,14 +380,14 @@ glyph-block Digits-Two : begin
 		derive-glyphs 'dum' 0xA771 'd' : lambda [src gr] : glyph-proc
 			include : MakeUmAt [PackSrc 'd' src] para.advanceScaleM
 		derive-glyphs 'lum' 0xA772 'l' : lambda [src gr] : glyph-proc
-			include : MakeUmAt [LumLSrc src] 1
+			include : MakeUmAt [LumLSrc src] 1 nothing true
 		derive-glyphs 'mum' 0xA773 'm' : lambda [src gr] : glyph-proc
 			local heavyT : clamp 0 1 : linreg 80 0 para.canonicalStrokeWidthMax 1 Stroke
 			include : MakeUmAt [PackSrc 'm' src] para.advanceScaleMM (Stroke * [mix 1 0.88 heavyT])
 		derive-glyphs 'num' 0xA774 'n' : lambda [src gr] : glyph-proc
 			include : MakeUmAt [PackSrc 'n' src] para.advanceScaleM
 		derive-glyphs 'smcpRum' 0xA776 'smcpR' : lambda [src gr] : glyph-proc
-			include : MakeUmAt [PackSrc 'smcpR' src 'rum/pack75'] para.advanceScaleM
+			include : MakeUmAt [PackSrc 'smcpR' src 'rum/pack75'] para.advanceScaleM nothing false true
 		derive-glyphs 'rum' 0xA775 'r' : lambda [src gr] : glyph-proc
 			include [refer-glyph src] AS_BASE ALSO_METRICS
 			include : MarkSet.e

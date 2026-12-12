@@ -159,7 +159,7 @@ glyph-block Letter-Latin-Upper-R : begin
 					if slab [slab top df sw mul] [no-shape]
 					intersection
 						with-transform [ApparentTranslate bowlShift 0] : PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- null) (bp -- bp) (sw -- sw) (withBar -- false)
-						MaskAboveLine xStem yJoin xEnd legBottom 2
+						MaskAboveLine xStem yJoin xEnd legBottom [if bowlShift (2 + Width / [Math.max 1 : Math.abs (xEnd - xStem)]) 2]
 			: else : PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- slab) (bp -- bp) (sw -- sw)
 			if open
 				PShape.OpenGap (df -- df) (mul -- mul) (bp -- bp) (top -- top) (bot -- [if fSlabBot sw 0]) (sw -- sw)
@@ -310,8 +310,7 @@ glyph-block Letter-Latin-Upper-R : begin
 			local df : include : ThreeQuarterDf para.advanceScaleM swXH
 			include : df.markSet.e
 			include : StrikeAnchor XH swXH
-			local bowlShift : if (para.spacing === 0) [HSwToV : 0.12 * swXH] 0
-			include : RShape legShape XH (df -- df) (sw -- swXH) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap) (bowlShift -- bowlShift)
+			include : RShape legShape XH (df -- df) (sw -- swXH) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap) (bowlShift -- [HSwToV : [if (para.spacing === 0) 0.6 0.12] * swXH])
 
 		if (!doLegSlab || fSlabBot) : create-glyph "smcpRPalatalHook.\(suffix)" : glyph-proc
 			include : MarkSet.e
