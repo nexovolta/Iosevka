@@ -259,6 +259,11 @@ Subsection `variants` is used to configure character variants in the font. Prope
 
 <!-- END Section-Stylistic-Sets -->
 
+For `capital-z` and `z`, the diagonal-bottom forms are
+`diagonal-bottom-serifless`, `diagonal-bottom-top-serifed`,
+`diagonal-bottom-bottom-serifed`, and `diagonal-bottom-serifed`. Each also
+supports the `-with-crossbar` and `-with-horizontal-crossbar` suffixes.
+
 Descending base-serif variants include `f = 'extended-serifed'`,
 `long-s = 'bent-hook-descending-bottom-serifed'`, and
 `lower-eszet = 'traditional-descending-bottom-serifed'`. The traditional

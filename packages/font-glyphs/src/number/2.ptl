@@ -25,8 +25,6 @@ glyph-block Digits-Two : begin
 	define HOOK-VERTICAL 5
 	define HOOK-DIAGONAL 6
 
-	define [TwoDiagonalBottomEdge top left right] : MaskAboveLine left (0.08 * top) right 0 2
-
 	define [TwoStraightNeckArcT sink offset sw top hookStyle _left _right _hook fDiagonalBottom] : begin
 		local left : fallback _left SB
 		local right : fallback _right RightSB
@@ -116,15 +114,6 @@ glyph-block Digits-Two : begin
 			include : ArcStartSerif.InwardL left top sw hook
 		if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L left top sw hook
 
-	define [TwoDiagonalBar top left right sw] : begin
-		local xLeft left
-		local yLeft : 0.08 * top
-		return : spiro-outline
-			corner xLeft yLeft
-			corner right 0
-			corner right sw
-			corner xLeft (yLeft + sw)
-
 	define [TwoDiagonalBarMask top left right sw fStraight] : begin
 		local xMid : if fStraight (left + 0.06 * (right - left)) (left + [HSwToV : sw / 2])
 		if (!fStraight) : return : MaskRight xMid
@@ -134,12 +123,12 @@ glyph-block Digits-Two : begin
 
 	define [TwoDiagonalShape top slab hookStyle fStraight] : glyph-proc
 		local neck : if fStraight [TwoStraightNeckArcT dispiro 0 Stroke top hookStyle SB RightSB Hook true] [TwoArcShapeT dispiro 0 0 Stroke top hookStyle SB RightSB Hook Width true]
-		local bar : intersection [TwoDiagonalBar top SB RightSB Stroke] [TwoDiagonalBarMask top SB RightSB Stroke fStraight]
+		local bar : intersection [DiagonalBottomBar top SB RightSB Stroke] [TwoDiagonalBarMask top SB RightSB Stroke fStraight]
 		include : union neck bar
 			glyph-proc
 				if slab : include : intersection
 					VSerif.ur RightSB 0 VJut
-					TwoDiagonalBottomEdge top SB RightSB
+					DiagonalBottomEdge top SB RightSB
 				if (hookStyle === HOOK-INWARD) : include : ArcStartSerif.InwardL SB top Stroke Hook
 				if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L SB top Stroke Hook
 
@@ -249,7 +238,7 @@ glyph-block Digits-Two : begin
 			local xLeft : xRight - dx
 			if fDiagonal
 				include : union
-					intersection [TwoDiagonalBar top xBarLeft xBarRight sw] barMask
+					intersection [DiagonalBottomBar top xBarLeft xBarRight sw] barMask
 					RumRotundaSlash xLeft xRight rumSlashYTop rumSlashYBot OverlayStroke
 				begin
 					include : HBar.b xBarLeft xBarRight 0 sw
@@ -316,7 +305,7 @@ glyph-block Digits-Two : begin
 						TwoArcShapeT dispiro 0 0 df.mvs XH hookStyle subDf.leftSB subDf.rightSB hook subDf.width fDiagonal
 					include : union neck
 						if fDiagonal
-							intersection [TwoDiagonalBar XH subDf.leftSB (xRho + [HSwToV : df.mvs / 2]) df.mvs] [TwoDiagonalBarMask XH subDf.leftSB subDf.rightSB df.mvs fStraight]
+							intersection [DiagonalBottomBar XH subDf.leftSB (xRho + [HSwToV : df.mvs / 2]) df.mvs] [TwoDiagonalBarMask XH subDf.leftSB subDf.rightSB df.mvs fStraight]
 							HBar.b subDf.leftSB (xRho + [HSwToV : df.mvs / 2]) 0 df.mvs
 						RhoSymbolShape xRho df.rightSB XH 0 Descender df.mvs subDf.smallArchDepthA subDf.smallArchDepthB
 					if (hookStyle === HOOK-INWARD) : include : ArcStartSerif.InwardL subDf.leftSB XH df.mvs hook
