@@ -143,6 +143,7 @@ glyph-block Letter-Latin-Upper-R : begin
 		local-parameter : open -- false
 		local-parameter : sw -- Stroke
 		local-parameter : legBottom -- 0
+		local-parameter : bowlShift -- 0
 
 		local fSlabBot : slab && slab !== PShape.SlabMotion
 		local fBroken : legShape === RLegShape.StraightBroken
@@ -157,7 +158,7 @@ glyph-block Letter-Latin-Upper-R : begin
 					tagged 'strokeL' : VBar.l charLeft 0 top sw
 					if slab [slab top df sw mul] [no-shape]
 					intersection
-						PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- null) (bp -- bp) (sw -- sw) (withBar -- false)
+						with-transform [ApparentTranslate bowlShift 0] : PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- null) (bp -- bp) (sw -- sw) (withBar -- false)
 						MaskAboveLine xStem yJoin xEnd legBottom 2
 			: else : PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- slab) (bp -- bp) (sw -- sw)
 			if open
@@ -305,6 +306,12 @@ glyph-block Letter-Latin-Upper-R : begin
 			include : StrikeAnchor XH swXH
 			include : RShape legShape XH (df -- df) (sw -- swXH) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap)
 
+		create-glyph "smcpR/rum/pack75.\(suffix)" : glyph-proc
+			local df : include : ThreeQuarterDf para.advanceScaleM swXH
+			include : df.markSet.e
+			include : StrikeAnchor XH swXH
+			include : RShape legShape XH (df -- df) (sw -- swXH) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap) (bowlShift -- [HSwToV : 0.12 * swXH])
+
 		if (!doLegSlab || fSlabBot) : create-glyph "smcpRPalatalHook.\(suffix)" : glyph-proc
 			include : MarkSet.e
 			include : StrikeAnchor XH swXH
@@ -407,6 +414,7 @@ glyph-block Letter-Latin-Upper-R : begin
 	link-reduced-variant 'R/sansSerif' 'R' MathSansSerif
 	select-variant 'smcpR' 0x280 (follow -- 'R')
 	select-variant 'smcpR/pack75' (follow -- 'R')
+	select-variant 'smcpR/rum/pack75' (follow -- 'R')
 	select-variant 'smcpRevR' 0x1D19 (follow -- 'revR')
 	select-variant 'RBar' 0x24C
 	select-variant 'RRTail' 0x2C64
