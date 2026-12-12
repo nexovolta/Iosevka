@@ -264,9 +264,14 @@ For `capital-z` and `z`, the diagonal-bottom forms are
 `diagonal-bottom-bottom-serifed`, and `diagonal-bottom-serifed`. Each also
 supports the `-with-crossbar` and `-with-horizontal-crossbar` suffixes.
 The same serif and crossbar choices are available with
-`curly-diagonal-bottom`, `diagonal-top-bottom`, and
-`curly-diagonal-top-bottom`. The `curly-semi-cursive` body supports
+`curly-diagonal-bottom`, `top-diagonal`, `curly-top-diagonal`,
+`diagonal-top-bottom`, and `curly-diagonal-top-bottom`. The
+`curly-semi-cursive` body supports
 `serifless`, `top-serifed`, and `serifed`.
+
+For `capital-ezh` and `lower-ezh`, `diagonal-top` can be combined with the
+existing hook or cut choices and either `serifless` or `top-serifed`.
+Phonetic ligatures retain their existing tops.
 
 Descending base-serif variants include `f = 'extended-serifed'`,
 `long-s = 'bent-hook-descending-bottom-serifed'`, and

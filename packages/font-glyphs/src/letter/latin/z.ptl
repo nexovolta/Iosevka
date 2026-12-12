@@ -53,14 +53,22 @@ glyph-block Letter-Latin-Z : begin
 		include : ZDiagonalTopSerifsT top
 		include : ZDiagonalSerifsB top
 
-	define [ZBaseShape mode] : glyph-proc
+	define [ZDiagonalTopSerifs top] : glyph-proc
+		include : ZDiagonalTopSerifsT top
+		include : ZMotionSerifsB top
+
+	define [ZBaseMiddle mode _diagSw] : begin
+		local diagSw : fallback _diagSw Stroke
 		local cor : 1.15 * HVContrast
-		include : tagged 'strokeTop' : HBar.t SB RightSB CAP
-		include : tagged 'strokeMiddle' : spiro-outline
+		return : spiro-outline
 			corner SB [if (mode === MODE-ZSWASH) 0 Stroke]
-			corner (RightSB - Stroke * cor) (CAP - Stroke)
+			corner (RightSB - diagSw * cor) (CAP - Stroke)
 			corner RightSB (CAP - Stroke)
-			corner (SB + Stroke * cor) [if (mode === MODE-ZSWASH) 0 Stroke]
+			corner (SB + diagSw * cor) [if (mode === MODE-ZSWASH) 0 Stroke]
+
+	define [ZBaseShape mode] : glyph-proc
+		include : tagged 'strokeTop' : HBar.t SB RightSB CAP
+		include : tagged 'strokeMiddle' : ZBaseMiddle mode
 		if [DisplayBottomStroke mode] : include : tagged 'strokeBottom' : HBar.b SB RightSB 0
 
 	define [ZCurlyShape mode] : glyph-proc
@@ -71,10 +79,13 @@ glyph-block Letter-Latin-Z : begin
 	define [HBar.mOver] : refer-glyph 'barOver'
 	define [DBarOver] : refer-glyph 'antiSlashOver'
 
+	define [SmallZBaseMiddle mode _diagSw] : begin
+		local diagSw : fallback _diagSw Stroke
+		return : ExtLineRhsToLhs SB [if (mode == MODE-ZSWASH) 0 Stroke] RightSB (XH - Stroke) [VSwToH diagSw]
+
 	define [SmallZBaseShape mode] : glyph-proc
-		local cor : 1.2 * HVContrast
 		include : tagged 'strokeTop' : HBar.t SB RightSB XH
-		include : tagged 'strokeMiddle' : ExtLineRhsToLhs SB [if (mode == MODE-ZSWASH) 0 Stroke] RightSB (XH - Stroke) [VSwToH Stroke]
+		include : tagged 'strokeMiddle' : SmallZBaseMiddle mode
 		if [DisplayBottomStroke mode] : include : tagged 'strokeBottom' : HBar.b SB RightSB 0
 		set-base-anchor 'trailing' RightSB 0
 
@@ -84,19 +95,24 @@ glyph-block Letter-Latin-Z : begin
 		if [DisplayBottomStroke mode] : include : tagged 'strokeBottom' : HBar.b (SB + [HSwToV Stroke]) RightSB 0
 		set-base-anchor 'trailing' RightSB 0
 
-	define [ZStandardStrokes top mode] : glyph-proc
-		include : tagged 'strokeTop' : HBar.t SB RightSB top
+	define [ZStandardMiddle top mode] : begin
 		local diag : ExtLineRhsToLhs SB [if (mode == MODE-ZSWASH) 0 Stroke] RightSB (top - Stroke) [VSwToH Stroke] 0
 		local diagExt : dispiro
 			corner SB 0 [widths.rhs [VSwToH Stroke]]
 			corner RightSB (top - Stroke) [widths.lhs [VSwToH Stroke]]
-		include : tagged 'strokeMiddle' : if (mode == MODE-ZSWASH) diag [intersection [MaskAbove 0] diagExt]
+		return : if (mode == MODE-ZSWASH) diag [intersection [MaskAbove 0] diagExt]
+
+	define [ZStandardStrokes top mode] : glyph-proc
+		include : tagged 'strokeTop' : HBar.t SB RightSB top
+		include : tagged 'strokeMiddle' : ZStandardMiddle top mode
 
 	define [ZCurlyStrokes top tension] : glyph-proc
 		include : tagged 'strokeTop' : HBar.t SB (RightSB - [HSwToV Stroke]) top
 		include : tagged 'strokeMiddle' : XStrand false SLAB SB 0 RightSB top 0.125 0.4 tension
 
-	define [ZDiagonalShapeImpl top mode fCurly tension] : glyph-proc
+	define [ZDiagonalDescenderJoin] : VBar.r RightSB Stroke (-TINY) [HSwToV : PalatalHook.Sw Stroke]
+
+	define [ZLegacyDiagonalShapeImpl top mode fCurly tension] : glyph-proc
 		if fCurly
 			then : include : ZCurlyStrokes top tension
 			else : include : ZStandardStrokes top mode
@@ -105,7 +121,7 @@ glyph-block Letter-Latin-Z : begin
 			DiagonalBottomBar top SB RightSB Stroke
 		set-base-anchor 'trailing' RightSB 0
 
-	define [ZDiagonalBothShapeImpl top mode fCurly tension] : glyph-proc
+	define [ZLegacyDiagonalBothShapeImpl top mode fCurly tension] : glyph-proc
 		local bottomBar : DiagonalBottomBar top SB RightSB Stroke
 		local bottomEdge : MaskAboveLine SB (0.08 * top + QuarterStroke) RightSB QuarterStroke 2
 		include : union
@@ -120,14 +136,74 @@ glyph-block Letter-Latin-Z : begin
 			if [DisplayBottomStroke mode] bottomBar [no-shape]
 		set-base-anchor 'trailing' RightSB 0
 
-	define [ZDiagonalShape mode] : ZDiagonalShapeImpl CAP mode
-	define [SmallZDiagonalShape mode] : ZDiagonalShapeImpl XH mode
-	define [ZCurlyDiagonalShape mode] : ZDiagonalShapeImpl CAP mode true 0.32
-	define [SmallZCurlyDiagonalShape mode] : ZDiagonalShapeImpl XH mode true 0.36
-	define [ZDiagonalBothShape mode] : ZDiagonalBothShapeImpl CAP mode
-	define [SmallZDiagonalBothShape mode] : ZDiagonalBothShapeImpl XH mode
-	define [ZCurlyDiagonalBothShape mode] : ZDiagonalBothShapeImpl CAP mode true 0.32
-	define [SmallZCurlyDiagonalBothShape mode] : ZDiagonalBothShapeImpl XH mode true 0.36
+	define [ZExtendedMiddle top mode fSmall _diagSw] : begin
+		local diagSw : fallback _diagSw Stroke
+		local bot : if (mode === MODE-ZSWASH) 0 Stroke
+		if fSmall : return : dispiro
+			corner (SB - 16 * (RightSB - SB)) (bot - 16 * (top - Stroke - bot)) [widths.rhs [VSwToH diagSw]]
+			corner SB bot [widths.rhs [VSwToH diagSw]]
+			corner RightSB (top - Stroke) [widths.lhs [VSwToH diagSw]]
+			corner (RightSB + 16 * (RightSB - SB)) ((top - Stroke) + 16 * (top - Stroke - bot)) [widths.lhs [VSwToH diagSw]]
+		local cor : 1.15 * HVContrast
+		local dx : RightSB - diagSw * cor - SB
+		local dy : top - Stroke - bot
+		return : spiro-outline
+			corner (SB - 16 * dx) (bot - 16 * dy)
+			corner (RightSB - diagSw * cor + 16 * dx) (top - Stroke + 16 * dy)
+			corner (RightSB + 16 * dx) (top - Stroke + 16 * dy)
+			corner (SB + diagSw * cor - 16 * dx) (bot - 16 * dy)
+
+	define [ZDiagonalBody top mode fSmall fCurly tension fTop fBottom _diagSw] : glyph-proc
+		local diagSw : fallback _diagSw Stroke
+		local bottomBar : DiagonalBottomBar top SB RightSB Stroke
+		local centerOffset : if fCurly [HSwToV HalfStroke] : if fSmall [HSwToV (0.5 * diagSw)] (0.575 * HVContrast * diagSw)
+		local leftCenter : SB + centerOffset
+		local rightCenter : RightSB - centerOffset
+		include : union
+			if fTop
+				intersection
+					if fCurly [MaskLeft RightSB] [MaskLeftLine leftCenter Stroke rightCenter (top - Stroke) 16]
+					with-transform [FlipAround [mix SB RightSB 0.5] (top / 2)] bottomBar
+				HBar.t SB [if fCurly (RightSB - [HSwToV Stroke]) RightSB] top
+			intersection
+				Rect top 0 SB RightSB
+				if fCurly
+					XStrand false SLAB SB 0 RightSB top 0.125 0.4 tension
+					union
+						if fSmall [SmallZBaseMiddle mode diagSw] [ZBaseMiddle mode diagSw]
+						if fTop [intersection [MaskAbove (top - Stroke - TINY)] [ZExtendedMiddle top mode fSmall diagSw]] [no-shape]
+						if fBottom [intersection [MaskBelow (Stroke + TINY)] [ZExtendedMiddle top mode fSmall diagSw]] [no-shape]
+			if [DisplayBottomStroke mode]
+				if fBottom
+					intersection [if fCurly [MaskRight SB] [MaskRightLine leftCenter Stroke rightCenter (top - Stroke) 16]] bottomBar
+					HBar.b [if fCurly (SB + [HSwToV Stroke]) SB] RightSB 0
+				no-shape
+		if (fBottom && mode === MODE-ZDESC) : include : ZDiagonalDescenderJoin
+		set-base-anchor 'trailing' RightSB 0
+
+	glyph-block-export ZDiagonalTopPart
+	define [ZDiagonalTopPart top fSmall diagSw] : ZDiagonalBody top MODE-ZHOOK fSmall false 0 true false diagSw
+
+	define [ZDiagonalShape mode] : ZDiagonalBody CAP mode false false 0 false true
+	define [SmallZDiagonalShape mode] : ZDiagonalBody XH mode true false 0 false true
+	define [ZCurlyDiagonalShape mode] : ZDiagonalBody CAP mode false true 0.32 false true
+	define [SmallZCurlyDiagonalShape mode] : ZDiagonalBody XH mode true true 0.36 false true
+	define [ZDiagonalTopShape mode] : ZDiagonalBody CAP mode false false 0 true false
+	define [SmallZDiagonalTopShape mode] : ZDiagonalBody XH mode true false 0 true false
+	define [ZCurlyDiagonalTopShape mode] : ZDiagonalBody CAP mode false true 0.32 true false
+	define [SmallZCurlyDiagonalTopShape mode] : ZDiagonalBody XH mode true true 0.36 true false
+	define [ZDiagonalBothShape mode] : ZDiagonalBody CAP mode false false 0 true true
+	define [SmallZDiagonalBothShape mode] : ZDiagonalBody XH mode true false 0 true true
+	define [ZCurlyDiagonalBothShape mode] : ZDiagonalBody CAP mode false true 0.32 true true
+	define [SmallZCurlyDiagonalBothShape mode] : ZDiagonalBody XH mode true true 0.36 true true
+	define [ZLegacyDiagonalShape mode] : ZLegacyDiagonalShapeImpl CAP mode
+	define [SmallZLegacyDiagonalShape mode] : ZLegacyDiagonalShapeImpl XH mode
+	define [ZLegacyCurlyDiagonalShape mode] : ZLegacyDiagonalShapeImpl CAP mode true 0.32
+	define [SmallZLegacyCurlyDiagonalShape mode] : ZLegacyDiagonalShapeImpl XH mode true 0.36
+	define [ZLegacyDiagonalBothShape mode] : ZLegacyDiagonalBothShapeImpl CAP mode
+	define [SmallZLegacyDiagonalBothShape mode] : ZLegacyDiagonalBothShapeImpl XH mode
+	define [ZLegacyCurlyDiagonalBothShape mode] : ZLegacyDiagonalBothShapeImpl CAP mode true 0.32
+	define [SmallZLegacyCurlyDiagonalBothShape mode] : ZLegacyDiagonalBothShapeImpl XH mode true 0.36
 
 	define [ZCursiveShapeImpl top mode] : glyph-proc
 		define hookTerminalWidth : AdviceStroke 3.5
@@ -313,8 +389,14 @@ glyph-block Letter-Latin-Z : begin
 			diagonalBottom {ZDiagonalShape SmallZDiagonalShape NoBottomStrokeMask}
 			curlySemiCursive {ZCurlySemiCursiveShape SmallZCurlySemiCursiveShape CurlyBottomStrokeMask}
 			curlyDiagonalBottom {ZCurlyDiagonalShape SmallZCurlyDiagonalShape CurlyBottomStrokeMask}
+			diagonalTopOnly {ZDiagonalTopShape SmallZDiagonalTopShape NoBottomStrokeMask}
+			curlyDiagonalTopOnly {ZCurlyDiagonalTopShape SmallZCurlyDiagonalTopShape CurlyBottomStrokeMask}
 			diagonalTopBottom {ZDiagonalBothShape SmallZDiagonalBothShape NoBottomStrokeMask}
 			curlyDiagonalTopBottom {ZCurlyDiagonalBothShape SmallZCurlyDiagonalBothShape CurlyBottomStrokeMask}
+			diagonalBottomPhonetic {ZLegacyDiagonalShape SmallZLegacyDiagonalShape NoBottomStrokeMask}
+			curlyDiagonalBottomPhonetic {ZLegacyCurlyDiagonalShape SmallZLegacyCurlyDiagonalShape CurlyBottomStrokeMask}
+			diagonalTopBottomPhonetic {ZLegacyDiagonalBothShape SmallZLegacyDiagonalBothShape NoBottomStrokeMask}
+			curlyDiagonalTopBottomPhonetic {ZLegacyCurlyDiagonalBothShape SmallZLegacyCurlyDiagonalBothShape CurlyBottomStrokeMask}
 		object # Serifs
 			'' {ZSerifless} # for Cursive
 			serifless {ZSerifless}
@@ -328,10 +410,13 @@ glyph-block Letter-Latin-Z : begin
 
 	foreach {suffix {{capital small bsMask} {serifs} {slash}}} [pairs-of ZConfig] : do
 		local bodySerifs serifs
-		if (capital === ZDiagonalShape || capital === ZCurlyDiagonalShape) : begin
+		if (capital === ZDiagonalShape || capital === ZCurlyDiagonalShape || capital === ZLegacyDiagonalShape || capital === ZLegacyCurlyDiagonalShape) : begin
 			if (serifs === ZStdSerifs) : set bodySerifs ZDiagonalSerifs
 			if (serifs === ZMotionSerifsB) : set bodySerifs ZDiagonalSerifsB
-		if (capital === ZDiagonalBothShape || capital === ZCurlyDiagonalBothShape) : begin
+		if (capital === ZDiagonalTopShape || capital === ZCurlyDiagonalTopShape) : begin
+			if (serifs === ZStdSerifs) : set bodySerifs ZDiagonalTopSerifs
+			if (serifs === ZMotionSerifsT) : set bodySerifs ZDiagonalTopSerifsT
+		if (capital === ZDiagonalBothShape || capital === ZCurlyDiagonalBothShape || capital === ZLegacyDiagonalBothShape || capital === ZLegacyCurlyDiagonalBothShape) : begin
 			if (serifs === ZStdSerifs) : set bodySerifs ZDiagonalBothSerifs
 			if (serifs === ZMotionSerifsT) : set bodySerifs ZDiagonalTopSerifsT
 			if (serifs === ZMotionSerifsB) : set bodySerifs ZDiagonalSerifsB

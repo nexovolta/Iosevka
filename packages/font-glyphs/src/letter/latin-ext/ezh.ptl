@@ -14,6 +14,7 @@ glyph-block Letter-Latin-Ezh : begin
 	glyph-block-import Letter-Latin-S : AdviceSArchDepth SNeck
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHook CutArcTerminal DeltaCutEnd VerticalCutExtension
 	glyph-block-import Letter-Latin-Lower-I : CasualTop
+	glyph-block-import Letter-Latin-Z : ZDiagonalTopPart
 
 	define TERMINAL-NONE 0
 	define TERMINAL-HOOK 1
@@ -30,6 +31,8 @@ glyph-block Letter-Latin-Ezh : begin
 		local-parameter : bottom
 		local-parameter : fCursive -- false
 		local-parameter : fSerifed -- false
+		local-parameter : fDiagonalTop -- false
+		local-parameter : fCopyZTop -- false
 		local-parameter : fOunceTop -- false
 		local-parameter : ounceTop -- nothing
 		local-parameter : fFlatHook -- false
@@ -53,8 +56,8 @@ glyph-block Letter-Latin-Ezh : begin
 				(origBar !== nothing) 0.00
 				fCursive 1.00
 				true 0.75
-			local xTopLeft : df.leftSB + OX * kOXTopLeft
-			local xTopRight : mix df.leftSB df.rightSB pxTopRight
+			local xTopLeft : if fCopyZTop df.leftSB (df.leftSB + OX * kOXTopLeft)
+			local xTopRight : if fCopyZTop df.rightSB [mix df.leftSB df.rightSB pxTopRight]
 
 			local xMidLeft : mix df.leftSB df.rightSB pxMidLeft
 			local yMidLeft : [mix bottom top pyMidLeft] + stroke / 2
@@ -70,17 +73,29 @@ glyph-block Letter-Latin-Ezh : begin
 
 			return : object xTopLeft xTopRight xMidLeft yMidLeft xArcTop yArcTop xArcMid yArcMid
 
-		define [Zigzag topY botY] : glyph-proc
+		define [Zigzag topY botY diagonalTop] : glyph-proc
 			define [object xTopLeft xTopRight xMidLeft] : Dim
-			include : tagged 'strokeTop' : HBar.t xTopLeft xTopRight topY stroke
-			include : tagged 'strokeMiddle' : ExtLineRhsToLhs xTopRight (topY - stroke) xMidLeft botY [VSwToH stroke]
+			local flip : FlipAround [mix xTopLeft xTopRight 0.5] (topY / 2)
+			if diagonalTop
+			: then : include : union
+				with-transform flip : DiagonalBottomBar topY xTopLeft xTopRight stroke
+				intersection
+					MaskBelow topY
+					MaskLeft df.rightSB
+					dispiro
+						corner (xTopRight + 16 * (xTopRight - xMidLeft)) ((topY - stroke) + 16 * (topY - stroke - botY)) [widths.rhs [VSwToH stroke]]
+						corner xTopRight (topY - stroke) [widths.rhs [VSwToH stroke]]
+						corner xMidLeft botY [widths.lhs [VSwToH stroke]]
+			: else : begin
+				include : tagged 'strokeTop' : HBar.t xTopLeft xTopRight topY stroke
+				include : tagged 'strokeMiddle' : ExtLineRhsToLhs xTopRight (topY - stroke) xMidLeft botY [VSwToH stroke]
 
 		define [ConventionalTop] : glyph-proc
 			define [object yMidLeft] : Dim
-			include : Zigzag top yMidLeft
+			include : Zigzag top yMidLeft (fDiagonalTop && !fOunceTop)
 
 		define [OunceTop] : glyph-proc
-			include : Zigzag [fallback ounceTop Ascender] top
+			include : Zigzag [fallback ounceTop Ascender] top fDiagonalTop
 			include : if fCursive [CursiveTop] [ConventionalTop]
 
 		define [CursiveTop] : glyph-proc
@@ -122,7 +137,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define [object xTopLeft xTopRight xMidLeft yMidLeft xArcTop yArcTop xArcMid yArcMid] : Dim
 			local term : if (terminal !== TERMINAL-HOOK) terminal : if (fCornerHook || hookStyle === 'cornerHook') TERMINAL-CORNER : if (fFlatHook || hookStyle === 'flatHook') TERMINAL-FLAT terminal
 
-			local bowl : dispiro
+			define [MakeBowl] : dispiro
 				widths.rhs stroke
 				flat xMidLeft yMidLeft [heading Rightward]
 				curl xArcTop yArcTop
@@ -168,9 +183,20 @@ glyph-block Letter-Latin-Ezh : begin
 								HookEnd bottom (sw -- stroke)
 								g4 (df.leftSB + [if (origBar === nothing) OX : HSwToV : 0.5 * (origBar - stroke)]) (bottom + hook)
 
-			include : union
-				if fOunceTop [OunceTop] : if fCursive [CursiveTop] [ConventionalTop]
-				if (terminal === TERMINAL-HOOK && hookStyle === 'verticalCut') [CutArcTerminal bowl df.leftSB yMidLeft bottom stroke true false] bowl
+			# Build separate bowl outlines for clipping and for the final glyph.
+			define [FinalBowl] : if (terminal === TERMINAL-HOOK && hookStyle === 'verticalCut') [CutArcTerminal [MakeBowl] df.leftSB yMidLeft bottom stroke true false] [MakeBowl]
+			if fCopyZTop
+				then : begin
+					include : intersection
+						union [MaskAbove yMidLeft] [MaskRight xMidLeft]
+						difference
+							intersection [MaskAbove (yMidLeft - 0.5 * stroke)] [ZDiagonalTopPart top (top === XH) (0.8 * stroke)]
+							with-transform [Translate 0 (-0.05 * stroke)]
+								intersection [MaskAbove (yMidLeft - stroke)] [FinalBowl]
+					include : FinalBowl
+				else : include : union
+					if fOunceTop [OunceTop] : if fCursive [CursiveTop] [ConventionalTop]
+					FinalBowl
 
 			if (terminal === TERMINAL-HOOK && hookStyle === 'serifed') : include : ArcEndSerif.L df.leftSB bottom stroke hook
 			if (terminal === TERMINAL-HOOK && hookStyle === 'inwardSerifed') : include : ArcEndSerif.InwardL df.leftSB bottom stroke hook
@@ -178,7 +204,11 @@ glyph-block Letter-Latin-Ezh : begin
 			if fSerifed : begin
 				local serifTop : if fOunceTop [fallback ounceTop top] top
 				local {jutTop jutBot jutMid} : EFVJutLength serifTop bottom pyMidLeft stroke nothing hook
-				include : VSerif.dl xTopLeft serifTop jutTop (VJutStroke * (stroke / Stroke))
+				include : if fDiagonalTop
+					intersection
+						VSerif.dl xTopLeft serifTop jutTop (VJutStroke * (stroke / Stroke))
+						with-transform [FlipAround [mix xTopLeft xTopRight 0.5] (serifTop / 2)] : DiagonalBottomEdge serifTop xTopLeft xTopRight
+					VSerif.dl xTopLeft serifTop jutTop (VJutStroke * (stroke / Stroke))
 
 	glyph-block-export RevEzh
 	define flex-params [RevEzh] : namespace
@@ -186,6 +216,7 @@ glyph-block Letter-Latin-Ezh : begin
 		local-parameter : bottom
 		local-parameter : fCursive -- false
 		local-parameter : fSerifed -- false
+		local-parameter : fDiagonalTop -- false
 		local-parameter : hookStyle -- 'serifless'
 		local-parameter : pxTopLeft -- 0.075
 		local-parameter : pxMidRight -- 0.800
@@ -223,8 +254,19 @@ glyph-block Letter-Latin-Ezh : begin
 		define [ConventionalTop] : glyph-proc
 			define [object xTopLeft xTopRight xMidRight yMidRight] : Dim
 
-			include : tagged 'strokeTop' : HBar.t xTopLeft xTopRight top stroke
-			include : tagged 'strokeMiddle' : ExtLineLhsToRhs xTopLeft (top - stroke) xMidRight yMidRight [VSwToH stroke]
+			local flip : FlipAround [mix xTopLeft xTopRight 0.5] (top / 2) 1 (-1)
+			include : tagged 'strokeTop' : if fDiagonalTop
+				with-transform flip : DiagonalBottomBar top xTopLeft xTopRight stroke
+				HBar.t xTopLeft xTopRight top stroke
+			include : tagged 'strokeMiddle' : if fDiagonalTop
+				intersection
+					MaskBelow top
+					MaskRight SB
+					dispiro
+						corner (xTopLeft + 16 * (xTopLeft - xMidRight)) ((top - stroke) + 16 * (top - stroke - yMidRight)) [widths.lhs [VSwToH stroke]]
+						corner xTopLeft (top - stroke) [widths.lhs [VSwToH stroke]]
+						corner xMidRight yMidRight [widths.rhs [VSwToH stroke]]
+				ExtLineLhsToRhs xTopLeft (top - stroke) xMidRight yMidRight [VSwToH stroke]
 
 		define [CursiveTop] : glyph-proc
 			define [object xTopLeft xTopRight xMidRight yMidRight] : Dim
@@ -299,7 +341,11 @@ glyph-block Letter-Latin-Ezh : begin
 
 			if fSerifed : begin
 				local {jutTop jutBot jutMid} : EFVJutLength top bottom pyMidRight stroke nothing hook
-				include : VSerif.dr xTopRight top jutTop (VJutStroke * (stroke / Stroke))
+				include : if fDiagonalTop
+					intersection
+						VSerif.dr xTopRight top jutTop (VJutStroke * (stroke / Stroke))
+						with-transform [FlipAround [mix xTopLeft xTopRight 0.5] (top / 2) 1 (-1)] : DiagonalBottomEdge top xTopLeft xTopRight
+					VSerif.dr xTopRight top jutTop (VJutStroke * (stroke / Stroke))
 
 	define LegacyEzhConfig : object
 		straightSerifless {false false}
@@ -337,6 +383,20 @@ glyph-block Letter-Latin-Ezh : begin
 		cursiveVerticalCutTopSerifed {true true 'verticalCut'}
 		cursiveDiagonalCutSerifless {true false 'diagonalCut'}
 		cursiveDiagonalCutTopSerifed {true true 'diagonalCut'}
+		diagonalTopSerifless {false false 'serifless' true}
+		diagonalTopTopSerifed {false true 'serifless' true}
+		diagonalTopHookSerifedSerifless {false false 'serifed' true}
+		diagonalTopHookSerifedTopSerifed {false true 'serifed' true}
+		diagonalTopHookInwardSerifedSerifless {false false 'inwardSerifed' true}
+		diagonalTopHookInwardSerifedTopSerifed {false true 'inwardSerifed' true}
+		diagonalTopHookFlatSerifless {false false 'flatHook' true}
+		diagonalTopHookFlatTopSerifed {false true 'flatHook' true}
+		diagonalTopHookCornerSerifless {false false 'cornerHook' true}
+		diagonalTopHookCornerTopSerifed {false true 'cornerHook' true}
+		diagonalTopVerticalCutSerifless {false false 'verticalCut' true}
+		diagonalTopVerticalCutTopSerifed {false true 'verticalCut' true}
+		diagonalTopDiagonalCutSerifless {false false 'diagonalCut' true}
+		diagonalTopDiagonalCutTopSerifed {false true 'diagonalCut' true}
 
 	define LezhCasualTopConfig : object
 		topTailed 'tailed'
@@ -359,12 +419,14 @@ glyph-block Letter-Latin-Ezh : begin
 
 	define LezhRightSerifSuffixes : list 'reverseHooky' 'sshaped' 'topRightSerifed' 'topRightBaseSerifed' 'topRightBaseSerifedAsymmetric'
 
-	foreach {suffix {fCursive fSerifed hookStyle}} [pairs-of EzhConfig] : do
+	foreach {suffix {fCursive fSerifed hookStyle fDiagonalTop}} [pairs-of EzhConfig] : do
 		create-glyph "Ezh.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			define ezh : Ezh [DivFrame 1] CAP 0
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
+				fCopyZTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidLeft -- [if fCursive 0.50 0.52]
 				stroke -- [AdviceStroke2 2 3 (CAP - 0)]
@@ -378,6 +440,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define ezh : Ezh [DivFrame 1] XH Descender
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				fOunceTop -- true
 				ounceTop -- Ascender
@@ -393,6 +456,8 @@ glyph-block Letter-Latin-Ezh : begin
 			define ezh : Ezh [DivFrame 1] XH 0
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
+				fCopyZTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidLeft -- [if fCursive 0.50 0.52]
 				stroke -- [AdviceStroke2 2 3 (XH - 0)]
@@ -406,6 +471,8 @@ glyph-block Letter-Latin-Ezh : begin
 			define ezh : Ezh [DivFrame 1] XH Descender
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
+				fCopyZTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidLeft -- [if fCursive 0.50 0.55]
 				stroke -- [AdviceStroke2 2 3 (XH - Descender)]
@@ -419,6 +486,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define revEzh : RevEzh CAP 0
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidRight -- [if fCursive 0.50 0.52]
 				stroke -- [AdviceStroke2 2 3 (CAP - 0)]
@@ -432,6 +500,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define revEzh : RevEzh XH Descender
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidRight -- [if fCursive 0.50 0.55]
 				stroke -- [AdviceStroke2 2 3 (XH - Descender)]
@@ -445,6 +514,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define ezh : Ezh [DivFrame 1] XH Descender
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidLeft -- (([mix 0 XH : if fCursive 0.50 0.52] - Descender) / (XH - Descender))
 				stroke -- [AdviceStroke2 2 3 (XH - 0)]
@@ -459,6 +529,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define ezh : Ezh [DivFrame 1] XH Descender
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidLeft -- [if fCursive 0.50 0.55]
 				stroke -- [AdviceStroke2 2 3 (XH - Descender)]
@@ -474,6 +545,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define ezh : Ezh [DivFrame 1] XH 0
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
 				hookStyle -- hookStyle
 				pyMidLeft -- [if fCursive 0.50 0.52]
 				stroke -- stroke
@@ -496,6 +568,7 @@ glyph-block Letter-Latin-Ezh : begin
 			define ezh : Ezh subDf XH Descender
 				fCursive -- fCursive
 				fSerifed -- fSerifed
+				fDiagonalTop -- fDiagonalTop
 				hookStyle -- [if (hookStyle === 'verticalCut' || hookStyle === 'diagonalCut') 'serifless' hookStyle]
 				pyMidLeft -- [if fCursive 0.50 0.55]
 				stroke -- stroke
