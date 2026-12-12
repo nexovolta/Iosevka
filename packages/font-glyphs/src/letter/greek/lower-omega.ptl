@@ -70,7 +70,7 @@ glyph-block Letter-Greek-Lower-Omega : begin
 		local fine : stroke * CThin
 		local k1 0.625
 		local k2 0.7
-		local kInt 0.15
+		local kInt 0.2
 
 		local yCross : top * kInt
 		local loopHalf : 0.25 * df.width
@@ -78,9 +78,7 @@ glyph-block Letter-Greek-Lower-Omega : begin
 		local lInner : df.middle - loopHalf
 		local rInner : df.middle + loopHalf
 		local d 0
-		local loopSkewAngle : 0.5 * para.slopeAngle
-		local loopSkewTan : Math.tan : loopSkewAngle / 180 * Math.PI
-		local armScale 0.9
+		local bottomGapHalf : 0.01 * df.width
 		local sw : Math.min (0.85 * stroke) (0.4 * loopHalf)
 		local loopFine : Math.min sw : fine * 1.3
 		local coFine : mix sw loopFine : kInt / k2
@@ -88,24 +86,23 @@ glyph-block Letter-Greek-Lower-Omega : begin
 		local xMask : [mix df.middle rInner k1] + 0.5 * sw + gap
 		local yMask : [mix 0 loopTop k2] + d
 		include : difference
-			with-transform [ScaleAround df.middle 0 armScale 1] : LowerOmegaShape df top body terminal
+			LowerOmegaShape df top body terminal
 			new-glyph : glyph-proc
-				include : with-transform [Italify loopSkewAngle (-loopSkewTan * yCross)] : glyph-proc
-					include : union
-						spiro-outline
-							corner df.middle (yCross + 0.35 * sw)
-							g4.up.mid (df.middle + xMask - df.middle) yMask
-							g4 df.middle (loopTop + 0.5 * loopFine + gap) [heading Leftward]
-							g4.down.mid (df.middle - xMask + df.middle) yMask
-							close
-						spiro-outline
-							corner df.middle (0.17 * top)
-							corner (df.middle + 0.045 * df.width) (0.075 * top)
-							corner (df.middle + 0.045 * df.width) (0 - 0.02 * top)
-							corner (df.middle - 0.045 * df.width) (0 - 0.02 * top)
-							corner (df.middle - 0.045 * df.width) (0.075 * top)
-							close
-		include : with-transform [Italify loopSkewAngle (-loopSkewTan * yCross)] : dispiro
+				include : union
+					spiro-outline
+						corner df.middle (yCross + 0.35 * sw)
+						g4.up.mid (df.middle + xMask - df.middle) yMask
+						g4 df.middle (loopTop + 0.5 * loopFine + gap) [heading Leftward]
+						g4.down.mid (df.middle - xMask + df.middle) yMask
+						close
+					spiro-outline
+						corner df.middle (0.17 * top)
+						corner (df.middle + bottomGapHalf) (0.075 * top)
+						corner (df.middle + bottomGapHalf) (0 - 0.02 * top)
+						corner (df.middle - bottomGapHalf) (0 - 0.02 * top)
+						corner (df.middle - bottomGapHalf) (0.075 * top)
+						close
+		include : dispiro
 			widths.lhs sw
 			g4 df.middle yCross [widths.lhs coFine]
 			g4.up.mid [mix df.middle rInner k1] ([mix 0 loopTop k2] + d) [widths.lhs loopFine]
