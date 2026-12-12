@@ -471,8 +471,11 @@ glyph-block Letter-Latin-Lower-I : begin
 
 		local ieSuffix : fallback para.variantSelector.dotlessi 'serifless'
 		local oiSuffix ieSuffix
+		local oiAsymmetricRightBase : ieSuffix === 'topRightBaseSerifedAsymmetric'
+		if oiAsymmetricRightBase : set oiSuffix : ieSuffix.replace 'topRightBaseSerifedAsymmetric' 'serifedAsymmetric'
+		if (ieSuffix === 'topRightBaseSerifed') : set oiSuffix : ieSuffix.replace 'topRightBaseSerifed' 'baseSerifed'
 		foreach {topSuffix topConfig} [Object.entries ILTopStageConfig] : begin
-			if (topConfig.1 && [ieSuffix.startsWith topSuffix]) : set oiSuffix : ieSuffix.replace topSuffix 'topSerifless'
+			if ((topConfig.1 || topConfig.3) && [ieSuffix.startsWith topSuffix]) : set oiSuffix : ieSuffix.replace topSuffix 'topSerifless'
 		if (suffix === ieSuffix) : create-glyph 'ie/i' : glyph-proc
 			local df : DivFrame para.advanceScaleM 3
 			local subDf : df.slice 3 1
