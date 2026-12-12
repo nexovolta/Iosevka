@@ -263,6 +263,10 @@ For `capital-z` and `z`, the diagonal-bottom forms are
 `diagonal-bottom-serifless`, `diagonal-bottom-top-serifed`,
 `diagonal-bottom-bottom-serifed`, and `diagonal-bottom-serifed`. Each also
 supports the `-with-crossbar` and `-with-horizontal-crossbar` suffixes.
+The same serif and crossbar choices are available with
+`curly-diagonal-bottom`, `diagonal-top-bottom`, and
+`curly-diagonal-top-bottom`. The `curly-semi-cursive` body supports
+`serifless`, `top-serifed`, and `serifed`.
 
 Descending base-serif variants include `f = 'extended-serifed'`,
 `long-s = 'bent-hook-descending-bottom-serifed'`, and

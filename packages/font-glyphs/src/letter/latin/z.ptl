@@ -44,6 +44,15 @@ glyph-block Letter-Latin-Z : begin
 			VSerif.ur RightSB 0 VJut
 			DiagonalBottomEdge top SB RightSB
 
+	define [ZDiagonalTopSerifsT top] : glyph-proc
+		include : tagged 'serifLT' : with-transform [FlipAround [mix SB RightSB 0.5] (top / 2)] : intersection
+			VSerif.ur RightSB 0 VJut
+			DiagonalBottomEdge top SB RightSB
+
+	define [ZDiagonalBothSerifs top] : glyph-proc
+		include : ZDiagonalTopSerifsT top
+		include : ZDiagonalSerifsB top
+
 	define [ZBaseShape mode] : glyph-proc
 		local cor : 1.15 * HVContrast
 		include : tagged 'strokeTop' : HBar.t SB RightSB CAP
@@ -83,15 +92,42 @@ glyph-block Letter-Latin-Z : begin
 			corner RightSB (top - Stroke) [widths.lhs [VSwToH Stroke]]
 		include : tagged 'strokeMiddle' : if (mode == MODE-ZSWASH) diag [intersection [MaskAbove 0] diagExt]
 
-	define [ZDiagonalShapeImpl top mode] : glyph-proc
-		include : ZStandardStrokes top mode
+	define [ZCurlyStrokes top tension] : glyph-proc
+		include : tagged 'strokeTop' : HBar.t SB (RightSB - [HSwToV Stroke]) top
+		include : tagged 'strokeMiddle' : XStrand false SLAB SB 0 RightSB top 0.125 0.4 tension
+
+	define [ZDiagonalShapeImpl top mode fCurly tension] : glyph-proc
+		if fCurly
+			then : include : ZCurlyStrokes top tension
+			else : include : ZStandardStrokes top mode
 		if [DisplayBottomStroke mode] : include : tagged 'strokeBottom' : intersection
-			MaskRightLine SB 0 RightSB (top - Stroke) 2
+			if fCurly [MaskRight (SB + [HSwToV HalfStroke])] [MaskRightLine SB 0 RightSB (top - Stroke) 2]
 			DiagonalBottomBar top SB RightSB Stroke
+		set-base-anchor 'trailing' RightSB 0
+
+	define [ZDiagonalBothShapeImpl top mode fCurly tension] : glyph-proc
+		local bottomBar : DiagonalBottomBar top SB RightSB Stroke
+		local bottomEdge : MaskAboveLine SB (0.08 * top + QuarterStroke) RightSB QuarterStroke 2
+		include : union
+			with-transform [FlipAround [mix SB RightSB 0.5] (top / 2)] bottomBar
+			intersection
+				Rect top 0 (SB + QuarterStroke) (RightSB - QuarterStroke)
+				if [DisplayBottomStroke mode] bottomEdge [MaskAbove 0]
+				with-transform [FlipAround [mix SB RightSB 0.5] (top / 2)] bottomEdge
+				if fCurly
+					XStrand false SLAB SB 0 RightSB top 0.125 0.4 tension
+					ExtLineCenter SB 0 RightSB top [VSwToH Stroke] 1
+			if [DisplayBottomStroke mode] bottomBar [no-shape]
 		set-base-anchor 'trailing' RightSB 0
 
 	define [ZDiagonalShape mode] : ZDiagonalShapeImpl CAP mode
 	define [SmallZDiagonalShape mode] : ZDiagonalShapeImpl XH mode
+	define [ZCurlyDiagonalShape mode] : ZDiagonalShapeImpl CAP mode true 0.32
+	define [SmallZCurlyDiagonalShape mode] : ZDiagonalShapeImpl XH mode true 0.36
+	define [ZDiagonalBothShape mode] : ZDiagonalBothShapeImpl CAP mode
+	define [SmallZDiagonalBothShape mode] : ZDiagonalBothShapeImpl XH mode
+	define [ZCurlyDiagonalBothShape mode] : ZDiagonalBothShapeImpl CAP mode true 0.32
+	define [SmallZCurlyDiagonalBothShape mode] : ZDiagonalBothShapeImpl XH mode true 0.36
 
 	define [ZCursiveShapeImpl top mode] : glyph-proc
 		define hookTerminalWidth : AdviceStroke 3.5
@@ -164,7 +200,7 @@ glyph-block Letter-Latin-Z : begin
 	define [ZCursiveShape mode] : ZCursiveShapeImpl CAP mode
 	define [SmallZCursiveShape mode] : ZCursiveShapeImpl XH mode
 
-	define [ZSemiCursiveShapeImpl top mode] : glyph-proc
+	define [ZSemiCursiveShapeImpl top mode fCurly tension] : glyph-proc
 		define hookTerminalWidth : AdviceStroke 3.5
 		define xDiagWidth : 1 * Stroke
 		define yFootHeight : [Math.max (0.15 * top) (Stroke * 0.625)] + 0.7 * Stroke
@@ -178,7 +214,9 @@ glyph-block Letter-Latin-Z : begin
 		define xSwashBend : mix xSwashStart xSwashEnd 0.65
 		define swashSlope : Math.min (0.2 + 0.5 * (1 - hookTerminalWidth / Stroke)) (0.15 * (xSwashEnd - xSwashStart) / Stroke)
 
-		include : ZStandardStrokes top mode
+		if fCurly
+			then : include : ZCurlyStrokes top tension
+			else : include : ZStandardStrokes top mode
 
 		include : tagged 'strokeBottom' : match mode
 			[Just MODE-ZDESC] : intersection
@@ -212,6 +250,8 @@ glyph-block Letter-Latin-Z : begin
 
 	define [ZSemiCursiveShape mode] : ZSemiCursiveShapeImpl CAP mode
 	define [SmallZSemiCursiveShape mode] : ZSemiCursiveShapeImpl XH mode
+	define [ZCurlySemiCursiveShape mode] : ZSemiCursiveShapeImpl CAP mode true 0.32
+	define [SmallZCurlySemiCursiveShape mode] : ZSemiCursiveShapeImpl XH mode true 0.36
 
 	define [NoBottomStrokeMask top] : no-shape
 	define [CurlyBottomStrokeMask top] : spiro-outline
@@ -271,6 +311,10 @@ glyph-block Letter-Latin-Z : begin
 			cursive {ZCursiveShape SmallZCursiveShape NoBottomStrokeMask}
 			semiCursive {ZSemiCursiveShape SmallZSemiCursiveShape NoBottomStrokeMask}
 			diagonalBottom {ZDiagonalShape SmallZDiagonalShape NoBottomStrokeMask}
+			curlySemiCursive {ZCurlySemiCursiveShape SmallZCurlySemiCursiveShape CurlyBottomStrokeMask}
+			curlyDiagonalBottom {ZCurlyDiagonalShape SmallZCurlyDiagonalShape CurlyBottomStrokeMask}
+			diagonalTopBottom {ZDiagonalBothShape SmallZDiagonalBothShape NoBottomStrokeMask}
+			curlyDiagonalTopBottom {ZCurlyDiagonalBothShape SmallZCurlyDiagonalBothShape CurlyBottomStrokeMask}
 		object # Serifs
 			'' {ZSerifless} # for Cursive
 			serifless {ZSerifless}
@@ -284,28 +328,32 @@ glyph-block Letter-Latin-Z : begin
 
 	foreach {suffix {{capital small bsMask} {serifs} {slash}}} [pairs-of ZConfig] : do
 		local bodySerifs serifs
-		if (capital === ZDiagonalShape) : begin
+		if (capital === ZDiagonalShape || capital === ZCurlyDiagonalShape) : begin
 			if (serifs === ZStdSerifs) : set bodySerifs ZDiagonalSerifs
+			if (serifs === ZMotionSerifsB) : set bodySerifs ZDiagonalSerifsB
+		if (capital === ZDiagonalBothShape || capital === ZCurlyDiagonalBothShape) : begin
+			if (serifs === ZStdSerifs) : set bodySerifs ZDiagonalBothSerifs
+			if (serifs === ZMotionSerifsT) : set bodySerifs ZDiagonalTopSerifsT
 			if (serifs === ZMotionSerifsB) : set bodySerifs ZDiagonalSerifsB
 		create-glyph "Z.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			include : capital MODE-Z
 			if bodySerifs : include : bodySerifs CAP
-			if (capital === ZSemiCursiveShape) : eject-contour 'serifRB'
+			if (capital === ZSemiCursiveShape || capital === ZCurlySemiCursiveShape) : eject-contour 'serifRB'
 			if slash : include : slash CAP
 
 		create-glyph "Z/descBase.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			include : capital MODE-ZDESC
 			if bodySerifs : include : bodySerifs CAP
-			if (capital === ZSemiCursiveShape) : eject-contour 'serifRB'
+			if (capital === ZSemiCursiveShape || capital === ZCurlySemiCursiveShape) : eject-contour 'serifRB'
 			if slash : include : slash CAP
 
 		create-glyph "ZHookBottom.\(suffix)" : glyph-proc
 			include : MarkSet.capDesc
 			set-base-anchor 'overlay' Middle (CAP / 2)
 			include : capital MODE-ZHOOK
-			if serifs : include : serifs CAP
+			if bodySerifs : include : bodySerifs CAP
 			if slash : include : slash CAP
 			eject-contour 'serifRB'
 			include : difference [DTailBottomStroke] [bsMask CAP]
@@ -316,12 +364,12 @@ glyph-block Letter-Latin-Z : begin
 			if (capital === ZCursiveShape)
 			: then : begin
 				include : capital MODE-ZDESC
-				if serifs : include : serifs CAP
+				if bodySerifs : include : bodySerifs CAP
 				if slash : include : slash CAP
 				include : ZemlyaBottomStrokeCursive
 			: else : begin
 				include : capital MODE-ZHOOK
-				if serifs : include : serifs CAP
+				if bodySerifs : include : bodySerifs CAP
 				if slash : include : slash CAP
 				eject-contour 'serifRB'
 				include : difference [ZemlyaBottomStroke] [bsMask CAP]
@@ -330,7 +378,7 @@ glyph-block Letter-Latin-Z : begin
 			include : MarkSet.capDesc
 			set-base-anchor 'overlay' Middle (CAP / 2)
 			include : capital MODE-ZSWASH
-			if serifs : include : serifs CAP
+			if bodySerifs : include : bodySerifs CAP
 			if slash : include : slash CAP
 			eject-contour 'serifRB'
 			include : difference [SwashBottomStroke] [bsMask CAP]
@@ -339,21 +387,21 @@ glyph-block Letter-Latin-Z : begin
 			include : MarkSet.e
 			include : small MODE-Z
 			if bodySerifs : include : bodySerifs XH
-			if (small === SmallZSemiCursiveShape) : eject-contour 'serifRB'
+			if (small === SmallZSemiCursiveShape || small === SmallZCurlySemiCursiveShape) : eject-contour 'serifRB'
 			if slash : include : slash XH
 
 		create-glyph "z/descBase.\(suffix)" : glyph-proc
 			include : MarkSet.e
 			include : small MODE-ZDESC
 			if bodySerifs : include : bodySerifs XH
-			if (small === SmallZSemiCursiveShape) : eject-contour 'serifRB'
+			if (small === SmallZSemiCursiveShape || small === SmallZCurlySemiCursiveShape) : eject-contour 'serifRB'
 			if slash : include : slash XH
 
 		create-glyph "zHookBottom.\(suffix)" : glyph-proc
 			include : MarkSet.p
 			set-base-anchor 'overlay' Middle (XH / 2)
 			include : small MODE-ZHOOK
-			if serifs : include : serifs XH
+			if bodySerifs : include : bodySerifs XH
 			if slash : include : slash XH
 			eject-contour 'serifRB'
 			include : difference [DTailBottomStroke] [bsMask XH]
@@ -364,12 +412,12 @@ glyph-block Letter-Latin-Z : begin
 			if (small === SmallZCursiveShape)
 			: then : begin
 				include : small MODE-ZDESC
-				if serifs : include : serifs XH
+				if bodySerifs : include : bodySerifs XH
 				if slash : include : slash XH
 				include : ZemlyaBottomStrokeCursive
 			: else : begin
 				include : small MODE-ZHOOK
-				if serifs : include : serifs XH
+				if bodySerifs : include : bodySerifs XH
 				if slash : include : slash XH
 				eject-contour 'serifRB'
 				include : difference [ZemlyaBottomStroke] [bsMask XH]
@@ -378,7 +426,7 @@ glyph-block Letter-Latin-Z : begin
 			include : MarkSet.p
 			set-base-anchor 'overlay' Middle (XH / 2)
 			include : small MODE-ZSWASH
-			if serifs : include : serifs XH
+			if bodySerifs : include : bodySerifs XH
 			if slash : include : slash XH
 			eject-contour 'serifRB'
 			include : difference [SwashBottomStroke] [bsMask XH]
@@ -386,7 +434,7 @@ glyph-block Letter-Latin-Z : begin
 		create-glyph "zCurlyTail.\(suffix)" : glyph-proc
 			include : MarkSet.e
 			include : small MODE-ZHOOK
-			if serifs : include : serifs XH
+			if bodySerifs : include : bodySerifs XH
 			if slash : include : slash XH
 			eject-contour 'serifRB'
 			local fine : AdviceStroke2 5 4 XH
