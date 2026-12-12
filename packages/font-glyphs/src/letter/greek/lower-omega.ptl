@@ -80,6 +80,7 @@ glyph-block Letter-Greek-Lower-Omega : begin
 		local d 0
 		local loopSkewAngle : 0.5 * para.slopeAngle
 		local loopSkewTan : Math.tan : loopSkewAngle / 180 * Math.PI
+		local armScale 0.9
 		local sw : Math.min (0.85 * stroke) (0.4 * loopHalf)
 		local loopFine : Math.min sw : fine * 1.3
 		local coFine : mix sw loopFine : kInt / k2
@@ -87,7 +88,7 @@ glyph-block Letter-Greek-Lower-Omega : begin
 		local xMask : [mix df.middle rInner k1] + 0.5 * sw + gap
 		local yMask : [mix 0 loopTop k2] + d
 		include : difference
-			LowerOmegaShape df top body terminal
+			with-transform [ScaleAround df.middle 0 armScale 1] : LowerOmegaShape df top body terminal
 			new-glyph : glyph-proc
 				include : with-transform [Italify loopSkewAngle (-loopSkewTan * yCross)] : glyph-proc
 					include : union
