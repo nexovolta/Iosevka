@@ -310,7 +310,8 @@ glyph-block Letter-Latin-Upper-R : begin
 			local df : include : ThreeQuarterDf para.advanceScaleM swXH
 			include : df.markSet.e
 			include : StrikeAnchor XH swXH
-			include : RShape legShape XH (df -- df) (sw -- swXH) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap) (bowlShift -- [HSwToV : 0.12 * swXH])
+			local bowlShift : if (para.spacing === 0) [HSwToV : 0.12 * swXH] 0
+			include : RShape legShape XH (df -- df) (sw -- swXH) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap) (bowlShift -- bowlShift)
 
 		if (!doLegSlab || fSlabBot) : create-glyph "smcpRPalatalHook.\(suffix)" : glyph-proc
 			include : MarkSet.e
