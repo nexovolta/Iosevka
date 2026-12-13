@@ -110,7 +110,7 @@ glyph-block Letter-Latin-Z : begin
 		include : tagged 'strokeTop' : HBar.t SB (RightSB - [HSwToV Stroke]) top
 		include : tagged 'strokeMiddle' : XStrand false SLAB SB 0 RightSB top 0.125 0.4 tension
 
-	define [ZDiagonalDescenderJoin] : VBar.r RightSB Stroke (-TINY) [HSwToV : PalatalHook.Sw Stroke]
+	define [ZDiagonalDescenderJoin] : VBar.r RightSB Stroke (-TINY) [PalatalHook.Sw Stroke]
 
 	define [ZLegacyDiagonalShapeImpl top mode fCurly tension] : glyph-proc
 		if fCurly
@@ -119,6 +119,7 @@ glyph-block Letter-Latin-Z : begin
 		if [DisplayBottomStroke mode] : include : tagged 'strokeBottom' : intersection
 			if fCurly [MaskRight (SB + [HSwToV HalfStroke])] [MaskRightLine SB 0 RightSB (top - Stroke) 2]
 			DiagonalBottomBar top SB RightSB Stroke
+		if (mode === MODE-ZDESC) : include : ZDiagonalDescenderJoin
 		set-base-anchor 'trailing' RightSB 0
 
 	define [ZLegacyDiagonalBothShapeImpl top mode fCurly tension] : glyph-proc
@@ -134,6 +135,7 @@ glyph-block Letter-Latin-Z : begin
 					XStrand false SLAB SB 0 RightSB top 0.125 0.4 tension
 					ExtLineCenter SB 0 RightSB top [VSwToH Stroke] 1
 			if [DisplayBottomStroke mode] bottomBar [no-shape]
+		if (mode === MODE-ZDESC) : include : ZDiagonalDescenderJoin
 		set-base-anchor 'trailing' RightSB 0
 
 	define [ZExtendedMiddle top mode fSmall _diagSw] : begin
