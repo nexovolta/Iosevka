@@ -18,6 +18,9 @@ glyph-block Letter-Latin-Lower-M : begin
 
 	define dfM : DivFrame para.advanceScaleMM 3
 
+	glyph-block-export SmallMPackedStroke
+	define SmallMPackedStroke : Stroke * [mix 1 [if para.isQuasiProportional 0.88 0.75] : clamp 0 1 : linreg 80 0 para.canonicalStrokeWidthMax 1 Stroke]
+
 	define [ReverseWithWinding x] : glyph-proc
 		local contours : [new SimplifyGeometry currentGlyph.geometry currentGlyph.gizmo true].toContours
 		foreach contour [items-of contours] : contour.reverse
@@ -392,8 +395,7 @@ glyph-block Letter-Latin-Lower-M : begin
 
 		create-glyph "m/pack75.\(suffix)" : glyph-proc
 			# Slightly thinner at Heavy so mum counters do not close.
-			local heavyT : clamp 0 1 : linreg 80 0 para.canonicalStrokeWidthMax 1 Stroke
-			local sw : Stroke * [mix 1 0.88 heavyT]
+			local sw SmallMPackedStroke
 			local df : include : ThreeQuarterDf para.advanceScaleMM sw 3 para.advanceScaleMM
 			include : df.markSet.e
 			include : mShapeBody df XH df.mvs

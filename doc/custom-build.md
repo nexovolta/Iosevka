@@ -3390,6 +3390,11 @@ Subsection `variants` is used to configure character variants in the font. Prope
     <tr><td rowspan="2" width="60"><img src="../images/cv-lower-delta-flat-top.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-lower-delta-flat-top.dark.svg#gh-dark-mode-only" width=32/></td><td><code>lower-delta = 'flat-top'</code>, <code>cv72 = 2</code></td></tr>
     <tr><td>Greek lower Delta (<code>δ</code>) with flat top</td></tr>
     </table></details>
+  - Styles for `ε`, `έ` (Greek lower Epsilon): `lower-epsilon`, OpenType feature `VXGL`.
+    The default is `serifless`. The non-tall Cyrillic ze selector names are available independently of `cyrl-ze`.
+    For independent terminals, use `top-<top>-bottom-<bottom>`, where each terminal is
+    `rounded`, `serifed`, `inward-serifed`, `flat-hooked`, `corner-hooked`, `vertical-cut`, or `diagonal-cut`.
+    For example, `lower-epsilon = 'top-serifed-bottom-diagonal-cut'` selects a serifed top and diagonal-cut bottom.
   - Styles for `ζ` (Greek lower Zeta)
     <details><summary>5 variants</summary>
     <table>

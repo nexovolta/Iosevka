@@ -9,7 +9,7 @@ glyph-block Letter-Latin-Lower-N : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor
-	glyph-block-import Letter-Shared : CreateAccentedComposition ThreeQuarterDf PhonotypicPackFraction
+	glyph-block-import Letter-Shared : CreateAccentedComposition ThreeQuarterDf PhonotypicPackFraction UmDNPackedStroke
 	glyph-block-import Letter-Shared-Shapes : CurlyTail nShoulder RightwardTailedBar FlatEaredStem
 	glyph-block-import Letter-Shared-Shapes : MidHook CyrDescender PalatalHook RetroflexHook
 	glyph-block-import Letter-Shared-Shapes : VerticalHook EngHook SerifFrame
@@ -20,7 +20,7 @@ glyph-block Letter-Latin-Lower-N : begin
 		define trAnchor currentGlyph.baseAnchors.trailing
 		if trAnchor : set-base-anchor 'trailing' (trAnchor.x + SideJut) trAnchor.y
 
-	define [NHTB df top] : VBar.l df.leftSB 0 top
+	define [NHTB df top] : VBar.l df.leftSB 0 top df.mvs
 	define [NTopLeftSerif df top _sw] : begin
 		local sf : SerifFrame.fromDf df top 0 (swRef -- _sw)
 		return sf.lt.outer
@@ -211,11 +211,11 @@ glyph-block Letter-Latin-Lower-N : begin
 			if sRB : include : sRB [DivFrame 1] 0
 
 		create-glyph "n/pack75.\(suffix)" : glyph-proc
-			local df : include : ThreeQuarterDf para.advanceScaleM
+			local df : include : ThreeQuarterDf para.advanceScaleM UmDNPackedStroke
 			include : df.markSet.e
 			set-base-anchor 'trailing' df.rightSB 0
-			include : Body XH df.leftSB df.rightSB [if tailed (XH - df.smallArchDepthB + O) 0] Stroke cut df.smallArchDepthA df.smallArchDepthB
-			if tailed : include : EndingTail df.rightSB 0 (XH - df.smallArchDepthB) Stroke
+			include : Body XH df.leftSB df.rightSB [if tailed (XH - df.smallArchDepthB + O) 0] df.mvs cut df.smallArchDepthA df.smallArchDepthB
+			if tailed : include : EndingTail df.rightSB 0 (XH - df.smallArchDepthB) df.mvs
 			if sLT : include : sLT df XH
 			if sLB : include : sLB df 0
 			if sRB : include : sRB df 0

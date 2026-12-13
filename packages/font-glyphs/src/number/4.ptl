@@ -109,16 +109,21 @@ glyph-block Digits-Four : begin
 			include : body CAP crossing slab diag
 			include : ShiftDown
 
+	foreach {suffix {body crossing slab diag}} [pairs-of FourConfig] : do
+		local oppositeSuffix : if (diag > 0)
+			suffix.replace 'DiagonalCrossbar' 'DiagonalCrossbarFalling'
+			if (diag < 0) [suffix.replace 'DiagonalCrossbarFalling' 'DiagonalCrossbar'] suffix
+		create-glyph "revFour.lnum.\(suffix)" : glyph-proc
+			include [refer-glyph "four.lnum.\(oppositeSuffix)"] AS_BASE ALSO_METRICS
+			include : FlipAround Middle (CAP / 2) (-1) 1
+		create-glyph "revFour.onum.\(suffix)" : glyph-proc
+			include [refer-glyph "four.onum.\(oppositeSuffix)"] AS_BASE ALSO_METRICS
+			include : FlipAround Middle (CAP / 2) (-1) 1
+
 	select-variant 'four.lnum' [CodeLnum '4'] (follow -- 'four')
 	select-variant 'four.onum' [CodeOnum '4'] (follow -- 'four')
-
-	derive-glyphs 'revFour.lnum' [CodeLnum 0x218C] 'four.lnum' : lambda [src gr] : glyph-proc
-		include [refer-glyph src] AS_BASE ALSO_METRICS
-		include : FlipAround Middle (CAP / 2) (-1) 1
-
-	derive-glyphs 'revFour.onum' [CodeOnum 0x218C] 'four.onum' : lambda [src gr] : glyph-proc
-		include [refer-glyph src] AS_BASE ALSO_METRICS
-		include : FlipAround Middle (CAP / 2) (-1) 1
+	select-variant 'revFour.lnum' [CodeLnum 0x218C] (follow -- 'four')
+	select-variant 'revFour.onum' [CodeOnum 0x218C] (follow -- 'four')
 
 	link-reduced-variant 'four/sansSerif.lnum' 'four.lnum' MathSansSerif (follow -- 'four/sansSerif')
 	link-reduced-variant 'four/sansSerif.onum' 'four.onum' MathSansSerif (follow -- 'four/sansSerif')
