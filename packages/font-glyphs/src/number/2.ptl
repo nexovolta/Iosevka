@@ -14,6 +14,7 @@ glyph-block Digits-Two : begin
 	glyph-block-import Letter-Shared-Shapes : SerifedArcStart InwardSlabArcStart ArcStartSerif
 	glyph-block-import Mark-Above : FitInkAdvance MeasureGlyphBoundsInY
 	glyph-block-import Letter-Shared : PackSrc
+	glyph-block-import Letter-Latin-Lower-R : SmallRConfig RDim
 	glyph-block-import Letter-Latin-Lower-T : BentTHook
 	glyph-block-import Letter-Greek-Lower-Rho-Symbol : RhoSymbolShape
 
@@ -380,18 +381,20 @@ glyph-block Digits-Two : begin
 		derive-glyphs 'rum' 0xA775 'r' : lambda [src gr] : glyph-proc
 			include [refer-glyph src] AS_BASE ALSO_METRICS
 			include : MarkSet.e
-			local overlay currentGlyph.baseAnchors.overlay
-			local lean : fallback currentGlyph.baseAnchors.leaningAbove currentGlyph.baseAnchors.above overlay
-			local xStem : mix overlay.x overlay.x 0
-			local xLean : mix lean.x lean.x 0
-			local xEar : xStem + (xLean - xStem) * (16 / 7)
-			local xMid : mix xStem xEar 1
-			local yMid : XH - Hook * (2 / 5)
-			local dfSlash : DivFrame rumAdws
+			local suffix : if (src === 'r') para.variantSelector.r : src.slice 2
+			local config SmallRConfig.(suffix)
+			if (!config) : throw : new Error "Cannot find r dimensions for rum \(src)"
+			define {ear {body df modeSans modeSerifed} cut {doTS doBS}} config
+			define [object rBarLeftX rHookRightX rHookDepthY rArchDepthA] : RDim df [if (doTS || doBS) modeSerifed modeSans]
+			local kind : suffix.toLowerCase
+			local moveRight : [kind.includes 'hookless'] || [kind.includes 'compact'] || [kind.includes 'verticalcut'] || [kind.includes 'diagonalcut']
+			local xMid : mix (rBarLeftX + [if moveRight [HSwToV Stroke] 0]) rHookRightX 0.5
+			local yMid : XH - [Math.max rArchDepthA rHookDepthY VJut] / 2
 			local kLen : 3 / 4
-			local dx : kLen * 0.20 * (RightSB - dfSlash.leftSB)
-			local dy : kLen * (rumSlashYTop - rumSlashYBot)
-			include : RumRotundaSlash (xMid - dx / 2) (xMid + dx / 2) (yMid + dy / 2) (yMid - dy / 2) OverlayStroke
+			local heavyT : clamp 0 1 : linreg 80 0 para.canonicalStrokeWidthMax 1 Stroke
+			local dx : [mix 0.05 0 heavyT] * (rHookRightX - rBarLeftX)
+			local dy : Math.max (kLen * (rumSlashYTop - rumSlashYBot)) (2 * (XH - yMid + 0.12 * XH))
+			include : RumRotundaSlash (xMid - dx / 2) (xMid + dx / 2) (yMid + dy / 2) (yMid - dy / 2) (OverlayStroke * [mix 1 0.6 heavyT])
 
 		define [PhonotypicUm prefix adws] : lambda [src gr] : glyph-proc
 			local base src
@@ -449,6 +452,11 @@ glyph-block Digits-Two : begin
 				local xBarRight : 0 + RightSB
 				if b : set xBarRight : mix b.xMax b.xMax 0
 				local xMid : mix xStem xBarRight 0.72
+				local suffix : if (src === 't') para.variantSelector.t : src.slice 2
+				if ([suffix.includes 'Asymmetric'] && b) : begin
+					local stem : include : MeasureGlyphBoundsInY (XH + TINY) [mix XH Ascender 0.2]
+					if (!stem) : throw : new Error "Cannot measure t stem for tum \(src)"
+					set xMid : mix stem.xMax b.xMax 0.5
 				local yMid : XH - HalfStroke
 				local dfSlash : DivFrame rumAdws
 				local kLen : 3 / 4
