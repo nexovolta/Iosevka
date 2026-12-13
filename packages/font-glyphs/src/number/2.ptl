@@ -27,6 +27,8 @@ glyph-block Digits-Two : begin
 	define HOOK-VERTICAL 5
 	define HOOK-DIAGONAL 6
 
+	define [TwoBottomSerifHeight top] : VJut * top / CAP
+
 	define [TwoStraightNeckArcT sink offset sw top hookStyle _left _right _hook fDiagonalBottom] : begin
 		local left : fallback _left SB
 		local right : fallback _right RightSB
@@ -98,7 +100,7 @@ glyph-block Digits-Two : begin
 		include : TwoArcShapeT dispiro 0 0 sw top hookStyle left right hook width
 		include : HBar.b (left + sw / 2) right 0 sw
 		if slab : begin
-			include : VSerif.ur right 0 VJut
+			include : VSerif.ur right 0 [TwoBottomSerifHeight top]
 		if (hookStyle === HOOK-INWARD) : begin
 			include : ArcStartSerif.InwardL left top sw hook
 		if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L left top sw hook
@@ -111,7 +113,7 @@ glyph-block Digits-Two : begin
 		include : TwoStraightNeckArcT dispiro 0 sw top hookStyle left right hook
 		include : HBar.b left right 0 sw
 		if slab : begin
-			include : VSerif.ur right 0 VJut
+			include : VSerif.ur right 0 [TwoBottomSerifHeight top]
 		if (hookStyle === HOOK-INWARD) : begin
 			include : ArcStartSerif.InwardL left top sw hook
 		if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L left top sw hook
@@ -129,7 +131,7 @@ glyph-block Digits-Two : begin
 		include : union neck bar
 			glyph-proc
 				if slab : include : intersection
-					VSerif.ur RightSB 0 VJut
+					VSerif.ur RightSB 0 [TwoBottomSerifHeight top]
 					DiagonalBottomEdge top SB RightSB
 				if (hookStyle === HOOK-INWARD) : include : ArcStartSerif.InwardL SB top Stroke Hook
 				if (hookStyle === HOOK-SLAB) : include : ArcStartSerif.L SB top Stroke Hook
