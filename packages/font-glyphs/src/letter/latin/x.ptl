@@ -486,13 +486,13 @@ glyph-block Letter-Latin-X : begin
 			include : KInnerRtSerif sf.right sf.top sf.left sf.swRef sf.swSerif
 		export : define [GrekLowerChi sf] : composite-proc sf.lt.outer [VExtendedRtFull sf] sf.lb.full [VExtendedRbOuter sf]
 		export : define [RoundedChanceryTop sf] : glyph-proc
-			local sw : VJutStroke * sf.swRef / Stroke
-			include : tagged 'serifLT' : VSerif.dl (sf.left - [HSwToV : 0.25 * sw]) sf.top VJut sw
+			local sw : VJutStroke * sf.swRef / Stroke * [StrokeWidthBlend 1 0.6]
+			include : tagged 'serifLT' : VSerif.dl sf.left (sf.top - sf.swRef / 2) VJut sw
 		export : define [RoundedChancery sf] : composite-proc
 			RoundedChanceryTop sf
 			glyph-proc
-				local sw : VJutStroke * sf.swRef / Stroke
-				include : tagged 'serifRB' : VSerif.ur (sf.right + [HSwToV : 0.25 * sw]) sf.bot VJut sw
+				local sw : VJutStroke * sf.swRef / Stroke * [StrokeWidthBlend 1 0.6]
+				include : tagged 'serifRB' : VSerif.ur sf.right (sf.bot + sf.swRef / 2) VJut sw
 
 	define [XLongLeftSerifs serifShape df top botLong] : glyph-proc
 		if serifShape : begin
