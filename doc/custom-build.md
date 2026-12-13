@@ -356,34 +356,15 @@ Subsection `variants` is used to configure character variants in the font. Prope
     <tr><td rowspan="2" width="60"><img src="../images/cv-four-open-non-crossing-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-four-open-non-crossing-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>four = 'open-non-crossing-serifed'</code>, <code>cv04 = 12</code></td></tr>
     <tr><td><code>4</code> with open contour, horizontal bar that does not overflow the vertical bar, and serifs</td></tr>
     </table></details>
-  - Styles for `5`
-    <details><summary>12 variants</summary>
-    <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-upright-arched-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-upright-arched-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'upright-arched-serifless'</code>, <code>cv05 = 1</code></td></tr>
-    <tr><td><code>5</code> with upright upper-left bar, and arched middle part; without serifs (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-upright-arched-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-upright-arched-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'upright-arched-serifed'</code>, <code>cv05 = 2</code></td></tr>
-    <tr><td><code>5</code> with upright upper-left bar, arched middle part, and serifs (default for Slab)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-upright-flat-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-upright-flat-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'upright-flat-serifless'</code>, <code>cv05 = 3</code></td></tr>
-    <tr><td><code>5</code> with upright upper-left bar, and flat middle part; without serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-upright-flat-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-upright-flat-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'upright-flat-serifed'</code>, <code>cv05 = 4</code></td></tr>
-    <tr><td><code>5</code> with upright upper-left bar, flat middle part, and serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-upright-flat-hook-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-upright-flat-hook-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'upright-flat-hook-serifless'</code>, <code>cv05 = 5</code></td></tr>
-    <tr><td><code>5</code> with upright upper-left bar, and flat middle part and flat hook; without serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-upright-flat-hook-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-upright-flat-hook-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'upright-flat-hook-serifed'</code>, <code>cv05 = 6</code></td></tr>
-    <tr><td><code>5</code> with upright upper-left bar, flat middle part and flat hook, and serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-oblique-arched-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-oblique-arched-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'oblique-arched-serifless'</code>, <code>cv05 = 7</code></td></tr>
-    <tr><td><code>5</code> with arched middle part; without serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-oblique-arched-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-oblique-arched-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'oblique-arched-serifed'</code>, <code>cv05 = 8</code></td></tr>
-    <tr><td><code>5</code> with arched middle part, and serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-oblique-flat-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-oblique-flat-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'oblique-flat-serifless'</code>, <code>cv05 = 9</code></td></tr>
-    <tr><td><code>5</code> with flat middle part; without serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-oblique-flat-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-oblique-flat-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'oblique-flat-serifed'</code>, <code>cv05 = 10</code></td></tr>
-    <tr><td><code>5</code> with flat middle part, and serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-oblique-flat-hook-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-oblique-flat-hook-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'oblique-flat-hook-serifless'</code>, <code>cv05 = 11</code></td></tr>
-    <tr><td><code>5</code> with flat middle part and flat hook; without serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-five-oblique-flat-hook-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-five-oblique-flat-hook-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>five = 'oblique-flat-hook-serifed'</code>, <code>cv05 = 12</code></td></tr>
-    <tr><td><code>5</code> with flat middle part and flat hook, and serifs</td></tr>
-    </table></details>
+  - Styles for `5` (168 variants): `five = '<top>-<bowl>-<bar>[-broken][-<hook>]'`.
+    - Top: `serifless`, `serifed`.
+    - Bowl: `rounded`, `flat`.
+    - Bar: `rounded` (upright), `oblique` (7.5°), `slanted` (15°).
+    - Spur: omit for the default, or append `broken`.
+    - Hook: omit for rounded, or append `corner-hooked`, `flat-hooked`,
+      `inward-serifed`, `serifed`, `diagonal-cut`, or `vertical-cut`.
+    - Examples: `serifless-rounded-rounded`,
+      `serifed-flat-slanted-broken-corner-hooked`.
   - Styles for `6`
     <details><summary>3 variants</summary>
     <table>

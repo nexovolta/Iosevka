@@ -432,19 +432,19 @@ curly forms. The casual `v` with curl places its motion serif on the right.
 <td>36</td>
 </tr>
 <tr>
-<td rowspan="12"><code>cv06</code></td>
-<td><img src="../images/cv-five-upright-arched-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-arched-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-arched-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-arched-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-arched-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-arched-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-arched-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-arched-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-flat-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-flat-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td rowspan="28"><code>cv06</code></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>1</td>
@@ -461,18 +461,18 @@ curly forms. The casual `v` with curl places its motion serif on the right.
 <td>12</td>
 </tr>
 <tr>
-<td><img src="../images/cv-five-upright-corner-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-corner-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-corner-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-corner-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-corner-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-corner-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-corner-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-corner-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-inward-serifed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-inward-serifed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-inward-serifed-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-inward-serifed-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-inward-serifed-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-inward-serifed-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-inward-serifed-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-inward-serifed-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-serifed-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-serifed-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-serifed-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-serifed-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-serifed-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-serifed-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-upright-serifed-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-upright-serifed-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>13</td>
@@ -489,18 +489,18 @@ curly forms. The casual `v` with curl places its motion serif on the right.
 <td>24</td>
 </tr>
 <tr>
-<td><img src="../images/cv-five-oblique-arched-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-arched-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-arched-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-arched-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-arched-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-arched-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-arched-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-arched-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-flat-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-flat-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>25</td>
@@ -517,18 +517,18 @@ curly forms. The casual `v` with curl places its motion serif on the right.
 <td>36</td>
 </tr>
 <tr>
-<td><img src="../images/cv-five-oblique-corner-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-corner-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-corner-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-corner-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-corner-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-corner-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-corner-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-corner-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-inward-serifed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-inward-serifed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-inward-serifed-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-inward-serifed-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-inward-serifed-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-inward-serifed-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-inward-serifed-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-inward-serifed-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-serifed-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-serifed-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-serifed-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-serifed-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-serifed-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-serifed-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-oblique-serifed-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-oblique-serifed-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>37</td>
@@ -545,18 +545,18 @@ curly forms. The casual `v` with curl places its motion serif on the right.
 <td>48</td>
 </tr>
 <tr>
-<td><img src="../images/cv-five-more-oblique-arched-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-arched-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-arched-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-arched-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-arched-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-arched-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-arched-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-arched-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-flat-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-flat-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-broken.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-broken.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>49</td>
@@ -573,18 +573,18 @@ curly forms. The casual `v` with curl places its motion serif on the right.
 <td>60</td>
 </tr>
 <tr>
-<td><img src="../images/cv-five-more-oblique-corner-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-corner-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-corner-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-corner-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-corner-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-corner-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-corner-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-corner-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-inward-serifed-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-inward-serifed-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-inward-serifed-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-inward-serifed-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-inward-serifed-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-inward-serifed-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-inward-serifed-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-inward-serifed-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-serifed-hooked-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-serifed-hooked-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-serifed-hooked-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-serifed-hooked-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-serifed-hooked-broken-serifless.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-serifed-hooked-broken-serifless.dark.svg#gh-dark-mode-only" width="32"/></td>
-<td><img src="../images/cv-five-more-oblique-serifed-hooked-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-more-oblique-serifed-hooked-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
 </tr>
 <tr>
 <td>61</td>
@@ -599,6 +599,230 @@ curly forms. The casual `v` with curl places its motion serif on the right.
 <td>70</td>
 <td>71</td>
 <td>72</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifless-rounded-rounded-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>73</td>
+<td>74</td>
+<td>75</td>
+<td>76</td>
+<td>77</td>
+<td>78</td>
+<td>79</td>
+<td>80</td>
+<td>81</td>
+<td>82</td>
+<td>83</td>
+<td>84</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifless-flat-oblique-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>85</td>
+<td>86</td>
+<td>87</td>
+<td>88</td>
+<td>89</td>
+<td>90</td>
+<td>91</td>
+<td>92</td>
+<td>93</td>
+<td>94</td>
+<td>95</td>
+<td>96</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifed-rounded-rounded-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>97</td>
+<td>98</td>
+<td>99</td>
+<td>100</td>
+<td>101</td>
+<td>102</td>
+<td>103</td>
+<td>104</td>
+<td>105</td>
+<td>106</td>
+<td>107</td>
+<td>108</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifed-flat-oblique-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-broken-vertical-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-broken-vertical-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-broken-diagonal-cut.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-broken-diagonal-cut.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>109</td>
+<td>110</td>
+<td>111</td>
+<td>112</td>
+<td>113</td>
+<td>114</td>
+<td>115</td>
+<td>116</td>
+<td>117</td>
+<td>118</td>
+<td>119</td>
+<td>120</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifless-rounded-rounded-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-broken-corner-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-broken-corner-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>121</td>
+<td>122</td>
+<td>123</td>
+<td>124</td>
+<td>125</td>
+<td>126</td>
+<td>127</td>
+<td>128</td>
+<td>129</td>
+<td>130</td>
+<td>131</td>
+<td>132</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifless-rounded-rounded-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-rounded-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-rounded-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-oblique-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-oblique-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-rounded-slanted-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-rounded-slanted-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-rounded-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-rounded-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-oblique-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-oblique-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-rounded-slanted-broken-flat-hooked.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-rounded-slanted-broken-flat-hooked.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>133</td>
+<td>134</td>
+<td>135</td>
+<td>136</td>
+<td>137</td>
+<td>138</td>
+<td>139</td>
+<td>140</td>
+<td>141</td>
+<td>142</td>
+<td>143</td>
+<td>144</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifless-flat-rounded-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-broken-inward-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-broken-inward-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>145</td>
+<td>146</td>
+<td>147</td>
+<td>148</td>
+<td>149</td>
+<td>150</td>
+<td>151</td>
+<td>152</td>
+<td>153</td>
+<td>154</td>
+<td>155</td>
+<td>156</td>
+</tr>
+<tr>
+<td><img src="../images/cv-five-serifless-flat-rounded-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-rounded-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-rounded-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-oblique-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-oblique-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifless-flat-slanted-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifless-flat-slanted-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-rounded-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-rounded-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-oblique-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-oblique-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+<td><img src="../images/cv-five-serifed-flat-slanted-broken-serifed.light.svg#gh-light-mode-only" width="32"/><img src="../images/cv-five-serifed-flat-slanted-broken-serifed.dark.svg#gh-dark-mode-only" width="32"/></td>
+</tr>
+<tr>
+<td>157</td>
+<td>158</td>
+<td>159</td>
+<td>160</td>
+<td>161</td>
+<td>162</td>
+<td>163</td>
+<td>164</td>
+<td>165</td>
+<td>166</td>
+<td>167</td>
+<td>168</td>
 </tr>
 <tr>
 <td rowspan="4"><code>cv07</code></td>
