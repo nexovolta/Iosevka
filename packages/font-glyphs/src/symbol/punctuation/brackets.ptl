@@ -87,11 +87,16 @@ glyph-block Symbol-Punctuation-Brackets : begin
 		parenCurliness [mix 1 DesignParameters.parenCurliness 0.5]
 		parenOvershoot DesignParameters.parenOvershoot
 	define FlatArcDp : object
+		parenOutside (0.85 * DesignParameters.parenOutside)
+		parenInside DesignParameters.parenInside
+		parenOutsideSwAdj DesignParameters.parenOutsideSwAdj
+		parenInsideSwAdj 0
+		parenOvershoot DesignParameters.parenOvershoot
+	define FlattenedParenDp : object
 		parenOutside (0.5 * DesignParameters.parenOutside)
 		parenInside DesignParameters.parenInside
 		parenOutsideSwAdj DesignParameters.parenOutsideSwAdj
 		parenInsideSwAdj DesignParameters.parenInsideSwAdj
-		parenCurliness [mix 1 DesignParameters.parenCurliness 0.5]
 		parenOvershoot DesignParameters.parenOvershoot
 
 	glyph-block-export ParenVariantDp
@@ -104,7 +109,7 @@ glyph-block Symbol-Punctuation-Brackets : begin
 		define [NormalShape df] : Paren.Shape df df.mvs
 		define [LargeContourShape df] : Paren.Shape df df.mvs LargeContourDp
 		define [FlatArcShape df] : begin
-			local dim : Paren.Dim df 0 FlatArcDp
+			local dim : Paren.Dim df (delta -- 0) (dp -- FlatArcDp) (sw -- df.mvs)
 			return : dispiro
 				widths.lhs df.mvs
 				g4.left.start dim.inside dim.top
@@ -226,7 +231,7 @@ glyph-block Symbol-Punctuation-Brackets : begin
 
 		create-glyph 'flattenedParenLeft' 0x27EE : glyph-proc
 			local df : DivFrame 1
-			local dim : Paren.Dim df 0 (dp -- FlatArcDp) (sw -- df.mvs)
+			local dim : Paren.Dim df 0 (dp -- FlattenedParenDp) (sw -- df.mvs)
 			local sw : Math.min df.mvs [VSwToH ((dim.inside - dim.outside) * 0.75)] ((dim.top - dim.bottom) * 0.20)
 			local innerX : dim.outside + [HSwToV sw]
 			local turnX : mix innerX dim.inside 0.65
