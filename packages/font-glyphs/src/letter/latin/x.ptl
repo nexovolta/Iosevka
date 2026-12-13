@@ -476,20 +476,14 @@ glyph-block Letter-Latin-X : begin
 
 	define [RoundedChancerySlab sf fTop] : glyph-proc
 		local heavyT : clamp 0 1 : linreg 80 0 para.canonicalStrokeWidthMax 1 sf.swRef
-		local sw : VJutStroke * sf.swRef / Stroke * [StrokeWidthBlend 1 0.6] * [mix 1 (1 / 3) heavyT]
-		local inner : HSwToV sw
-		local tip : mix inner [Math.max inner (0.52 * (sf.right - sf.left))] heavyT
-		local sign : if fTop 1 (-1)
-		local shift : Math.min ((sf.right - sf.left) / 64) (inner / 4)
-		local xEdge : [if fTop sf.left sf.right] - sign * shift
-		local yStart : if fTop sf.top sf.bot
-		local yEnd : yStart - sign * VJut
-		include : spiro-outline
-			corner xEdge yStart
-			corner (xEdge + sign * inner) yStart
-			quadControls 1.5 0.4
-			corner (xEdge + sign * tip) yEnd
-			corner xEdge yEnd
+		local hookWidth : HSwToV : VJutStroke * [mix 1 (1 / 3) heavyT]
+		local shift : Math.max 0 : Math.min (hookWidth * 0.6) (hookWidth - [Math.abs TanSlope] * sf.swRef - 2)
+		local cutHook : with-transform [ApparentTranslate (-shift) 0] : with-transform [FlipAround sf.left 0 (-1) 1] : intersection
+			VSerif.dr sf.left sf.top VJut
+			Rect sf.top (sf.top - VJut) (sf.left - hookWidth) sf.left
+		# Extend only the outer edge without stretching the cut hook.
+		local topHook : union cutHook : with-transform [ApparentTranslate (-0.2 * hookWidth) 0] cutHook
+		include : if fTop topHook : with-transform [FlipAround [mix sf.left sf.right 0.5] [mix sf.top sf.bot 0.5]] topHook
 
 	glyph-block-export XSerifs
 	define XSerifs : namespace
