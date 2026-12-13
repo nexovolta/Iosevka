@@ -259,39 +259,6 @@ Subsection `variants` is used to configure character variants in the font. Prope
 
 <!-- END Section-Stylistic-Sets -->
 
-For `capital-z` and `z`, the diagonal-bottom forms are
-`diagonal-bottom-serifless`, `diagonal-bottom-top-serifed`,
-`diagonal-bottom-bottom-serifed`, and `diagonal-bottom-serifed`. Each also
-supports the `-with-crossbar` and `-with-horizontal-crossbar` suffixes.
-The same serif and crossbar choices are available with
-`curly-diagonal-bottom`, `top-diagonal`, `curly-top-diagonal`,
-`diagonal-top-bottom`, and `curly-diagonal-top-bottom`. The
-`curly-semi-cursive` body supports
-`serifless`, `top-serifed`, and `serifed`.
-
-For `capital-ezh` and `lower-ezh`, `diagonal-top` can be combined with the
-existing hook or cut choices and either `serifless` or `top-serifed`.
-Phonetic ligatures retain their existing tops.
-
-Descending base-serif variants include `f = 'extended-serifed'`,
-`long-s = 'bent-hook-descending-bottom-serifed'`, and
-`lower-eszet = 'traditional-descending-bottom-serifed'`. The traditional
-base serif extends only to the left.
-
-Flat-tapered terminals include `r = 'flat-eared-serifless'`,
-`cyrl-tse = 'cursive-toothed-flat-serifless'`, and
-`cyrl-sha = 'cursive-toothed-flat-single-arch-serifless'`. For single-storey
-`a`, the ear and tooth can be chosen independently: use
-`single-storey-flat-eared-serifless`, `single-storey-toothed-flat`, or
-`single-storey-flat-eared-toothed-flat`. Double-storey `a` has tooth choices
-such as `double-storey-toothed-flat`, but no ear choices. The left `a` in
-digraphs remains toothless when a flat tooth is selected.
-
-`cyrl-ghe` independently selects cursive reversed-s forms for `г`, `ғ`, `ӷ`,
-and `ӻ`, for example `cursive-top-rounded-bottom-rounded` or
-`cursive-straight-neck-top-rounded-bottom-rounded`. Descender forms use an
-attachment-compatible bottom terminal.
-
 <!-- BEGIN Section-Cherry-Picking-Styles -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 
@@ -6717,7 +6684,7 @@ Note: SGR commands require the collection to have more than one group in the `fr
 
 ### Baking other OpenType features
 
-There are tools tha could be used to bake other OpenType that are not configurable with TOML files (like baking localized forms). The tools include:
+There are tools that could be used to bake other OpenType that are not configurable with TOML files (like baking localized forms). The tools include:
 
 - https://mutsuntsai.github.io/fontfreeze/
 - https://github.com/twardoch/fonttools-opentype-feature-freezer

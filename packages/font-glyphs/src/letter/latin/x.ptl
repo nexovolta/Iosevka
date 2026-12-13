@@ -485,6 +485,14 @@ glyph-block Letter-Latin-X : begin
 			include : tagged 'serifLT' : HSerif.lt sf.left sf.top sf.sideJut sf.swSerif
 			include : KInnerRtSerif sf.right sf.top sf.left sf.swRef sf.swSerif
 		export : define [GrekLowerChi sf] : composite-proc sf.lt.outer [VExtendedRtFull sf] sf.lb.full [VExtendedRbOuter sf]
+		export : define [RoundedChanceryTop sf] : glyph-proc
+			local sw : VJutStroke * sf.swRef / Stroke
+			include : tagged 'serifLT' : VSerif.dl (sf.left - [HSwToV : 0.45 * sw]) sf.top VJut sw
+		export : define [RoundedChancery sf] : composite-proc
+			RoundedChanceryTop sf
+			glyph-proc
+				local sw : VJutStroke * sf.swRef / Stroke
+				include : tagged 'serifRB' : VSerif.ur (sf.right + [HSwToV : 0.45 * sw]) sf.bot VJut sw
 
 	define [XLongLeftSerifs serifShape df top botLong] : glyph-proc
 		if serifShape : begin
@@ -498,6 +506,7 @@ glyph-block Letter-Latin-X : begin
 				[Just XSerifs.BilateralMotion] : XSerifs.BilateralMotion sf
 				[Just XSerifs.BilateralTopMotion] : XSerifs.BilateralTopMotion sf
 				[Just XSerifs.GrekLowerChi] : composite-proc sf.lt.outer [VExtendedRtFull sf] sfLong.lb.full [VExtendedRbOuter sf]
+				[Just XSerifs.RoundedChancery] : XSerifs.RoundedChancery sf
 				__ : serifShape sf
 
 	define [LowLeftBottomSerif x y _sw] : glyph-proc
@@ -541,6 +550,7 @@ glyph-block Letter-Latin-X : begin
 				[Just XSerifs.BilateralMotion] : composite-proc sf.lt.outer
 				[Just XSerifs.BilateralTopMotion] : XSerifs.BilateralTopMotion sf
 				[Just XSerifs.GrekLowerChi] : composite-proc sf.lt.outer [VExtendedRtFull sf] sf.lb.full
+				[Just XSerifs.RoundedChancery] : XSerifs.RoundedChanceryTop sf
 				__ : serifShape sf
 
 	define [XLongLeftLowRightRingSerifs serifShape df top botLong] : glyph-proc
@@ -555,6 +565,7 @@ glyph-block Letter-Latin-X : begin
 				[Just XSerifs.BilateralMotion] : composite-proc sf.lt.outer
 				[Just XSerifs.BilateralTopMotion] : XSerifs.BilateralTopMotion sf
 				[Just XSerifs.GrekLowerChi] : composite-proc sf.lt.outer [VExtendedRtFull sf] sfLong.lb.full
+				[Just XSerifs.RoundedChancery] : XSerifs.RoundedChanceryTop sf
 				__ : serifShape sf
 
 	glyph-block-export XConfig
@@ -593,6 +604,9 @@ glyph-block Letter-Latin-X : begin
 			chanceryDescending {{STROKE-CHANCERY STROKE-CHANCERY} {Descender 'capDesc' 'p'} {null false}}
 			roundedChancery {{STROKE-ROUNDED-CHANCERY STROKE-ROUNDED-CHANCERY} {0 'capital' 'e'} {null false}}
 			roundedChanceryDescending {{STROKE-ROUNDED-CHANCERY STROKE-ROUNDED-CHANCERY} {Descender 'capDesc' 'p'} {null false}}
+			roundedChancerySerifed {{STROKE-ROUNDED-CHANCERY STROKE-ROUNDED-CHANCERY} {0 'capital' 'e'} {XSerifs.RoundedChancery false}}
+			roundedChanceryDescendingSerifed {{STROKE-ROUNDED-CHANCERY STROKE-ROUNDED-CHANCERY} {Descender 'capDesc' 'p'} {XSerifs.RoundedChancery false}}
+			roundedChanceryTopSerifed {{STROKE-ROUNDED-CHANCERY STROKE-ROUNDED-CHANCERY} {0 'capital' 'e'} {XSerifs.RoundedChanceryTop false}}
 		object # cursive variants
 			cursive {{STROKE-CURSIVE STROKE-CURSIVE} {0 'capital' 'e'} {null false}}
 			cursiveDescending {{STROKE-CURSIVE STROKE-CURSIVE} {Descender 'capDesc' 'p'} {null false}}
