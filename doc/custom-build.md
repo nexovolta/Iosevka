@@ -3955,6 +3955,7 @@ Subsection `variants` is used to configure character variants in the font. Prope
     <tr><td>Greek lower Phi (<code>φ</code>) with straight shape, and a more shorter neck</td></tr>
     </table></details>
   - Styles for `χ` (Greek lower Chi)
+    The selector also supports `hshaped`, `hshaped-curly`, `straight-touching`, `rounded`, and `cursive` bodies, in descending or `above-baseline` forms. Straight, curly, H-shaped, straight-touching, and rounded bodies support `top-right-motion-serifed`, `bilateral-top-motion-serifed`, and `fully-serifed` terminals; for example, `straight-touching-above-baseline-fully-serifed`. The generated list below does not yet include all options.
     <details><summary>26 variants</summary>
     <table>
     <tr><td rowspan="2" width="60"><img src="../images/cv-lower-chi-straight-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-lower-chi-straight-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>lower-chi = 'straight-serifless'</code>, <code>cv84 = 1</code></td></tr>
