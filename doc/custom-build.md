@@ -231,6 +231,11 @@ Subsection `ligations` is used to customize the ligation set assigned to `calt` 
 
 Subsection `variants` is used to configure character variants in the font. Properties include:
 
+The `lower-gamma`, `lower-mu`, `lower-nu`, `lower-upsilon`, and `micro-sign` designs also
+accept `-top-right-serifed` and `-bilateral-top-serifed` suffixes on their body names,
+for example `lower-gamma = 'straight-bilateral-top-serifed'`. The `lower-mu` and
+`micro-sign` selections are independent.
+
 <!-- BEGIN Section-Stylistic-Sets -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 

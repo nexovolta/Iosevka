@@ -11,8 +11,10 @@ glyph-block Letter-Greek-Lower-Upsilon : begin
 
 	alias 'grek/upsilon.straightSerifless' null 'u.toothlessRoundedSerifless'
 	alias 'grek/upsilon.straightSerifed' null 'u.toothlessRoundedMotionSerifed'
+	alias 'grek/upsilon.straightTopRightSerifed' null 'u.toothlessRoundedTopRightMotionSerifed'
+	alias 'grek/upsilon.straightBilateralTopSerifed' null 'u.toothlessRoundedBilateralMotionSerifed'
 
-	define [LowerUpsilonCasualShape] : with-params [k top ada adb [sw Stroke]] : glyph-proc
+	define [LowerUpsilonCasualShape] : with-params [k top ada adb [sw Stroke] [rightSerif false]] : glyph-proc
 		define xArcRight : RightSB - OX
 		define yArcRight : [mix 0 top 0.6] - sw * (0.2 + TanSlope)
 		define xArcEnd : [mix SB RightSB 0.82] + sw * 0.375
@@ -23,12 +25,18 @@ glyph-block Letter-Greek-Lower-Upsilon : begin
 			curl SB adb
 			Arch.lhs 0 (p -- k) (sw -- sw)
 			g4 xArcRight yArcRight
-			g4 xArcEnd yArcEnd
+			if rightSerif [flat xArcEnd top [heading Upward]] [g4 xArcEnd yArcEnd]
 
 	create-glyph 'grek/upsilon.casualSerifless' : glyph-proc
 		include : MarkSet.e
 		include : LowerUpsilonCasualShape 0.5 XH SmallArchDepthA SmallArchDepthB
 		create-forked-glyph 'grek/upsilon.casualSerifed' : tagged 'serifLT' : HSerif.lt SB XH SideJut
+
+	create-glyph 'grek/upsilon.casualTopRightSerifed' : glyph-proc
+		include : MarkSet.e
+		include : LowerUpsilonCasualShape 0.5 XH SmallArchDepthA SmallArchDepthB (rightSerif -- true)
+		include : tagged 'serifRT' : HSerif.lt ([mix SB RightSB 0.82] + Stroke * 0.375 - [HSwToV Stroke]) XH SideJut
+		create-forked-glyph 'grek/upsilon.casualBilateralTopSerifed' : tagged 'serifLT' : HSerif.lt SB XH SideJut
 
 	select-variant 'grek/upsilon' 0x3C5
 	link-reduced-variant 'grek/upsilon/sansSerif' 'grek/upsilon' MathSansSerif

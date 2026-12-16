@@ -8,13 +8,18 @@ glyph-module
 glyph-block Letter-Greek-Lower-Nu : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
-	glyph-block-import Letter-Latin-V : NuBaseShape NuBaseSerifedShape NuBaseSerifedLeftSerif
+	glyph-block-import Letter-Latin-V : NuBaseShape NuBaseSerifedShape NuBaseSerifedLeftSerif VTopRightMotionSerifs
 
 	alias 'grek/nu.straightSerifless' null 'v.straightSerifless'
 	alias 'grek/nu.straightSerifed' null 'v.straightMotionSerifed'
 
 	alias 'grek/nu.curlySerifless' null 'v.curlySerifless'
 	alias 'grek/nu.curlySerifed' null 'v.curlyMotionSerifed'
+
+	define [NuTopRightSerif df fStraight] : intersection
+		MaskRight (df.middle + [HSwToV : 0.2 * Stroke])
+		with-transform [ScaleAround (df.rightSB - [HSwToV HalfStroke]) XH 1.12 1]
+			VTopRightMotionSerifs df fStraight XH Stroke
 
 	create-glyph 'grek/nu.casualSerifless' : glyph-proc
 		local df : include : DivFrame 1
@@ -26,6 +31,14 @@ glyph-block Letter-Greek-Lower-Nu : begin
 		include : df.markSet.e
 		include : NuBaseSerifedShape df XH Stroke
 		include : NuBaseSerifedLeftSerif df XH Stroke
+
+	foreach body {'straight' 'curly' 'casual'} : begin
+		create-glyph "grek/nu.\(body)TopRightSerifed" : glyph-proc
+			include [refer-glyph "grek/nu.\(body)Serifless"] AS_BASE ALSO_METRICS
+			include : NuTopRightSerif [DivFrame 1] (body === 'straight')
+		create-glyph "grek/nu.\(body)BilateralTopSerifed" : glyph-proc
+			include [refer-glyph "grek/nu.\(body)Serifed"] AS_BASE ALSO_METRICS
+			include : NuTopRightSerif [DivFrame 1] (body === 'straight')
 
 	select-variant 'grek/nu' 0x3BD
 	link-reduced-variant 'grek/nu/sansSerif' 'grek/nu' MathSansSerif

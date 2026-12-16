@@ -9,12 +9,26 @@ glyph-block Letter-Greek-Lower-Gamma : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Letter-Blackboard : BBS BBD
+	glyph-block-import Letter-Latin-V : VTopRightMotionSerifs
 
 	alias 'grek/gamma.straightSerifless' null 'cyrl/ue.straightSerifless'
 	alias 'grek/gamma.straightSerifed' null 'cyrl/ue.straightMotionSerifed'
 
 	alias 'grek/gamma.curlySerifless' null 'cyrl/ue.curlySerifless'
 	alias 'grek/gamma.curlySerifed' null 'cyrl/ue.curlyMotionSerifed'
+
+	define [GammaTopRightSerif df] : intersection
+		MaskRight (df.middle + [HSwToV : 0.2 * Stroke])
+		with-transform [ScaleAround (df.rightSB - [HSwToV HalfStroke]) XH 1.12 1]
+			VTopRightMotionSerifs df false XH Stroke
+
+	foreach body {'straight' 'curly'} : begin
+		create-glyph "grek/gamma.\(body)TopRightSerifed" : glyph-proc
+			include [refer-glyph "grek/gamma.\(body)Serifless"] AS_BASE ALSO_METRICS
+			include : GammaTopRightSerif [DivFrame 1]
+		create-glyph "grek/gamma.\(body)BilateralTopSerifed" : glyph-proc
+			include [refer-glyph "grek/gamma.\(body)Serifed"] AS_BASE ALSO_METRICS
+			include : GammaTopRightSerif [DivFrame 1]
 
 	define [GammaBaseShape df k ltOvershoot] : glyph-proc
 		local xMid : [mix df.leftSB df.rightSB 0.46] + [HSwToV HalfStroke]
@@ -45,7 +59,15 @@ glyph-block Letter-Greek-Lower-Gamma : begin
 			GammaBaseShape df 0.75 0
 			Rect XH (XH - Stroke) 0 (df.leftSB + [HSwToV HalfStroke])
 		include : HSerif.lt (df.leftSB + [HSwToV QuarterStroke]) XH (SideJut + [HSwToV QuarterStroke])
-		
+
+	create-glyph 'grek/gamma.casualTopRightSerifed' : glyph-proc
+		include [refer-glyph 'grek/gamma.casualSerifless'] AS_BASE ALSO_METRICS
+		include : GammaTopRightSerif [DivFrame 1]
+
+	create-glyph 'grek/gamma.casualBilateralTopSerifed' : glyph-proc
+		include [refer-glyph 'grek/gamma.casualSerifed'] AS_BASE ALSO_METRICS
+		include : GammaTopRightSerif [DivFrame 1]
+
 	select-variant 'grek/gamma' 0x3B3
 	link-reduced-variant 'grek/gamma/sansSerif' 'grek/gamma' MathSansSerif
 
