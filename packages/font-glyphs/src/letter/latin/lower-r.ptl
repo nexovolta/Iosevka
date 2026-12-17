@@ -978,20 +978,16 @@ glyph-block Letter-Latin-Lower-R : begin
 				widths.center Stroke
 				flat (df.leftSB + [HSwToV HalfStroke]) 0 [heading Upward]
 				curl xStem XH [heading Upward]
-			local eared : Body === HalfRShape.Standard || [suffix.startsWith 'tailed'] || [suffix.startsWith 'flatTailed'] || [suffix.startsWith 'semiTailed'] || [suffix.startsWith 'diagonalTailed']
-			if eared
-			: then : begin
-				local hookSw : 0.8 * Stroke
-				local body : new-glyph : glyph-proc
-					include : Body dfR RMode.Half XH 0 doTS doBS cut
-					eject-contour 'halfRHook'
-				local hook : if terminal
-					HalfRStandardCutHook dfR RMode.Half XH 0 terminal hookSw (0.65 * ShoulderFine)
-					HalfRShape.StandardHook dfR RMode.Half XH 0 hookSw (0.65 * ShoulderFine)
-				include : with-transform [ApparentTranslate (df.width - dfR.width) 0] : union
-					begin body
-					begin hook
-			: else : include : with-transform [ApparentTranslate (df.width - dfR.width) 0] : HalfRWithCut Body dfR RMode.Half XH 0 doTS doBS cut terminal true
+			local hookSw : 0.8 * Stroke
+			local body : new-glyph : glyph-proc
+				include : HalfRShape.Standard dfR RMode.Half XH 0 doTS doBS cut
+				eject-contour 'halfRHook'
+			local hook : if terminal
+				HalfRStandardCutHook dfR RMode.Half XH 0 terminal hookSw (0.65 * ShoulderFine)
+				HalfRShape.StandardHook dfR RMode.Half XH 0 hookSw (0.65 * ShoulderFine)
+			include : with-transform [ApparentTranslate (df.width - dfR.width) 0] : union
+				begin body
+				begin hook
 			include : CenterInkInFrame df
 
 	select-variant 'rHalf' 0xAB47
