@@ -480,6 +480,19 @@ glyph-block Letter-Latin-S : begin
 			include : SAutoSlabStart df doTS XH sw Hook
 			include : SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
 
+		create-glyph "s/packLeftHook.\(suffix)" : glyph-proc
+			local df : include : ThreeQuarterDf para.advanceScaleM
+			include : df.markSet.e
+			local sw : if fStraightNeck [df.adviceStroke2 2 3 (XH - 0)] [DfLower.adviceStroke2 2 3 (XH - 0)]
+			local heavy : clamp 0 1 : linreg 80 0 para.canonicalStrokeWidthMax 1 Stroke
+			local body : new-glyph : remove-holes : union
+				SmallSStrokeImpl df XH 0 doTS doBS sw EssLower false fStraightNeck
+				SAutoSlabStart df doTS XH sw Hook
+				SAutoSlabEnd df doBS 0 sw [if fDesc SHook Hook]
+			if heavy
+				then : include : difference [begin body] [with-outlined (0.02 * Stroke * heavy) [begin body]]
+				else : include body
+
 		create-glyph "s/pack80.\(suffix)" : glyph-proc
 			local df : include : ThreeQuarterDf para.advanceScaleM Stroke 1 1 (4 / 5)
 			include : df.markSet.e
@@ -616,8 +629,9 @@ glyph-block Letter-Latin-S : begin
 
 	select-variant 's' 's'
 	select-variant 's/pack75' (follow -- 's')
+	select-variant 's/packLeftHook' (follow -- 's')
 	select-variant 's/pack80' (follow -- 's')
-	derive-glyphs 'sMidHeightLeftHook' 0x1DF29 's' : MakeMidHeightLeftHook 's' XH
+	derive-multi-part-glyphs 'sMidHeightLeftHook' 0x1DF29 {'s' 'midHeightLeftHook/selector'} : MakeMidHeightLeftHook 's' XH
 	link-reduced-variant 's/sansSerif' 's' MathSansSerif
 	select-variant 's/phoneticRight'
 	select-variant 's/palatalBase' (shapeFrom -- 's')

@@ -137,7 +137,10 @@ glyph-block Common-Derivatives : begin
 		local restProduct : cartesianProductOfAtlases restAtlases
 
 		local product {}
+		local uniqueVariants : new Map
 		foreach cv [items-of firstAtlas.allVariants] : begin
+			if (![uniqueVariants.has cv.suffix] || cv.isTarget) : uniqueVariants.set cv.suffix cv
+		foreach cv [items-of : Array.from : uniqueVariants.values] : begin
 			foreach rest [items-of restProduct] : begin
 				product.push : rest.prepend cv
 
