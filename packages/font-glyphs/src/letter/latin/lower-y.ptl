@@ -15,7 +15,8 @@ glyph-block Letter-Latin-Lower-Y : begin
 	glyph-block-import Letter-Shared-Shapes : uBowl FlatHookDepth SerifFrame
 	glyph-block-import Letter-Arc-Hook : CornerHookDepthShortened CornerHookDepthFitted CornerHookOffset CornerHookOutset CornerHookEnd CutArcTerminal DeltaCutEnd VerticalCutExtension
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay BeltOverlay TopHook
-	glyph-block-import Letter-Latin-V : VSquareTopShape VSquareTopYJoin VCornerHalfWidth VSerifs VMotionSerifs VTopRightMotionSerifs VExtendedRtFull VExtendedRtInner VExtendedLtFull NuBaseLeftShape NuBaseSerifedLeftShape NuBaseSerifedLeftSerif NuBaseRightTerminalHeading
+	glyph-block-import Letter-Latin-V : VSquareTopShape VSquareTopYJoin VCornerHalfWidth VSerifs VMotionSerifs VTopRightMotionSerifs VExtendedRtFull VExtendedRtInner VExtendedLtFull VExtendedLbFull VExtendedRbFull VExtendedRbInner NuBaseLeftShape NuBaseSerifedLeftShape NuBaseSerifedLeftSerif NuBaseRightTerminalHeading
+	glyph-block-import Letter-Latin-Lower-Eth : EthCrossbar
 
 	define SLAB-NONE {false false false false}
 	define SLAB-AUTO {SLAB SLAB false false}
@@ -42,6 +43,65 @@ glyph-block Letter-Latin-Lower-Y : begin
 	define [YShortRightMask top] : intersection
 		MaskAbove : YShortRightCut top
 		MaskRight Middle
+
+	define [ShapeHorizontalHits shape y] : begin
+		local hits {}
+		foreach contour [items-of : shape.geometry.toBezArcs] : foreach arc [items-of contour] : begin
+			local t0 0
+			local p0 : shape.gizmo.unapply : arc.eval t0
+			foreach i [range 1 17] : begin
+				local t1 : i / 16
+				local p1 : shape.gizmo.unapply : arc.eval t1
+				if ((p0.y <= y && p1.y > y) || (p1.y <= y && p0.y > y)) : begin
+					local lo t0
+					local hi t1
+					foreach iteration [range 0 20] : begin
+						local tm : (lo + hi) / 2
+						local pm : shape.gizmo.unapply : arc.eval tm
+						if ((p0.y <= y) === (pm.y <= y)) [set lo tm] [set hi tm]
+					local hit : shape.gizmo.unapply : arc.eval ((lo + hi) / 2)
+					hits.push hit.x
+				set t0 t1
+				set p0 p1
+		hits.sort : lambda [a b] : a - b
+		return hits
+
+	define [LambdaLeftMotionSerif sf] : tagged 'serifLB'
+		HSerif.lb sf.left sf.bot [Math.max sf.sideJut (sf.swSerif * SerifShiftX + [HSwToV : 0.8 * sf.swRef])] sf.swSerif
+
+	define [LambdaLegSerifs top slabKind fCasual noRight body] : glyph-proc
+		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion doSlabTopLeft} slabKind
+		local sf : SerifFrame.fromDf [DivFrame 1] top 0
+		define [Attach serif right] : glyph-proc
+			if (!body) : return : include serif
+			local y : Math.min 1 (Stroke / 8)
+			local bodyHits : ShapeHorizontalHits body y
+			local serifHits : ShapeHorizontalHits [new-glyph serif] y
+			if (bodyHits.length < 4 || serifHits.length < 2) : throw : new Error "Cannot measure lambda serif attachment"
+			local target : if right bodyHits.(bodyHits.length - 2) bodyHits.0
+			local overlap : if right [Math.max 1 : 0.2 * Stroke] 1
+			local offset : target - serifHits.(serifHits.length - 1) + overlap
+			include : with-transform [ApparentTranslate offset 0] serif
+		if doSlabTop : begin
+			include : VExtendedLbFull sf
+			if (!noRight) : include : VExtendedRbFull sf
+		if doSlabTopLeft : include : VExtendedLbFull sf
+		if doSlabMotion : include : Attach [LambdaLeftMotionSerif sf] false
+		if (doSlabTopRightMotion && !noRight) : begin
+			local serif : if fCasual [HSerif.mbAsymmetric (sf.right - [HSwToV : 0.5 * sf.swRef]) sf.bot sf.jut 0 sf.swSerif] [VExtendedRbInner sf]
+			include : Attach [intersection [MaskRight Middle] serif] true
+
+	define [LambdaStroke shape wide] : begin
+		local base : new-glyph shape
+		local maxStemWidth : if wide nothing [HSwToV : 1.6 * Stroke]
+		local corners : EthCrossbar base Ascender Width OverlayStroke (Width * 3) true maxStemWidth
+		return : union
+			begin base
+			spiro-outline
+				corner corners.0.x corners.0.y
+				corner corners.3.x corners.3.y
+				corner corners.2.x corners.2.y
+				corner corners.1.x corners.1.y
 
 	glyph-block-export NonCursiveYShapeT NonCursiveYConfig
 	define [NonCursiveYShapeT straightBar bottomShape slabKind _l _r _sb _sw fCasual] : namespace
@@ -198,7 +258,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 							flat me.yrstrokel (bottom + ds2) [widths.rhs.heading sw Downward]
 							curl me.yrstrokel bottom [widths.rhs.heading sw Downward]
 
-			export : define [baseSerif top bottom] : glyph-proc
+			export : define [baseSerif top bottom lambdaTop] : glyph-proc
 				local {ds ds2} : CalcDS top bottom
 				define joinX : mix me.yrstrokel me.yrstroker (1 - me.px2)
 				define joinY : mix (bottom + ds2) (top - ds) (1 - me.py2)
@@ -206,9 +266,11 @@ glyph-block Letter-Latin-Lower-Y : begin
 				if bottomShape : return nothing
 				if (useStraightBottom) : begin
 					local xBaseKnot : mix me.yrstroker joinX ((top - bottom) / (top - joinY))
-					include : HSerif.lb (xBaseKnot - [HSwToV : sw / 2]) bottom yBottomJut
+					local x : xBaseKnot - [HSwToV : sw / 2]
+					include : if lambdaTop [HSerif.lt x Ascender yBottomJut] [HSerif.lb x bottom yBottomJut]
 				: else : begin
-					include : HSerif.lb (me.yrstrokel - [HSwToV : sw / 2]) bottom yBottomJut
+					local x : me.yrstrokel - [HSwToV : sw / 2]
+					include : if lambdaTop [HSerif.lt x Ascender yBottomJut] [HSerif.lb x bottom yBottomJut]
 
 			export : define [ogonekAttach top bottom] : glyph-proc
 				define {ds ds2} : CalcDS top bottom
@@ -250,7 +312,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 			export : define [splitMask top bottom elev] : me.createSplitMask top bottom (+1) elev
 
-		export : define [SmallYRightHalfShape top bottom yShCutoff] : glyph-proc
+		export : define [SmallYRightHalfShape top bottom yShCutoff omitSerifs] : glyph-proc
 			local right : RightHalf TS-NONE SHRINK-NONE
 			if (fCasual && bottomShape != BS-LOOP) : begin
 				include : right.ogonekAttach top bottom
@@ -277,7 +339,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 						rightSh.baseKnots top bottom
 					* leftSplitMask
 
-			if doSlabBottom : include : right.baseSerif top bottom
+			if (doSlabBottom && !omitSerifs) : include : right.baseSerif top bottom
 
 		export : define [SmallYRightTopSerifs top bottom] : glyph-proc
 			local me : Metrics TS-NONE SHRINK-NONE
@@ -285,7 +347,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 			if doSlabTop : include : VExtendedRtFull sf
 			if doSlabTopRightMotion : include : VExtendedRtInner sf
 
-		export : define [SmallYWholeRightHalfShape top bottom] : glyph-proc
+		export : define [SmallYWholeRightHalfShape top bottom omitSerifs] : glyph-proc
 			local right : RightHalf TS-NONE SHRINK-NONE
 			include : right.ogonekAttach top bottom
 			if (fCasual && bottomShape != BS-LOOP) : begin
@@ -294,24 +356,26 @@ glyph-block Letter-Latin-Lower-Y : begin
 			include : tagged 'rightHalf' : dispiro
 				right.topKnots top bottom
 				right.baseKnots top bottom
-			if doSlabBottom : include : right.baseSerif top bottom
+			if (doSlabBottom && !omitSerifs) : include : right.baseSerif top bottom
 
-		export : define [SmallYShape top bottom yShCutoff shortRightSerif] : glyph-proc
+		export : define [SmallYShape top bottom yShCutoff shortRightSerif omitSerifs] : glyph-proc
 			local right : RightHalf TS-NONE SHRINK-NONE
 			local left : LeftHalf TS-NONE SHRINK-INNER
 			local loopNuLeft : !straightBar && bottomShape == BS-LOOP
 			local loopMetrics : Metrics TS-NONE SHRINK-INNER
 
 			if loopNuLeft : include : union
-				SmallYRightHalfShape top bottom yShCutoff
+				SmallYRightHalfShape top bottom yShCutoff omitSerifs
 				difference
-					if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw [loopMetrics.yJoinHeight top bottom]] [NuBaseLeftShape casualDf top 0.4 O sw [loopMetrics.yJoinHeight top bottom]]
+					if (fCasual && doSlabMotion)
+						NuBaseLeftShape casualDf top 0.75 0 sw [loopMetrics.yJoinHeight top bottom]
+						if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw [loopMetrics.yJoinHeight top bottom]] [NuBaseLeftShape casualDf top 0.4 O sw [loopMetrics.yJoinHeight top bottom]]
 					right.splitMask top bottom
 					Rect (bottom + sw / 2) (bottom - top) l r
-			: else : include : SmallYRightHalfShape top bottom yShCutoff
+			: else : include : SmallYRightHalfShape top bottom yShCutoff omitSerifs
 
 			if (!loopNuLeft && fCasual && bottomShape != BS-LOOP) : include : tagged 'leftHalf' : difference
-				if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw] [NuBaseLeftShape casualDf top 0.4 O sw]
+				if doSlabMotion [NuBaseLeftShape casualDf top 0.75 0 sw] : if (doSlabTop || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw] [NuBaseLeftShape casualDf top 0.4 O sw]
 				CasualRightMask top bottom
 			if (!loopNuLeft && (!fCasual || bottomShape == BS-LOOP)) : include : tagged 'leftHalf' : difference
 				dispiro
@@ -320,15 +384,15 @@ glyph-block Letter-Latin-Lower-Y : begin
 				right.splitMask top bottom
 				Rect (bottom + sw / 2) (bottom - top) l r
 
-			if doSlabTop : include : let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] : composite-proc [VExtendedLtFull sf] [VExtendedRtFull sf]
-			if doSlabTopLeft : include : VExtendedLtFull : SerifFrame.fromDf [DivFrame 1] top bottom
-			if doSlabMotion : include : if (fCasual || loopNuLeft) [NuBaseSerifedLeftSerif casualDf top sw] [VMotionSerifs [DivFrame 1] false top]
+			if (doSlabTop && !omitSerifs) : include : let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] : composite-proc [VExtendedLtFull sf] [VExtendedRtFull sf]
+			if (doSlabTopLeft && !omitSerifs) : include : VExtendedLtFull : SerifFrame.fromDf [DivFrame 1] top bottom
+			if (doSlabMotion && !omitSerifs) : include : if (fCasual || loopNuLeft) [NuBaseSerifedLeftSerif casualDf top sw] [VMotionSerifs [DivFrame 1] false top]
 			# Shorten the inward serif to keep the reflected italic lambda open.
-			if doSlabTopRightMotion : include : if (fCasual && shortRightSerif)
+			if (doSlabTopRightMotion && !omitSerifs) : include : if (fCasual && shortRightSerif)
 				let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] : HSerif.mtAsymmetric (sf.right - [HSwToV : 0.5 * sf.swRef]) sf.top sf.jut 0 sf.swSerif
 				VTopRightMotionSerifs [DivFrame 1] false top
 
-		export : define [SmallYHookRightShape top bottom yShCutoff] : glyph-proc
+		export : define [SmallYHookRightShape top bottom yShCutoff omitSerifs] : glyph-proc
 			local useHookUnslab : !straightBar && doSlabBottom && !bottomShape
 			local hookShape : NonCursiveYShapeT straightBar bottomShape {doSlabTop false doSlabMotion doSlabTopRightMotion doSlabTopLeft} l r sb sw fCasual
 			local right : if useHookUnslab [hookShape.RightHalf TS-HOOK-RIGHT SHRINK-NONE] [RightHalf TS-HOOK-RIGHT SHRINK-NONE]
@@ -355,36 +419,49 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 			include : tagged 'leftHalf' : difference
 				if (!straightBar)
-					if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw (bottom / 2)] [NuBaseLeftShape casualDf top 0.4 O sw (bottom / 2)]
+					if (fCasual && doSlabMotion) [NuBaseLeftShape casualDf top 0.75 0 sw (bottom / 2)] : if (doSlabTop || doSlabMotion || doSlabTopLeft) [NuBaseSerifedLeftShape casualDf top sw (bottom / 2)] [NuBaseLeftShape casualDf top 0.4 O sw (bottom / 2)]
 					dispiro
 						left.topKnots top bottom
 						left.joinKnots top bottom
 				right.splitMask top bottom
 				Rect (bottom + sw / 2) (bottom - top) l r
 
-			if doSlabTop : include : let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] sf.lt.full
-			if doSlabTopLeft : include : VExtendedLtFull : SerifFrame.fromDf [DivFrame 1] top bottom
-			if doSlabBottom : include : right.baseSerif top bottom
-			if doSlabMotion : include : if (!straightBar) [NuBaseSerifedLeftSerif casualDf top sw] [HSerif.lt sb top SideJut]
+			if (doSlabTop && !omitSerifs) : include : let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] sf.lt.full
+			if (doSlabTopLeft && !omitSerifs) : include : VExtendedLtFull : SerifFrame.fromDf [DivFrame 1] top bottom
+			if (doSlabBottom && !omitSerifs) : include : right.baseSerif top bottom
+			if (doSlabMotion && !omitSerifs) : include : if (!straightBar) [NuBaseSerifedLeftSerif casualDf top sw] [HSerif.lt sb top SideJut]
 
-		export : define [SmallLambdaShape top bottom] : union : glyph-proc
-			set currentGlyph.gizmo : Italify (-para.slopeAngle)
-			if fCasual : begin
-				include : SmallYShape (top + Descender - bottom) Descender nothing true
-				include : Translate 0 (bottom - Descender)
-			: else : include : SmallYShape top bottom
-			set currentGlyph.gizmo : Italify (+para.slopeAngle)
-			include : Translate 0 (-[mix bottom top 0.5])
-			include : Scale (+1) (-1)
-			include : Translate 0 (+[mix bottom top 0.5])
+		export : define [SmallLambdaShape top bottom] : begin
+			local bodyShape : union : glyph-proc
+				set currentGlyph.gizmo : Italify (-para.slopeAngle)
+				if fCasual : begin
+					include : SmallYShape (top + Descender - bottom) Descender nothing true true
+					include : Translate 0 (bottom - Descender)
+				: else : include : SmallYShape top bottom nothing false true
+				set currentGlyph.gizmo : Italify (+para.slopeAngle)
+				include : Translate 0 (-[mix bottom top 0.5])
+				include : Scale (+1) (-1)
+				include : Translate 0 (+[mix bottom top 0.5])
+			local serifShape : LambdaLegSerifs top slabKind fCasual false : if fCasual [new-glyph bodyShape] nothing
+			return : union bodyShape serifShape : glyph-proc
+				if (doSlabBottom && (!fCasual || bottomShape == BS-LOOP)) : begin
+					local right : RightHalf TS-NONE SHRINK-NONE
+					include : right.baseSerif top bottom true
 
-		export : define [SmallLambdaTailedShape top bottom] : union : glyph-proc
-			set currentGlyph.gizmo : Italify (-para.slopeAngle)
-			include : SmallYHookRightShape top bottom
-			set currentGlyph.gizmo : Italify (+para.slopeAngle)
-			include : Translate 0 (-[mix bottom top 0.5])
-			include : Scale (+1) (-1)
-			include : Translate 0 (+[mix bottom top 0.5])
+		export : define [SmallLambdaTailedShape top bottom] : begin
+			local bodyShape : union : glyph-proc
+				set currentGlyph.gizmo : Italify (-para.slopeAngle)
+				include : SmallYHookRightShape top bottom nothing true
+				set currentGlyph.gizmo : Italify (+para.slopeAngle)
+				include : Translate 0 (-[mix bottom top 0.5])
+				include : Scale (+1) (-1)
+				include : Translate 0 (+[mix bottom top 0.5])
+			return : union bodyShape [LambdaLegSerifs top slabKind fCasual true] : glyph-proc
+				if doSlabBottom : begin
+					local useHookUnslab : !straightBar && !bottomShape
+					local hookShape : NonCursiveYShapeT straightBar bottomShape {doSlabTop false doSlabMotion doSlabTopRightMotion doSlabTopLeft} l r sb sw fCasual
+					local right : if useHookUnslab [hookShape.RightHalf TS-HOOK-RIGHT SHRINK-NONE] [RightHalf TS-HOOK-RIGHT SHRINK-NONE]
+					include : right.baseSerif top bottom true
 
 	define [FlipAsLambda top bot shape] : union : glyph-proc
 		include shape
@@ -395,7 +472,17 @@ glyph-block Letter-Latin-Lower-Y : begin
 		include : Translate 0 (+midY)
 		include : Regizmo
 
-	define [SquareTopYShape slabKind bottomShape top bot] : glyph-proc
+	define [SquareTopYBaseX top bot] : begin
+		local df : DivFrame 1
+		local yVertex : if (bot < 0) 0 : mix bot top 0.4
+		local dySlash : yVertex + [VSquareTopYJoin (top - yVertex)] - bot
+		local xPathBot : df.leftSB + [HSwToV Stroke]
+		for [local n 0] (n < 5) [inc n] : begin
+			local dxSlash : df.rightSB - xPathBot
+			set xPathBot : df.leftSB + Stroke * [Math.hypot dxSlash dySlash] / dySlash
+		return : mix df.leftSB xPathBot 0.5
+
+	define [SquareTopYShape slabKind bottomShape top bot omitSerifs] : glyph-proc
 		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
 		local yVertex : if (bot < 0) 0 : mix bot top 0.4
 		local yHook : bot + HalfStroke
@@ -468,10 +555,18 @@ glyph-block Letter-Latin-Lower-Y : begin
 							corner (df.width + 2 * Stroke) yJoinG
 							corner (df.width + 2 * Stroke) ySlashEnd
 							corner xSlashEnd ySlashEnd
-				if doSlabBottom : include : HSerif.mb [mix df.leftSB xPathBot 0.5] bot MidJutCenter
-		if doSlabTop : include : VSerifs df false top
-		if doSlabMotion : include : VMotionSerifs df false top
-		if doSlabTopRightMotion : include : let [sf : SerifFrame.fromDf [DivFrame 1] top 0] sf.rt.inner
+				if (doSlabBottom && !omitSerifs) : include : HSerif.mb [mix df.leftSB xPathBot 0.5] bot MidJutCenter
+		if (doSlabTop && !omitSerifs) : include : VSerifs df false top
+		if (doSlabMotion && !omitSerifs) : include : VMotionSerifs df false top
+		if (doSlabTopRightMotion && !omitSerifs) : include : let [sf : SerifFrame.fromDf [DivFrame 1] top 0] sf.rt.inner
+
+	define [SquareBottomLambdaShape slabKind bottomShape] : begin
+		local {doSlabTop doSlabBottom} slabKind
+		return : union
+			FlipAsLambda Ascender 0 : SquareTopYShape slabKind bottomShape Ascender 0 true
+			LambdaLegSerifs Ascender slabKind
+			glyph-proc
+				if (doSlabBottom && !bottomShape) : include : HSerif.mt [SquareTopYBaseX Ascender 0] Ascender MidJutCenter
 
 	define NonCursiveYConfig : SuffixCfg.weave
 		object # body
@@ -548,13 +643,11 @@ glyph-block Letter-Latin-Lower-Y : begin
 		if fSquareTop : begin
 			create-glyph "grek/lambda.\(suffix)" : glyph-proc
 				include : MarkSet.b
-				include : FlipAsLambda Ascender 0 : SquareTopYShape slabKind bottomShape Ascender 0
+				include : SquareBottomLambdaShape slabKind bottomShape
 
 			create-glyph "latn/lambdaStroke.\(suffix)" : glyph-proc
 				include : MarkSet.b
-				include : union
-					FlatSlashShape [mix SB RightSB 0.45] [mix 0 Ascender 0.8] (OverlayStroke / 2)
-					FlipAsLambda Ascender 0 : SquareTopYShape slabKind bottomShape Ascender 0
+				include : LambdaStroke [SquareBottomLambdaShape slabKind bottomShape] (bottomShape == BS-LOOP)
 
 		if (!fSquareTop) : begin
 			create-glyph "grek/lambda.\(suffix)" : glyph-proc
@@ -567,15 +660,186 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 			create-glyph "latn/lambdaStroke.\(suffix)" : glyph-proc
 				include : MarkSet.b
-				include : union
-					FlatSlashShape [mix SB RightSB 0.45] [mix 0 Ascender 0.8] (OverlayStroke / 2)
-					Shapes.SmallLambdaShape Ascender 0
+				include : LambdaStroke [Shapes.SmallLambdaShape Ascender 0] (bottomShape == BS-LOOP)
 
 			create-glyph "latn/lambdaStrokeTailed.\(suffix)" : glyph-proc
 				include : MarkSet.b
-				include : union
-					FlatSlashShape [mix SB RightSB 0.45] [mix 0 Ascender 0.8] (OverlayStroke / 2)
-					Shapes.SmallLambdaTailedShape Ascender 0
+				include : LambdaStroke [Shapes.SmallLambdaTailedShape Ascender 0] (bottomShape == BS-LOOP)
+
+	define [TouchingYRaisedJoin top bottom] : begin
+		local baseJoin : bottom - Descender
+		local height : top - baseJoin
+		return : baseJoin + [Math.min (0.65 * height) : Math.max (0.25 * height) (1.5 * Stroke)]
+
+	define [TouchingYRightJoin shape y] : begin
+		local hits : ShapeHorizontalHits shape y
+		if (hits.length < 2) : throw : new Error "Cannot measure touching y right stroke at \(y)"
+		return : Math.min (hits.(hits.length - 2) + 1) [mix hits.(hits.length - 2) hits.(hits.length - 1) 0.5]
+
+	define [TouchingYHalfWidth top bottom] : begin
+		local df : DivFrame 1
+		local baseJoin : bottom - Descender
+		return : Math.min ((df.rightSB - df.leftSB) / 2 - TINY) : HSwToV : [AdviceStroke 3] * [DiagCor (top - baseJoin) (df.middle - df.leftSB)]
+
+	define [TouchingYEnd top bottom hw] : begin
+		local df : DivFrame 1
+		local t : (top - bottom + Descender) / (top - bottom)
+		return : df.rightSB - hw + (df.middle - 1 - (df.rightSB - hw)) / t
+
+	define [TouchingYShape top bottom curly bend slabKind _joinY hookRight loop omitSerifs] : glyph-proc
+		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
+		local df : DivFrame 1
+		local left df.leftSB
+		local right df.rightSB
+		local mid df.middle
+		local baseJoin : bottom - Descender
+		local joinY : fallback _joinY baseJoin
+		local hw : TouchingYHalfWidth top bottom
+		local end : TouchingYEnd top bottom hw
+		local q : (top - joinY) / (top - bottom)
+		local join : right - hw + (end - (right - hw)) * q + 2
+		local useDefaultRight : curly || bend || loop || hookRight
+		local defaultShape : NonCursiveYShapeT (!curly) [if loop BS-LOOP : if bend BS-TURN BS-STRAIGHT] slabKind
+		local defaultRight : glyph-proc
+			if hookRight : begin
+				local hookShape : if (curly && !bend && doSlabBottom) [NonCursiveYShapeT false BS-STRAIGHT {doSlabTop false doSlabMotion doSlabTopRightMotion}] defaultShape
+				local hook : hookShape.RightHalf TS-HOOK-RIGHT SHRINK-NONE
+				include : hook.ogonekAttach top bottom
+				include : tagged 'rightHalf' : dispiro
+					hook.topKnots top bottom
+					hook.baseKnots top bottom
+				if (doSlabBottom && !omitSerifs) : include : hook.baseSerif top bottom
+			: else : include : defaultShape.SmallYWholeRightHalfShape top bottom omitSerifs
+		if useDefaultRight : begin
+			local rightProbe : new-glyph defaultRight
+			set join : TouchingYRightJoin rightProbe (joinY + TINY)
+		local leftArm : spiro-outline
+			corner left top
+			corner (left + hw) top
+			if curly {[bezControls 0.1 0.3 0.65 0.9 12]} {}
+			corner join joinY
+			corner (join - hw) joinY
+			if curly {[bezControls 0.35 0.1 0.9 0.7 12]} {}
+			corner left top
+		local rightArm : spiro-outline
+			corner right top
+			corner (end + hw) bottom
+			corner end bottom
+			corner (right - hw) top
+		include : tagged 'leftHalf' leftArm
+		if useDefaultRight
+		: then : include defaultRight
+		: else : include : tagged 'rightHalf' rightArm
+		if (!useDefaultRight) : begin
+			set-base-anchor 'trailing' (join + hw / 2) joinY
+			OgonekTrY.set currentGlyph
+		if (doSlabTop && !omitSerifs) : begin
+			local sf : SerifFrame.fromDf df top bottom
+			include : VExtendedLtFull sf
+			if (!hookRight) : include : VExtendedRtFull sf
+		if (doSlabMotion && !omitSerifs) : include : VMotionSerifs df false top
+		if (doSlabTopRightMotion && !hookRight && !omitSerifs) : include : if (_joinY !== nothing)
+			intersection [MaskRight : Math.min (right - hw) (left + hw + [HSwToV : AdviceStroke 8])] : VTopRightMotionSerifs df false top
+			VTopRightMotionSerifs df false top
+		if ((doSlabTop || doSlabMotion) && !omitSerifs) : include : HBar.t left (left + hw) top Stroke
+		if (doSlabBottom && !useDefaultRight && !omitSerifs) : include : HSerif.mb (end + hw / 2) bottom MidJutSide
+
+	define [TouchingLambdaShape curly bend slabKind] : begin
+		local top : Ascender + Descender
+		local bottom Descender
+		local hw : TouchingYHalfWidth top bottom
+		local {doSlabTop doSlabBottom doSlabMotion} slabKind
+		return : union
+			FlipAsLambda Ascender 0 : with-transform [ApparentTranslate 0 (-Descender)]
+				TouchingYShape top bottom curly bend slabKind nothing false false true
+			LambdaLegSerifs Ascender slabKind
+			glyph-proc
+				if (doSlabTop || doSlabMotion) : include : HBar.b SB (SB + hw) 0 Stroke
+				if doSlabBottom : begin
+					if (curly || bend) : begin
+						local shape : NonCursiveYShapeT (!curly) [if bend BS-TURN BS-STRAIGHT] slabKind
+						local right : shape.RightHalf TS-NONE SHRINK-NONE
+						include : right.baseSerif top bottom true
+					: else : include : HSerif.mt ([TouchingYEnd top bottom hw] + hw / 2) Ascender MidJutSide
+
+	define TouchingYConfig : SuffixCfg.weave
+		object
+			straightTouching false
+			curlyTouching true
+		object
+			'' false
+			bend true
+		object
+			serifless SLAB-NONE
+			motionSerifed SLAB-MOTION
+			serifed SLAB-ALL
+			topRightMotionSerifed SLAB-TOP-RIGHT-MOTION
+			bilateralMotionSerifed SLAB-BILATERAL-MOTION
+
+	foreach {suffix {curly bend slabKind}} [Object.entries TouchingYConfig] : do
+		local loopSuffix : suffix.replace 'Touching' 'TouchingLoop'
+		create-glyph "y.\(suffix)" : glyph-proc
+			include : MarkSet.p
+			set-base-anchor 'overlay' Middle 0
+			set-base-anchor 'strike' Middle (XH / 2)
+			include : TouchingYShape XH Descender curly bend slabKind
+
+		create-glyph "yBelowdot/base.\(suffix)" : glyph-proc
+			include [refer-glyph "y.\(suffix)"] AS_BASE ALSO_METRICS
+			local attX : Math.max [mix Width RightSB 2] (Middle + [HSwToV HalfStroke])
+			local horn : Horn attX belowMarkTop 0 0 (+2.0) (-1.0)
+			local [object radius startX] : horn.dim
+			local r : mix radius DotRadius 0.5
+			include : LeaningAnchor.Below.At (startX - r)
+			include : ExtendBelowBaseAnchors belowMarkStack
+			set-base-anchor 'bottomRight' attX 0
+			DependentSelector.set currentGlyph 'nonCursive'
+
+		create-glyph "yShortLeg.\(suffix)" : glyph-proc
+			include : MarkSet.p
+			set-base-anchor 'overlay' Middle 0
+			set-base-anchor 'strike' Middle (XH / 2)
+			include : difference [TouchingYShape XH Descender curly bend slabKind] [YShortRightMask XH]
+			eject-contour 'serifRT'
+
+		create-glyph "yLowBar.\(suffix)" : glyph-proc
+			include : MarkSet.p
+			set-base-anchor 'overlay' Middle 0
+			set-base-anchor 'strike' Middle (XH / 2)
+			include : TouchingYShape XH Descender curly bend slabKind [TouchingYRaisedJoin XH Descender]
+			include : HOverlayBar (Middle - LongJut * 0.75) (Middle + LongJut * 0.75) 0
+
+		create-glyph "yCap.\(suffix)" : glyph-proc
+			include : MarkSet.capital
+			set-base-anchor 'overlay' Middle (0 - Descender)
+			set-base-anchor 'strike' Middle (XH / 2 - Descender)
+			include : TouchingYShape CAP 0 curly bend slabKind
+
+		create-glyph "yHookRight.\(suffix)" : glyph-proc
+			include : MarkSet.p
+			set-base-anchor 'overlay' Middle 0
+			set-base-anchor 'strike' Middle (XH / 2)
+			include : TouchingYShape XH Descender curly bend slabKind nothing true
+
+		create-glyph "y.\(loopSuffix)" : glyph-proc
+			include : MarkSet.p
+			set-base-anchor 'overlay' Middle 0
+			set-base-anchor 'strike' Middle (XH / 2)
+			include : TouchingYShape XH Descender curly bend slabKind [TouchingYRaisedJoin XH Descender] false true
+
+		create-glyph "yCap.\(loopSuffix)" : glyph-proc
+			include : MarkSet.capital
+			set-base-anchor 'overlay' Middle (0 - Descender)
+			set-base-anchor 'strike' Middle (XH / 2 - Descender)
+			include : TouchingYShape CAP 0 curly bend slabKind [TouchingYRaisedJoin CAP 0] false true
+
+		create-glyph "grek/lambda.\(suffix)" : glyph-proc
+			include : MarkSet.b
+			include : TouchingLambdaShape curly bend slabKind
+
+		create-glyph "latn/lambdaStroke.\(suffix)" : glyph-proc
+			include : MarkSet.b
+			include : LambdaStroke : TouchingLambdaShape curly bend slabKind
 
 	define UeSquareConfig : object
 		squareTopSerifless SLAB-NONE
@@ -680,9 +944,9 @@ glyph-block Letter-Latin-Lower-Y : begin
 			local overlap : HSwToV : 0.05 * Stroke
 			include : with-transform [ApparentTranslate overlap 0] : glyph-proc
 				if doSlabTop : begin
-					include sf.lb.outer
+					include : if doSlabMotion [LambdaLeftMotionSerif sf] sf.lb.outer
 					if (!doSlabMotion) : include sf.rb.inner
-				if ((!doSlabTop) && doSlabMotion) : include sf.lb.outer
+				if ((!doSlabTop) && doSlabMotion) : include : LambdaLeftMotionSerif sf
 				if ((!doSlabTop) && doSlabTopRightMotion) : include sf.rb.inner
 
 	define CursiveYConfig : SuffixCfg.weave
@@ -758,24 +1022,20 @@ glyph-block Letter-Latin-Lower-Y : begin
 				space -- {[if hookEnd (SB + [HSwToV Stroke]) 0] Width}
 
 		do
+			define CursiveLambdaShape : union
+				FlipAsLambda Ascender 0 : glyph-proc
+					include : union
+						CursiveYShape.Arc Ascender (Ascender - XH) fFlatHump
+						hookShape Ascender 0 (Ascender - XH)
+				CursiveYShape.LambdaSerifs slabKind
+
 			create-glyph "grek/lambda.\(suffix)" : glyph-proc
 				include : MarkSet.b
-				include : union
-					FlipAsLambda Ascender 0 : glyph-proc
-						include : union
-							CursiveYShape.Arc Ascender (Ascender - XH) fFlatHump
-							hookShape Ascender 0 (Ascender - XH)
-					CursiveYShape.LambdaSerifs slabKind
+				include CursiveLambdaShape
 
 			create-glyph "latn/lambdaStroke.\(suffix)" : glyph-proc
 				include : MarkSet.b
-				include : union
-					FlatSlashShape (RightSB - [HSwToV HalfStroke]) [mix 0 Ascender 0.8] (OverlayStroke / 2)
-					FlipAsLambda Ascender 0 : glyph-proc
-						include : union
-							CursiveYShape.Arc Ascender (Ascender - XH) fFlatHump
-							hookShape Ascender 0 (Ascender - XH)
-					CursiveYShape.LambdaSerifs slabKind
+				include : LambdaStroke CursiveLambdaShape
 
 	create-glyph 'grek/lambda.squareBottomSerifless' : glyph-proc
 		include : MarkSet.b
@@ -783,9 +1043,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 	create-glyph 'latn/lambdaStroke.squareBottomSerifless' : glyph-proc
 		include : MarkSet.b
-		include : union
-			FlatSlashShape [mix SB RightSB 0.45] [mix 0 Ascender 0.8] (OverlayStroke / 2)
-			FlipAsLambda Ascender 0 : SquareTopYShape SLAB-NONE BS-TURN Ascender 0
+		include : LambdaStroke : SquareBottomLambdaShape SLAB-NONE BS-TURN
 
 	select-variant 'y' 'y'
 	link-reduced-variant 'y/sansSerif' 'y' MathSansSerif

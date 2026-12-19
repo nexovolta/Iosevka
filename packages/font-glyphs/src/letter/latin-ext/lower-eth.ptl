@@ -63,13 +63,13 @@ glyph-block Letter-Latin-Lower-Eth : begin
 				set span candidate
 		return : (span.0 + span.1) / 2
 
-	define [EthCrossbarFit glyph segments ascender width thickness fraction] : begin
+	define [EthCrossbarFit glyph segments ascender width thickness fraction nearX centered maxStemWidth] : begin
 		local gap : Math.max 1 (width * 0.01)
 		local extension : width * 0.19
 		local minimumExtension : width * 0.035
 		local step : Math.max 2 (thickness * 0.08)
 		local y : ascender * fraction
-		local x : EthCrossbarStemAt segments y null
+		local x : EthCrossbarStemAt segments y nearX
 		if (x === null) : return null
 		local below : EthCrossbarStemAt segments (y - step) x
 		local above : EthCrossbarStemAt segments (y + step) x
@@ -100,8 +100,10 @@ glyph-block Letter-Latin-Lower-Eth : begin
 			set rightStem : Math.max rightStem spans.(index).1
 			if (index > 0) : set leftLimit : Math.max leftLimit (spans.(index - 1).1 + gap)
 			if (index + 1 < spans.length) : set rightLimit : Math.min rightLimit (spans.(index + 1).0 - gap)
-		local left : Math.max leftLimit (leftStem - extension)
-		local right : Math.min rightLimit (rightStem + extension)
+		if (maxStemWidth && rightStem - leftStem > maxStemWidth) : return null
+		local symmetricExtension : Math.min extension (leftStem - leftLimit) (rightLimit - rightStem)
+		local left : if centered (leftStem - symmetricExtension) [Math.max leftLimit (leftStem - extension)]
+		local right : if centered (rightStem + symmetricExtension) [Math.min rightLimit (rightStem + extension)]
 		if (leftStem - left < minimumExtension || right - rightStem < minimumExtension) : return null
 		local corners {}
 		foreach {along across} [items-of {{left (-0.5)} {right (-0.5)} {right 0.5} {left 0.5}}] : begin
@@ -110,10 +112,12 @@ glyph-block Letter-Latin-Lower-Eth : begin
 				y : y + normal.y * along + tangent.y * thickness * across
 		return corners
 
-	define [EthCrossbar glyph ascender width thickness] : begin
+	glyph-block-export EthCrossbar
+	define [EthCrossbar glyph ascender width thickness _nearX centered maxStemWidth] : begin
 		local segments : EthCrossbarSegments glyph
-		foreach fraction [items-of {0.76 0.72 0.8 0.68 0.84 0.64 0.88 0.92}] : begin
-			local corners : EthCrossbarFit glyph segments ascender width thickness fraction
+		local fractions : if centered {0.76 0.72 0.8 0.68 0.84 0.64 0.88 0.92 0.6 0.56 0.52 0.48 0.44 0.4} {0.76 0.72 0.8 0.68 0.84 0.64 0.88 0.92}
+		foreach fraction [items-of fractions] : begin
+			local corners : EthCrossbarFit glyph segments ascender width thickness fraction [fallback _nearX null] centered maxStemWidth
 			if corners : return corners
 		throw : new Error "Cannot place an isolated eth crossbar on \(glyph.identifier)"
 
