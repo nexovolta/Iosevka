@@ -14,7 +14,7 @@ glyph-block Letter-Latin-W : begin
 	glyph-block-import Letter-Shared-Shapes : SerifFrame VerticalHook
 	glyph-block-import Letter-Latin-Lower-M : EarlessRoundedDoubleArchSmallMShape EarlessRoundedSingleArchSmallMShape
 	glyph-block-import Letter-Latin-Upper-M : MShape
-	glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig
+	glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig TouchingYShape TouchingYConfig ShapeHorizontalHits
 	glyph-block-import Letter-Latin-Lower-H : HDigraphBody HDigraphConfig BakedHDigraphSuffix
 
 	glyph-block-export FORM-CURLY FORM-STRAIGHT FORM-VERTICAL FORM-CURSIVE
@@ -460,7 +460,7 @@ glyph-block Letter-Latin-W : begin
 			yDepth -- (-TailY)
 			sw -- dim.strokeOuter
 
-	define [VYShape df top straightBar bottomShape slabKind fCasual] : glyph-proc
+	define [VYShape df top straightBar bottomShape slabKind fCasual touching] : glyph-proc
 		# Y -> W configs
 		local wBodyType : if straightBar FORM-STRAIGHT FORM-CURLY
 		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion doSlabTopLeft} slabKind
@@ -493,7 +493,9 @@ glyph-block Letter-Latin-W : begin
 				casualY.CasualRightMask top Descender
 			include : WCasualSerifs df top wSlabType rightDf sw
 			return nothing
-		include : YShape.SmallYShape top Descender df.mvs
+		if touching
+		: then : include : TouchingYShape top Descender touching.curly touching.bend {false doSlabBottom false false} nothing false false false l r (l + df.leftSB) df.mvs
+		: else : include : YShape.SmallYShape top Descender df.mvs
 
 		eject-contour 'leftHalf'
 
@@ -502,6 +504,22 @@ glyph-block Letter-Latin-W : begin
 			intersection [MaskBelow : top / 2] [MaskAbove : Descender + df.mvs] : YShapeRight.splitMask top Descender
 
 		eject-contour 'strokeUp2'
+		if (touching && doSlabTop) : include : HBar.t (df.rightSB - [HSwToV : 0.25 * df.mvs]) (df.rightSB + [HSwToV : 0.25 * df.mvs]) top Stroke
+		if (touching && doSlabTopRightMotion && !doSlabTop) : begin
+			eject-contour 'serifRT'
+			local middle : new-glyph : glyph-proc
+				include : WShapeImpl df top wBodyType wSlabType MIDH-TOP
+				eject-contour 'strokeUp2'
+				eject-contour 'serifRT'
+			local serifLimit df.middle
+			foreach k {0.01 0.25 0.5 0.75 1} : begin
+				local hits : ShapeHorizontalHits middle (top - k * Stroke)
+				if (hits.length < 2) : throw : new Error "Cannot measure touching VY middle stroke"
+				set serifLimit : Math.max serifLimit hits.(hits.length - 1)
+			set serifLimit : Math.min (df.rightSB - TINY) (serifLimit + [HSwToV : 0.1 * df.mvs])
+			include : intersection [MaskRight serifLimit] : glyph-proc
+				include : WSerifs df top wBodyType wSlabType dim
+				eject-contour 'serifLT'
 
 	define [WVertSides df top bodyType slabType midHClass] : glyph-proc
 		local wMidHeight : WMidHeight df top bodyType midHClass
@@ -899,6 +917,17 @@ glyph-block Letter-Latin-W : begin
 				local df : include : DivFrame adwsLower 3
 				include : df.markSet.p
 				include : VYShape df XH straightBar bottomShape slabKind fCasual
+
+	foreach {suffix {curly bend slabKind}} [Object.entries TouchingYConfig] : do
+		create-glyph "VY.\(suffix)" : glyph-proc
+			local df : include : DivFrame adwsLower 3
+			include : df.markSet.p
+			include : VYShape df CAP (!curly) 0 slabKind false : object curly bend
+
+		create-glyph "vy.\(suffix)" : glyph-proc
+			local df : include : DivFrame adwsLower 3
+			include : df.markSet.p
+			include : VYShape df XH (!curly) 0 slabKind false : object curly bend
 
 	select-variant 'VY' 0xA760 (follow -- 'y/nonCursive')
 	select-variant 'vy' 0xA761 (follow -- 'y/nonCursive')

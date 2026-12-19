@@ -44,6 +44,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 		MaskAbove : YShortRightCut top
 		MaskRight Middle
 
+	glyph-block-export ShapeHorizontalHits
 	define [ShapeHorizontalHits shape y] : begin
 		local hits {}
 		foreach contour [items-of : shape.geometry.toBezArcs] : foreach arc [items-of contour] : begin
@@ -676,30 +677,36 @@ glyph-block Letter-Latin-Lower-Y : begin
 		if (hits.length < 2) : throw : new Error "Cannot measure touching y right stroke at \(y)"
 		return : Math.min (hits.(hits.length - 2) + 1) [mix hits.(hits.length - 2) hits.(hits.length - 1) 0.5]
 
-	define [TouchingYHalfWidth top bottom] : begin
-		local df : DivFrame 1
+	glyph-block-export TouchingYShape TouchingYConfig
+	define [TouchingYHalfWidth top bottom _df _sw] : begin
+		local df : fallback _df : DivFrame 1
+		local sw : fallback _sw Stroke
 		local baseJoin : bottom - Descender
-		return : Math.min ((df.rightSB - df.leftSB) / 2 - TINY) : HSwToV : [AdviceStroke 3] * [DiagCor (top - baseJoin) (df.middle - df.leftSB)]
+		return : Math.min ((df.rightSB - df.leftSB) / 2 - TINY) : HSwToV : [AdviceStroke 3] * (sw / Stroke) * [DiagCor (top - baseJoin) (df.middle - df.leftSB)]
 
-	define [TouchingYEnd top bottom hw] : begin
-		local df : DivFrame 1
+	define [TouchingYEnd top bottom hw _df] : begin
+		local df : fallback _df : DivFrame 1
 		local t : (top - bottom + Descender) / (top - bottom)
 		return : df.rightSB - hw + (df.middle - 1 - (df.rightSB - hw)) / t
 
-	define [TouchingYShape top bottom curly bend slabKind _joinY hookRight loop omitSerifs] : glyph-proc
+	define [TouchingYShape top bottom curly bend slabKind _joinY hookRight loop omitSerifs _l _r _sb _sw _joinOverlap] : glyph-proc
 		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
-		local df : DivFrame 1
+		local l : fallback _l 0
+		local r : fallback _r Width
+		local sb : fallback _sb SB
+		local sw : fallback _sw Stroke
+		local df : if (_r === nothing) [DivFrame 1] : object [leftSB sb] [rightSB (r + l - sb)] [middle : mix l r 0.5] [width r] [mvs sw] [adws 1] [hPack 2]
 		local left df.leftSB
 		local right df.rightSB
 		local mid df.middle
 		local baseJoin : bottom - Descender
 		local joinY : fallback _joinY baseJoin
-		local hw : TouchingYHalfWidth top bottom
-		local end : TouchingYEnd top bottom hw
+		local hw : TouchingYHalfWidth top bottom df sw
+		local end : TouchingYEnd top bottom hw df
 		local q : (top - joinY) / (top - bottom)
 		local join : right - hw + (end - (right - hw)) * q + 2
 		local useDefaultRight : curly || bend || loop || hookRight
-		local defaultShape : NonCursiveYShapeT (!curly) [if loop BS-LOOP : if bend BS-TURN BS-STRAIGHT] slabKind
+		local defaultShape : NonCursiveYShapeT (!curly) [if loop BS-LOOP : if bend BS-TURN BS-STRAIGHT] slabKind l r sb sw
 		local defaultRight : glyph-proc
 			if hookRight : begin
 				local hookShape : if (curly && !bend && doSlabBottom) [NonCursiveYShapeT false BS-STRAIGHT {doSlabTop false doSlabMotion doSlabTopRightMotion}] defaultShape
@@ -717,7 +724,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 			corner left top
 			corner (left + hw) top
 			if curly {[bezControls 0.1 0.3 0.65 0.9 12]} {}
-			corner join joinY
+			corner (join + [fallback _joinOverlap 0]) joinY
 			corner (join - hw) joinY
 			if curly {[bezControls 0.35 0.1 0.9 0.7 12]} {}
 			corner left top

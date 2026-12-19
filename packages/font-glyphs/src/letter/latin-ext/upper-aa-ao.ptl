@@ -214,7 +214,7 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 				include : CenterDigraphInFrame df
 
 	do 'AY'
-		glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig
+		glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig TouchingYShape TouchingYConfig
 
 		define dfAY : DivFrame para.advanceScaleM 3.5
 		define {subDfAY shiftAY0} : SubDfAndShift 1 dfAY
@@ -230,6 +230,17 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 					include : with-transform [ApparentTranslate shiftAY 0] : glyph-proc
 						include : YShape.SmallYWholeRightHalfShape CAP Descender
 						include : YSerifs.SmallYRightTopSerifs CAP Descender
+
+		foreach {suffix {curly bend slabKind}} [Object.entries TouchingYConfig] : do
+			local {doSlabTop doSlabBottom doSlabTopRightMotion} slabKind
+			local ySlabKind {false doSlabBottom false false}
+			local ySerifSlabKind {doSlabTop false false doSlabTopRightMotion}
+			create-glyph "AY/Y.\(suffix)" : glyph-proc
+				local YSerifs : NonCursiveYShapeT (!curly) 0 ySerifSlabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs
+				include : with-transform [ApparentTranslate shiftAY 0] : glyph-proc
+					include : TouchingYShape CAP Descender curly bend ySlabKind nothing false false false 0 subDfAY.width subDfAY.leftSB dfAY.mvs
+					eject-contour 'leftHalf'
+					include : YSerifs.SmallYRightTopSerifs CAP Descender
 
 		select-variant 'AY/Y' (follow -- 'y/nonCursive')
 		derive-multi-part-glyphs-baked 'AY' 0xA73C {'AV/A' 'AY/Y'}
