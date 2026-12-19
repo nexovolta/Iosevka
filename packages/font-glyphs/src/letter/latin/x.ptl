@@ -501,6 +501,13 @@ glyph-block Letter-Latin-X : begin
 			RoundedChanceryTop sf
 			tagged 'serifRB' : RoundedChancerySlab sf false
 
+	define [TouchingMotionJoin df top bot serifShape _sw] : glyph-proc
+		if (serifShape === XSerifs.UnilateralMotion || serifShape === XSerifs.BilateralMotion || serifShape === XSerifs.BilateralTopMotion || serifShape === XSerifs.GrekLowerChi) : begin
+			local box : df.bodyBox top bot
+			local sf : SerifFrame.fromDf df top bot
+			local hw : StraightTouchingXHw box.xMid box.r [fallback _sw Stroke] box
+			include : HBar.t box.l (box.l + hw) top sf.swSerif
+
 	define [XLongLeftSerifs serifShape df top botLong] : glyph-proc
 		if serifShape : begin
 			local sf : SerifFrame.fromDf df top 0
@@ -625,6 +632,7 @@ glyph-block Letter-Latin-X : begin
 			if serifShape : begin
 				local sf : SerifFrame.fromDf df top bot
 				include : serifShape sf
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df top bot serifShape _sw
 
 		create-glyph "X.\(suffix)" : glyph-proc
 			include : MarkSet.(mkCap)
@@ -639,6 +647,7 @@ glyph-block Letter-Latin-X : begin
 				local lf : XLetterForm [df.bodyBox top 0] stroke1 stroke2 turn tension _sw
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox top botLong] : lf.longLeftLeg fMaskBase botLong
 				include : XLongLeftSerifs serifShape df top botLong
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df top 0 serifShape _sw
 
 			create-glyph "xLongLeftLeg.\(suffix)" : glyph-proc
 				local df : include : DivFrame 1 2
@@ -659,6 +668,7 @@ glyph-block Letter-Latin-X : begin
 				local lf : XLetterForm [df.bodyBox XH 0] stroke1 stroke2 0.1 0.20
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH 0] : lf.lowRightRing fMaskBase
 				include : XLowRightRingSerifs serifShape df XH 0
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df XH 0 serifShape Stroke
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH 0] : lf.ringTail fMaskBase
 
 			create-glyph "xLongLeftLegLowRightRing.\(suffix)" : glyph-proc
@@ -667,6 +677,7 @@ glyph-block Letter-Latin-X : begin
 				local lf : XLetterForm [df.bodyBox XH 0] stroke1 stroke2 0.1 0.20
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH Descender] : lf.longLeftLowRightRing fMaskBase Descender
 				include : XLongLeftLowRightRingSerifs serifShape df XH Descender
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df XH 0 serifShape Stroke
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH Descender] : lf.ringTail fMaskBase
 				include : LeaningAnchor.Below.VBar.l df.leftSB
 
@@ -680,6 +691,7 @@ glyph-block Letter-Latin-X : begin
 			local lf : XLetterForm [df.bodyBox XH bottom] stroke1 stroke2 0.1 0.20
 			include : WithSerifOverflowMask fMaskBase [df.bodyBox XH bottom] : lf.lowRightRing fMaskBase
 			include : XLowRightRingSerifs serifShape df XH bottom
+			if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df XH bottom serifShape Stroke
 			include : WithSerifOverflowMask fMaskBase [df.bodyBox XH bottom] : lf.ringTail fMaskBase
 
 		if bottom : create-glyph "latn/chiPalatalHook.\(suffix)" : match stroke2
