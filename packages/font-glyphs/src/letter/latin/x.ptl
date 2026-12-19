@@ -142,6 +142,7 @@ glyph-block Letter-Latin-X : begin
 	define STROKE-STRAIGHT-TOUCHING 7
 	define STROKE-ROUNDED 8
 	define STROKE-ROUNDED-CHANCERY 9
+	define STROKE-CURLY-TOUCHING 10
 
 	define [RoundedXShape box sw botLong] : glyph-proc
 		local archHeight : (box.t - box.b) * 0.5 + sw * 0.3
@@ -264,6 +265,25 @@ glyph-block Letter-Latin-X : begin
 		include : StraightTouchingXParallelograms mid yMid hw box.l box.r height (botLong - box.b) 0
 		include : ApparentTranslate 0 box.b
 
+	define [CurlyTouchingXArm outerX outerY innerX innerY hw sign] : spiro-outline
+		corner outerX outerY
+		corner (outerX + sign * hw) outerY
+		bezControls 0.1 0.3 0.65 0.9 12
+		corner innerX innerY
+		corner (innerX - sign * hw) innerY
+		bezControls 0.35 0.1 0.9 0.7 12
+		corner outerX outerY
+
+	define [CurlyTouchingXShape box sw botLong] : glyph-proc
+		local mid box.xMid
+		local yMid : mix box.t box.b 0.5
+		local hw : StraightTouchingXHw mid box.r sw box
+		include : union
+			CurlyTouchingXArm box.l box.t (mid + 1) yMid hw 1
+			CurlyTouchingXArm box.l botLong (mid + 1) yMid hw 1
+			CurlyTouchingXArm box.r box.t (mid - 1) yMid hw (-1)
+			CurlyTouchingXArm box.r box.b (mid - 1) yMid hw (-1)
+
 	define [HShapedLongLeftBottom fCurly box sw height mid botRel] : glyph-proc
 		local fineBar : [AdviceStroke 3.5] * (sw / Stroke)
 		local barHalf : [HSwToV : 0.5 * sw] + fineBar
@@ -328,6 +348,7 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-CHANCERY] : XChanceryStrand (-1) fSlab box.l box.b box.r box.t false sw
 				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY]) : HShapedXShape box sw (stroke1 === STROKE-H-SHAPED-CURLY)
 				[Just STROKE-STRAIGHT-TOUCHING] : StraightTouchingXShape box sw
+				[Just STROKE-CURLY-TOUCHING] : CurlyTouchingXShape box sw box.b
 				([Just STROKE-CURSIVE] || [Just STROKE-CURSIVE-FLAT]) : composite-proc
 					XCursiveHalfShape box.t box.b box.xMid box.r
 						swCoEnd -- swCursiveCoEnd
@@ -340,7 +361,7 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-STRAIGHT] : XStrand true fSlab box.l box.t box.r box.b turn 0.4 tension sw
 				[Just STROKE-CURLY] : XStrand false fSlab box.l box.t box.r box.b turn 0.4 tension sw
 				[Just STROKE-CHANCERY] : XChanceryStrand (+1) fSlab box.l box.t box.r box.b false sw
-				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
+				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-CURLY-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
 				[Just STROKE-CURSIVE] : XCursiveHalfShape box.t box.b box.xMid box.r
 					swCoEnd -- swCursiveCoEnd
 					swEnd -- swCursiveEnd
@@ -358,6 +379,7 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-CHANCERY] : XChanceryStrand (-1) fSlab box.l botLong box.r box.t false sw
 				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY]) : HShapedXShapeLongLeft box sw (stroke1 === STROKE-H-SHAPED-CURLY) botLong
 				[Just STROKE-STRAIGHT-TOUCHING] : StraightTouchingXShapeLongLeft box sw botLong
+				[Just STROKE-CURLY-TOUCHING] : CurlyTouchingXShape box sw botLong
 				([Just STROKE-CURSIVE] || [Just STROKE-CURSIVE-FLAT]) : glyph-proc
 					include : intersection [MaskAbove (midy - TINY)] : with-transform [FlipAround box.xMid midy] : XCursiveHalfShape box.t box.b box.xMid box.r
 						swCoEnd -- swCursiveCoEnd
@@ -374,7 +396,7 @@ glyph-block Letter-Latin-X : begin
 					include : HalfXStrand false fSlab box.l box.t box.xMid midy turn 0.4 tension sw
 					include : HalfXStrand false fSlab box.r box.b box.xMid midy turn 0.4 tension sw
 				[Just STROKE-CHANCERY] : XChanceryStrand (+1) fSlab box.l box.t box.r box.b false sw
-				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
+				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-CURLY-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
 				[Just STROKE-CURSIVE] : XCursiveHalfShape box.t box.b box.xMid box.r
 					swCoEnd -- swCursiveCoEnd
 					swEnd -- swCursiveEnd
@@ -393,12 +415,13 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-CHANCERY] : XChanceryStrand (-1) fSlab box.l box.b box.r box.t true sw
 				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY]) : intersection [MaskRight box.xMid] : HShapedXShape box sw (stroke1 === STROKE-H-SHAPED-CURLY)
 				[Just STROKE-STRAIGHT-TOUCHING] : intersection [MaskRight box.xMid] : StraightTouchingXShape box sw
+				[Just STROKE-CURLY-TOUCHING] : intersection [MaskRight box.xMid] : CurlyTouchingXShape box sw box.b
 				__ : glyph-proc
 			include : match stroke2
 				[Just STROKE-STRAIGHT] : HalfXStrand true fSlab box.r box.b box.xMid midy turn 0.4 tension sw
 				[Just STROKE-CURLY] : HalfXStrand false fSlab box.r box.b box.xMid midy turn 0.4 tension sw
 				[Just STROKE-CHANCERY] : XChanceryStrand (+1) fSlab box.l box.t box.r box.b true sw
-				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
+				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-CURLY-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
 				[Just STROKE-CURSIVE] : XCursiveHalfShape box.t box.b box.xMid box.r
 					swCoEnd -- swCursiveCoEnd
 					swEnd -- swCursiveEnd
@@ -420,6 +443,9 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-STRAIGHT-TOUCHING] : difference
 					StraightTouchingXShape box sw
 					intersection [MaskBelow (midy + TINY)] [MaskRight (box.xMid - TINY)]
+				[Just STROKE-CURLY-TOUCHING] : difference
+					CurlyTouchingXShape box sw box.b
+					intersection [MaskBelow (midy + TINY)] [MaskRight (box.xMid - TINY)]
 				([Just STROKE-CURSIVE] || [Just STROKE-CURSIVE-FLAT]) : composite-proc
 					XCursiveHalfShape box.t box.b box.xMid box.r
 						swCoEnd -- swCursiveCoEnd
@@ -432,7 +458,7 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-STRAIGHT] : HalfXStrand true fSlab box.l box.t box.xMid midy turn 0.4 tension sw (-0.001)
 				[Just STROKE-CURLY] : HalfXStrand false fSlab box.l box.t box.xMid midy turn 0.4 tension sw (-0.001)
 				[Just STROKE-CHANCERY] : intersection [MaskAbove (midy - TINY)] : XChanceryStrand (+1) fSlab box.l box.t box.r box.b false sw
-				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
+				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-CURLY-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
 				[Just STROKE-CURSIVE] : intersection [MaskAbove (midy - TINY)] : XCursiveHalfShape box.t box.b box.xMid box.r
 					swCoEnd -- swCursiveCoEnd
 					swEnd -- swCursiveEnd
@@ -453,6 +479,9 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-STRAIGHT-TOUCHING] : difference
 					StraightTouchingXShapeLongLeft box sw botLong
 					intersection [MaskBelow (midy + TINY)] [MaskRight (box.xMid - TINY)]
+				[Just STROKE-CURLY-TOUCHING] : difference
+					CurlyTouchingXShape box sw botLong
+					intersection [MaskBelow (midy + TINY)] [MaskRight (box.xMid - TINY)]
 				([Just STROKE-CURSIVE] || [Just STROKE-CURSIVE-FLAT]) : glyph-proc
 					include : intersection [MaskAbove (midy - TINY)] : with-transform [FlipAround box.xMid midy] : XCursiveHalfShape box.t box.b box.xMid box.r
 						swCoEnd -- swCursiveCoEnd
@@ -465,7 +494,7 @@ glyph-block Letter-Latin-X : begin
 				[Just STROKE-STRAIGHT] : HalfXStrand true fSlab box.l box.t box.xMid midy turn 0.4 tension sw (-0.001)
 				[Just STROKE-CURLY] : HalfXStrand false fSlab box.l box.t box.xMid midy turn 0.4 tension sw (-0.001)
 				[Just STROKE-CHANCERY] : intersection [MaskAbove (midy - TINY)] : XChanceryStrand (+1) fSlab box.l box.t box.r box.b false sw
-				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
+				([Just STROKE-H-SHAPED] || [Just STROKE-H-SHAPED-CURLY] || [Just STROKE-STRAIGHT-TOUCHING] || [Just STROKE-CURLY-TOUCHING] || [Just STROKE-ROUNDED] || [Just STROKE-ROUNDED-CHANCERY]) : no-shape
 				[Just STROKE-CURSIVE] : intersection [MaskAbove (midy - TINY)] : XCursiveHalfShape box.t box.b box.xMid box.r
 					swCoEnd -- swCursiveCoEnd
 					swEnd -- swCursiveEnd
@@ -591,6 +620,7 @@ glyph-block Letter-Latin-X : begin
 				hShaped {STROKE-H-SHAPED STROKE-H-SHAPED}
 				hShapedCurly {STROKE-H-SHAPED-CURLY STROKE-H-SHAPED-CURLY}
 				straightTouching {STROKE-STRAIGHT-TOUCHING STROKE-STRAIGHT-TOUCHING}
+				curlyTouching {STROKE-CURLY-TOUCHING STROKE-CURLY-TOUCHING}
 				rounded {STROKE-ROUNDED STROKE-ROUNDED}
 			object # height
 				'' {0 'capital' 'e'}
@@ -632,7 +662,7 @@ glyph-block Letter-Latin-X : begin
 			if serifShape : begin
 				local sf : SerifFrame.fromDf df top bot
 				include : serifShape sf
-				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df top bot serifShape _sw
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING || stroke1 === STROKE-CURLY-TOUCHING) : include : TouchingMotionJoin df top bot serifShape _sw
 
 		create-glyph "X.\(suffix)" : glyph-proc
 			include : MarkSet.(mkCap)
@@ -647,7 +677,7 @@ glyph-block Letter-Latin-X : begin
 				local lf : XLetterForm [df.bodyBox top 0] stroke1 stroke2 turn tension _sw
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox top botLong] : lf.longLeftLeg fMaskBase botLong
 				include : XLongLeftSerifs serifShape df top botLong
-				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df top 0 serifShape _sw
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING || stroke1 === STROKE-CURLY-TOUCHING) : include : TouchingMotionJoin df top 0 serifShape _sw
 
 			create-glyph "xLongLeftLeg.\(suffix)" : glyph-proc
 				local df : include : DivFrame 1 2
@@ -668,7 +698,7 @@ glyph-block Letter-Latin-X : begin
 				local lf : XLetterForm [df.bodyBox XH 0] stroke1 stroke2 0.1 0.20
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH 0] : lf.lowRightRing fMaskBase
 				include : XLowRightRingSerifs serifShape df XH 0
-				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df XH 0 serifShape Stroke
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING || stroke1 === STROKE-CURLY-TOUCHING) : include : TouchingMotionJoin df XH 0 serifShape Stroke
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH 0] : lf.ringTail fMaskBase
 
 			create-glyph "xLongLeftLegLowRightRing.\(suffix)" : glyph-proc
@@ -677,7 +707,7 @@ glyph-block Letter-Latin-X : begin
 				local lf : XLetterForm [df.bodyBox XH 0] stroke1 stroke2 0.1 0.20
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH Descender] : lf.longLeftLowRightRing fMaskBase Descender
 				include : XLongLeftLowRightRingSerifs serifShape df XH Descender
-				if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df XH 0 serifShape Stroke
+				if (stroke1 === STROKE-STRAIGHT-TOUCHING || stroke1 === STROKE-CURLY-TOUCHING) : include : TouchingMotionJoin df XH 0 serifShape Stroke
 				include : WithSerifOverflowMask fMaskBase [df.bodyBox XH Descender] : lf.ringTail fMaskBase
 				include : LeaningAnchor.Below.VBar.l df.leftSB
 
@@ -691,7 +721,7 @@ glyph-block Letter-Latin-X : begin
 			local lf : XLetterForm [df.bodyBox XH bottom] stroke1 stroke2 0.1 0.20
 			include : WithSerifOverflowMask fMaskBase [df.bodyBox XH bottom] : lf.lowRightRing fMaskBase
 			include : XLowRightRingSerifs serifShape df XH bottom
-			if (stroke1 === STROKE-STRAIGHT-TOUCHING) : include : TouchingMotionJoin df XH bottom serifShape Stroke
+			if (stroke1 === STROKE-STRAIGHT-TOUCHING || stroke1 === STROKE-CURLY-TOUCHING) : include : TouchingMotionJoin df XH bottom serifShape Stroke
 			include : WithSerifOverflowMask fMaskBase [df.bodyBox XH bottom] : lf.ringTail fMaskBase
 
 		if bottom : create-glyph "latn/chiPalatalHook.\(suffix)" : match stroke2
