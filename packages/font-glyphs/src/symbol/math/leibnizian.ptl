@@ -1,0 +1,232 @@
+$$include '../../meta/macros.ptl'
+
+import [mix] from '@iosevka/util'
+import [VS01] from '@iosevka/glyph/relation'
+import [Arcs ShapeConv] from 'typo-geom'
+import [TaperedOffsetCurve BezToContoursSink GEOMETRY_PRECISION] from '@iosevka/geometry/curve-util'
+
+glyph-module
+
+glyph-block Symbol-Math-Leibnizian : begin
+	glyph-block-import CommonShapes
+	glyph-block-import Common-Derivatives
+	glyph-block-import Letter-Latin-Long-S : LongSShape
+
+	local l SB
+	local r RightSB
+	local mid SymbolMid
+	local top : Math.min OperTop (mid + (r - l) * 0.5)
+	local bot : Math.max OperBot (mid - (r - l) * 0.5)
+	local barTop : mid + (r - l) * 0.2
+	local barBot : mid - (r - l) * 0.2
+	local sw : Math.min OperatorStroke [AdviceStrokeInSpace (r - l) 7]
+	local x1 : mix l r 0.33
+	local x2 : mix l r 0.67
+	local ym : mix bot top 0.5
+
+	define [CubicStroke curves stroke] : glyph-proc
+		local inner {}
+		local outer {}
+		foreach curve curves : do
+			inner.push : new TaperedOffsetCurve curve (stroke / 2) (stroke / 2) HVContrast
+			outer.unshift : new Arcs.Reverted : new TaperedOffsetCurve curve (0 - stroke / 2) (0 - stroke / 2) HVContrast
+		local sink : new BezToContoursSink
+		ShapeConv.transferGenericShapeAsBezier [list [inner.concat outer]] sink GEOMETRY_PRECISION
+		currentGlyph.includeContours sink.contours
+
+	define [TopFrame left right leftBot rightBot] : union
+		HBar.m (left - [HSwToV (sw / 2)]) (right + [HSwToV (sw / 2)]) top sw
+		VBar.m left leftBot (top + sw / 2) sw
+		VBar.m right rightBot (top + sw / 2) sw
+
+	create-glyph 'leibnizianEquals' 0x1DB00 : TopFrame l r bot bot
+	create-glyph 'leibnizianEqualsDoubleVerticals' 0x1DB01 : union
+		TopFrame l r bot bot
+		VBar.m x1 bot top sw
+		VBar.m x2 bot top sw
+
+	create-glyph 'leibnizianEqualsSmallS' 0x1DB02 : glyph-proc
+		include : TopFrame l r bot bot
+		local scale : Math.min 0.45 ((r - l - 3 * sw) / (RightSB - SB))
+		include : with-transform [ApparentTranslate 0 (bot + sw)] : with-transform [ScaleAround Middle 0 scale scale] : refer-glyph 's'
+
+	create-glyph 'leibnizianGreater' 0x1DB03 : TopFrame l r bot ym
+	create-glyph 'leibnizianLess' 0x1DB04 : TopFrame l r ym bot
+
+	define [SmallP] : glyph-proc
+		local scale : Math.min 0.43 ((r - l - 3 * sw) / (RightSB - SB))
+		include : with-transform [ApparentTranslate 0 (bot + sw + scale * XH * 0.25)] : with-transform [ScaleAround Middle 0 scale scale] : refer-glyph 'p'
+
+	create-glyph 'leibnizianGreaterSmallP' 0x1DB05 : glyph-proc
+		include : TopFrame l r bot ym
+		include : SmallP
+	create-glyph 'leibnizianLessSmallP' 0x1DB06 : glyph-proc
+		include : TopFrame l r ym bot
+		include : SmallP
+
+	create-glyph 'leibnizianGreaterOrLess' 0x1DB07 : union
+		HBar.m (l - [HSwToV (sw / 2)]) (x2 + [HSwToV (sw / 2)]) top sw
+		VBar.m l bot (top + sw / 2) sw
+		VBar.m x2 (ym + sw) (top + sw / 2) sw
+		HBar.m (x1 - [HSwToV (sw / 2)]) (r + [HSwToV (sw / 2)]) ym sw
+		VBar.m x1 bot (ym + sw / 2) sw
+		VBar.m r [Math.max (bot - (top - bot) * 0.20) (fontMetrics.hhea.descender + sw)] (ym + sw / 2) sw
+
+	create-glyph 'invertedSquareLeftOpenBox' 0x1DB08 : union
+		HBar.m (l - [HSwToV (sw / 2)]) r barBot sw
+		VBar.m l (barBot - sw / 2) (barTop + sw / 2) sw
+		HBar.m (l - [HSwToV (sw / 2)]) Middle barTop sw
+	create-glyph 'invertedSquareRightOpenBox' 0x1DB09 : union
+		HBar.m l (r + [HSwToV (sw / 2)]) barBot sw
+		VBar.m r (barBot - sw / 2) (barTop + sw / 2) sw
+		HBar.m Middle (r + [HSwToV (sw / 2)]) barTop sw
+
+	create-glyph 'twoLineGreater' 0x1DB0A : union
+		HBar.m l r barTop sw
+		HBar.m l Middle barBot sw
+	create-glyph 'twoLineLess' 0x1DB0B : union
+		HBar.m l Middle barTop sw
+		HBar.m l r barBot sw
+
+	define [Commensurability upperHook lowerHook] : glyph-proc
+		local rad : (r - l) * 0.23
+		include : union
+			HBar.m [if upperHook (l + rad) l] (x2 + [HSwToV (sw / 2)]) barTop sw
+			VBar.m x1 (barBot - sw / 2) (barTop + sw / 2) sw
+			HBar.m (x1 - [HSwToV (sw / 2)]) r barBot sw
+			VBar.m x2 (barBot - sw / 2) (barTop + sw / 2) sw
+		if upperHook : include : dispiro
+			widths.center sw
+			g4.down.start l (barTop + rad) [heading Downward]
+			arcvh
+			g4.right.end (l + rad) barTop [heading Rightward]
+		if lowerHook : include : dispiro
+			widths.center sw
+			g4.down.start x2 barBot [heading Downward]
+			arcvh
+			g4.left.end (x2 - rad) (barBot - rad) [heading Leftward]
+
+	create-glyph 'commensurability' 0x1DB0C : Commensurability false false
+	create-glyph 'incommensurability' 0x1DB0D : Commensurability true false
+	create-glyph 'commensurabilityInSquare' 0x1DB0E : Commensurability false true
+	create-glyph 'incommensurabilityInSquare' 0x1DB0F : Commensurability true true
+
+	for-width-kinds WideWidth1 : do
+		local mathWidth : if (FMosaicWide && para.isQuasiProportional) (2 * Width) MosaicWidth
+		create-glyph [MangleName 'cartesianEqualsDescender'] : glyph-proc
+			set-width mathWidth
+			local scaleX : 1 / [Math.pow (2 / MosaicWidthScalar) 0.6]
+			local strokeScale : 1 / [Math.pow (2 / MosaicWidthScalar) 0.3]
+			local left : MosaicWidthScalar * SB * mathWidth / MosaicWidth
+			local right : mathWidth - left
+			local lower : mix SymbolMid OperBot (0.75 * scaleX)
+			local upper : mix SymbolMid OperTop (0.75 * scaleX)
+			define [pt x y] : currentGlyph.gizmo.apply : object
+				x : mix left right x
+				y : mix lower upper y
+			local start : pt 0 0.85
+			local center : pt 0.5 0.5
+			local bottom : pt 0.76 0
+			local outer : pt 1 0.5
+			local crown : pt 0.76 1
+			local end : pt 0.18 (-0.75)
+			local a : new Arcs.Bez3 start [pt 0.20 1.12] [pt 0.36 0.88] center
+			local b : new Arcs.Bez3 center [pt 0.64 0.12] [pt 0.66 0] bottom
+			local c : new Arcs.Bez3 bottom [pt 0.91 0] [pt 1 0.20] outer
+			local d : new Arcs.Bez3 outer [pt 1 0.80] [pt 0.91 1] crown
+			local e : new Arcs.Bez3 crown [pt 0.64 1] [pt 0.58 0.75] center
+			local f : new Arcs.Bez3 center [pt 0.42 0.25] [pt 0.28 (-0.32)] end
+			include : CubicStroke {a b c d e f} (OperatorStroke * scaleX / strokeScale)
+		if [query-glyph [MangleName 'cartesianEquals']]
+			VS01.set [query-glyph [MangleName 'cartesianEquals']] [MangleName 'cartesianEqualsDescender']
+
+	for-width-kinds WideWidth1 : do
+		local width : if FMosaicWide (2 * Width) Width
+		local left SB
+		local right : width - SB
+		local center : width / 2
+		local congruenceWidth : if (FMosaicWide && para.isQuasiProportional) (Width * para.advanceScaleM) width
+		local congruenceRight : congruenceWidth - SB
+		local congruenceCenter : congruenceWidth / 2
+
+		create-glyph [MangleName 'leibnizianCongruence'] [MangleUnicode 0x1DB11] : glyph-proc
+			set-width congruenceWidth
+			define [pt x y] : currentGlyph.gizmo.apply : object
+				x : mix left congruenceRight x
+				y : mix bot top y
+			local p0 : pt 0.30 0.28
+			local p1 : pt 0.08 0.50
+			local p2 : pt 0.30 0.82
+			local p3 : pt 0.50 0.56
+			local p4 : pt 0.88 0.56
+			local p5 : pt 0.50 (-0.1)
+			local p6 : pt 0.66 (-0.04)
+			local p7 : pt 0.70 0.83
+			local a : new Arcs.Bez3 p0 [pt 0.20 0.18] [pt 0.08 0.30] p1
+			local b : new Arcs.Bez3 p1 [pt 0.08 0.78] [pt 0.20 0.82] p2
+			local c : new Arcs.Bez3 p2 [pt 0.39 0.82] [pt 0.45 0.64] p3
+			local d : new Arcs.Bez3 p3 [pt 0.55 0.48] [pt 0.88 0.33] p4
+			local e : new Arcs.Bez3 p4 [pt 0.88 0.75] [pt 0.80 0.83] p7
+			local e2 : new Arcs.Bez3 p7 [pt 0.60 0.83] [pt 0.55 0.66] p3
+			local f : new Arcs.Bez3 p3 [pt 0.40 0.36] [pt 0.35 (-0.1)] p5
+			local g : new Arcs.Bez3 p5 [pt 0.56 (-0.1)] [pt 0.60 (-0.08)] p6
+			local curveStroke : Math.min OperatorStroke [AdviceStrokeInSpace (r - l) 6]
+			include : union
+				CubicStroke {a b c d} curveStroke
+				CubicStroke {e e2 f g} curveStroke
+		create-glyph [MangleName 'leibnizianCongruenceVBar'] [MangleUnicode 0x1DB12] : glyph-proc
+			set-width congruenceWidth
+			include : refer-glyph [MangleName 'leibnizianCongruence']
+			include : VBar.m congruenceCenter [Math.max (bot - (top - bot) * 0.25) (fontMetrics.hhea.descender + sw)] (top + (top - bot) * 0.25) sw
+
+		create-glyph [MangleName 'leibnizianSimilarityTwo'] [MangleUnicode 0x1DB1A] : glyph-proc
+			set-width width
+			define [pt x y] : currentGlyph.gizmo.apply : object
+				x : 0 + x
+				y : 0 + y
+			local amplitude : (r - l) * 0.15
+			local hs : Math.min (OperatorStroke / 2) [AdviceStrokeInSpace (r - l) 12]
+			define [wave x0 x1 sign] : new Arcs.Bez3
+				pt x0 mid
+				pt [mix x0 x1 (1 / 3)] (mid + sign * amplitude * 4 / 3)
+				pt [mix x0 x1 (2 / 3)] (mid + sign * amplitude * 4 / 3)
+				pt x1 mid
+			local a : wave left [mix left right 0.25] 1
+			local b : wave [mix left right 0.25] center (-1)
+			local c : wave center [mix left right 0.75] 1
+			local d : wave [mix left right 0.75] right (-1)
+			include : CubicStroke {a b c d} (2 * hs)
+
+	create-glyph 'leibnizianCoincidence' 0x1DB17 : glyph-proc
+		include : with-transform [ScaleAround Middle mid 0.65 0.65] : refer-glyph 'invLazyS.NWID'
+		include : VBar.m l bot top sw
+		include : VBar.m r bot top sw
+		include : HBar.m (l + sw * 1.5) (r - sw * 1.5) bot sw
+	create-glyph 'invertedLazySOverLazyS' 0x1DB18 : glyph-proc
+		include : with-transform [ApparentTranslate 0 ((top - bot) * 0.25)] : with-transform [ScaleAround Middle mid 0.9 0.56] : refer-glyph 'invLazyS.NWID'
+		include : with-transform [ApparentTranslate 0 (-(top - bot) * 0.25)] : with-transform [ScaleAround Middle mid 0.9 (-0.56)] : refer-glyph 'invLazyS.NWID'
+
+	define [SimilarityArm] : glyph-proc
+		define [pt x y] : currentGlyph.gizmo.apply : object
+			x : mix l r x
+			y : mix bot top y
+		local p0 : pt 0.12 0.22
+		local p1 : pt 0.38 0.22
+		local p2 : pt 0.18 0.8
+		local p3 : pt 0.5 0.75
+		local p4 : pt 0.5 0.55
+		local a : new Arcs.Bez3 p0 [pt 0.04 0.02] [pt 0.38 0.02] p1
+		local b : new Arcs.Bez3 p1 [pt 0.38 0.43] [pt 0.18 0.62] p2
+		local c : new Arcs.Bez3 p2 [pt 0.18 1.05] [pt 0.5 1.05] p3
+		local d : new Arcs.Bez3 p3 [pt 0.5 0.68] [pt 0.5 0.62] p4
+		include : CubicStroke {a b c d} [Math.min OperatorStroke [AdviceStrokeInSpace (r - l) 5]]
+
+	create-glyph 'leibnizianSimilarity' 0x1DB19 : glyph-proc
+		include : union
+			SimilarityArm
+			with-transform [FlipAround Middle mid (-1) 1] : SimilarityArm
+			VBar.m Middle [mix bot top 0.55] [mix bot top 0.8] [Math.min OperatorStroke [AdviceStrokeInSpace (r - l) 5]]
+
+	create-glyph 'facitSymbol' 0x1DB1C : glyph-proc
+		include : with-transform [ScaleAround Middle mid 0.8 0.8] : LongSShape BgOpTop BgOpBot Hook (Hook * 0.75) OperatorStroke
+		include : HBar.m [mix l r 0.25] [mix l r 0.75] mid OperatorStroke

@@ -168,15 +168,15 @@ function markGlyphsInitial(glyphStore, subsetFilter) {
 
 function markGlyphsGr(glyphStore, markedGlyphs, _otl) {
 	const glyphCount = markedGlyphs.size;
-	for (const g of glyphStore.glyphs()) {
-		markLinkedGlyph(markedGlyphs, g, VS01);
+	for (const [gName, g] of glyphStore.namedEntries()) {
+		markLinkedGlyph(markedGlyphs, gName, g, VS01);
 	}
 	const glyphCount1 = markedGlyphs.size;
 	return glyphCount1 > glyphCount;
 }
-function markLinkedGlyph(markedGlyphs, g, gr) {
+function markLinkedGlyph(markedGlyphs, gName, g, gr) {
 	const linked = gr.get(g);
-	const d = markedGlyphs.get(g);
+	const d = markedGlyphs.get(gName);
 	if (d && linked) markSingleGlyph(markedGlyphs, linked, d + 0x1000);
 }
 

@@ -258,7 +258,10 @@ glyph-block Digits-Eight : begin
 			include : ScaleAround (MosaicUnitWidth / 2) SymbolMid xSF xSF
 			include : ApparentScaleX mathScaleX
 			create-forked-glyph [MangleName 'cartesianEquals'] [MangleUnicode 0x1DB10] : glyph-proc
-				include : FlipAround (mathWidth / 2) SymbolMid
+				local width : if (FMosaicWide && para.isQuasiProportional) (2 * Width) mathWidth
+				set-width width
+				include : ApparentScaleX (width / mathWidth)
+				include : FlipAround (width / 2) SymbolMid
 
 		create-glyph [MangleName 'invLazyS'] [MangleUnicode 0x223E] : glyph-proc
 			set-width mathWidth
@@ -270,8 +273,11 @@ glyph-block Digits-Eight : begin
 			include : ScaleAround (MosaicUnitWidth / 2) SymbolMid xSF xSF
 			include : ApparentScaleX mathScaleX
 			create-forked-glyph [MangleName 'leibnizianDissimilarity'] [MangleUnicode 0x1DB1B] : glyph-proc
+				local width : if (FMosaicWide && para.isQuasiProportional) (2 * Width) mathWidth
 				local fine : 0.5 * OverlayStroke * (OperatorStroke / Stroke)
-				include : ExtLineCenter (mathWidth / 2) yb (mathWidth / 2) yt (2 * fine) 0.1
+				set-width width
+				include : ApparentScaleX (width / mathWidth)
+				include : ExtLineCenter (width / 2) yb (width / 2) yt (2 * fine) 0.1
 
 	create-glyph 'invLeibnizianCongruenceTwo' 0x1DB14 : glyph-proc
 		include : MarkSet.oper
