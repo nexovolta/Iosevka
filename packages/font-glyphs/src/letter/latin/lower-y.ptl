@@ -1,6 +1,6 @@
 $$include '../../meta/macros.ptl'
 
-import [mix linreg fallback SuffixCfg] from '@iosevka/util'
+import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
 import [DependentSelector MathSansSerif OgonekTrY] from '@iosevka/glyph/relation'
 
 glyph-module
@@ -70,10 +70,11 @@ glyph-block Letter-Latin-Lower-Y : begin
 	define [LambdaLeftMotionSerif sf] : tagged 'serifLB'
 		HSerif.lb sf.left sf.bot [Math.max sf.sideJut (sf.swSerif * SerifShiftX + [HSwToV : 0.8 * sf.swRef])] sf.swSerif
 
-	define [LambdaLegSerifs top slabKind fCasual noRight body _rightOffset] : glyph-proc
+	define [LambdaLegSerifs top slabKind fCasual noRight body _rightOffset _leftOffset] : glyph-proc
 		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion doSlabTopLeft} slabKind
 		local sf : SerifFrame.fromDf [DivFrame 1] top 0
 		local rightOffset : fallback _rightOffset 0
+		local leftOffset : fallback _leftOffset 0
 		define [Attach serif right] : glyph-proc
 			if (!body) : return : include serif
 			local y : Math.min 1 (Stroke / 8)
@@ -85,7 +86,8 @@ glyph-block Letter-Latin-Lower-Y : begin
 			local offset : target - serifHits.(serifHits.length - 1) + overlap
 			include : with-transform [ApparentTranslate offset 0] serif
 		if doSlabTop : begin
-			include : VExtendedLbFull sf
+			if leftOffset : include : with-transform [ApparentTranslate leftOffset 0] : VExtendedLbFull sf
+			: else : include : VExtendedLbFull sf
 			if (!noRight) : include : with-transform [ApparentTranslate rightOffset 0] : VExtendedRbFull sf
 		if doSlabTopLeft : include : VExtendedLbFull sf
 		if doSlabMotion : include : Attach [LambdaLeftMotionSerif sf] false
@@ -691,7 +693,8 @@ glyph-block Letter-Latin-Lower-Y : begin
 		return : df.rightSB - hw + (df.middle - 1 - (df.rightSB - hw)) / t
 
 	define [TouchingYBalanceSlope top bottom df curly bend loop sw] : begin
-		if (loop || curly === 2 || (!curly && bend)) : return 0
+		if (loop || (!curly && bend)) : return 0
+		if (curly === 2) : return : ((-0.22) * (df.rightSB - df.middle) * [clamp 0 1 : linreg 20 0 para.canonicalStrokeWidthMax 1 sw]) / (top - (bottom - Descender))
 		local hw : TouchingYHalfWidth top bottom df sw
 		local gap : Math.max 0 (df.rightSB - df.leftSB - 2 * hw)
 		return : [Math.max ((-0.12) * (df.rightSB - df.middle)) ((-0.35) * gap)] / (top - (bottom - Descender))
@@ -709,11 +712,14 @@ glyph-block Letter-Latin-Lower-Y : begin
 		local mid df.middle
 		local baseJoin : bottom - Descender
 		local joinY : fallback _joinY baseJoin
+		if casual : set joinY : joinY + [Math.min (0.12 * (top - joinY)) (0.3 * [Math.max 0 (sw - 0.025 * (top - joinY))])]
 		local hw : TouchingYHalfWidth top bottom df sw
 		local end : TouchingYEnd top bottom hw df
-		local balanceSlope : if (_r !== nothing) 0 [TouchingYBalanceSlope top bottom df curly bend loop sw]
+		local balanceSlope : if (_r !== nothing && !casual) 0 [TouchingYBalanceSlope top bottom df curly bend loop sw]
 		local balanceAngle : [Math.atan balanceSlope] * 180 / Math.PI
-		local topOffset : balanceSlope * (top - baseJoin)
+		# Keep the casual right serif fixed while steepening its leg.
+		local balanceOrigin : if casual top baseJoin
+		local topOffset : balanceSlope * (top - balanceOrigin)
 		local rightTop : right + topOffset
 		local standardBend : !curly && bend && !loop && !hookRight && _joinY === nothing && _r === nothing
 		set end : end + balanceSlope * (bottom - baseJoin)
@@ -733,13 +739,14 @@ glyph-block Letter-Latin-Lower-Y : begin
 			: else : begin
 				if standardBend : include : defaultShape.SmallYRightHalfShape top bottom nothing omitSerifs
 				: else : include : defaultShape.SmallYWholeRightHalfShape top bottom omitSerifs
-		local defaultRight : with-transform [Italify balanceAngle ((-balanceSlope) * baseJoin)] unbalancedRight
+		local defaultRight : with-transform [Italify balanceAngle ((-balanceSlope) * balanceOrigin)] unbalancedRight
 		if useDefaultRight : begin
 			local rightProbe : new-glyph defaultRight
 			set join : TouchingYRightJoin rightProbe (joinY + TINY)
 		local leftArm : glyph-proc
-			if casual : include : intersection [MaskAbove joinY]
-				NuBaseLeftShape [object [leftSB left] [middle (join - 0.375 * sw + [fallback _joinOverlap 0])] [rightSB right]] top 0.4 O sw joinY
+			if casual : begin
+				local casualDf : object [leftSB left] [middle (join - 0.375 * sw + [Math.max (0.25 * sw) [fallback _joinOverlap 0]])] [rightSB right]
+				include : intersection [MaskAbove joinY] : NuBaseLeftShape casualDf top [if (doSlabTop || doSlabMotion) 0.75 0.4] [if (doSlabTop || doSlabMotion) 0 O] sw joinY
 			: else : include : spiro-outline
 				corner left top
 				corner (left + hw) top
@@ -768,7 +775,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 			local sf : SerifFrame.fromDf df top bottom
 			include : VExtendedLtFull sf
 			if (!hookRight) : include : with-transform [ApparentTranslate topOffset 0] : VExtendedRtFull sf
-		if (doSlabMotion && !omitSerifs) : include : VMotionSerifs df false top
+		if (doSlabMotion && !omitSerifs) : include : if casual [NuBaseSerifedLeftSerif df top sw] [VMotionSerifs df false top]
 		if (doSlabTopRightMotion && !hookRight && !omitSerifs) : include : with-transform [ApparentTranslate topOffset 0] : intersection
 			MaskRight ([mix (left + hw) (rightTop - hw) 0.5] - topOffset)
 			VTopRightMotionSerifs df false top
@@ -781,20 +788,29 @@ glyph-block Letter-Latin-Lower-Y : begin
 		local hw : TouchingYHalfWidth top bottom
 		local balanceSlope : TouchingYBalanceSlope top bottom [DivFrame 1] curly bend false Stroke
 		local {doSlabTop doSlabBottom doSlabMotion} slabKind
+		local body : FlipAsLambda Ascender 0 : with-transform [ApparentTranslate 0 (-Descender)]
+			TouchingYShape top bottom curly bend slabKind nothing false false true
+		local leftOffset 0
+		# Fit the full serif to the italic foot rather than leaving a protruding corner.
+		if (curly === 2 && doSlabTop) : begin
+			local sf : SerifFrame.fromDf [DivFrame 1] Ascender 0
+			local bodyHits : ShapeHorizontalHits [new-glyph body] 1
+			local serifHits : ShapeHorizontalHits [new-glyph : VExtendedLbFull sf] 1
+			if (bodyHits.length < 2 || serifHits.length < 2) : throw : new Error "Cannot measure touching lambda serif attachment"
+			set leftOffset : Math.min 0 (bodyHits.0 - serifHits.0 - 1)
 		return : union
-			FlipAsLambda Ascender 0 : with-transform [ApparentTranslate 0 (-Descender)]
-				TouchingYShape top bottom curly bend slabKind nothing false false true
-			LambdaLegSerifs Ascender slabKind (curly === 2) false nothing (balanceSlope * top)
+			if (curly === 2 && (doSlabTop || doSlabMotion)) [difference body [intersection [MaskLeft Middle] [MaskBelow 0]]] body
+			LambdaLegSerifs Ascender slabKind (curly === 2) false nothing [if (curly === 2) 0 (balanceSlope * top)] leftOffset
 			glyph-proc
-				if (doSlabTop || doSlabMotion) : include : HBar.b SB (SB + hw) 0 Stroke
-				if doSlabBottom : begin
+				if ((doSlabTop || doSlabMotion) && curly !== 2) : include : HBar.b SB (SB + hw) 0 Stroke
+				if (doSlabBottom && !(curly === 2 && doSlabTop)) : begin
 					if (curly || bend) : begin
 						local shape : NonCursiveYShapeT (!curly) [if bend BS-TURN BS-STRAIGHT] slabKind
 						local right : shape.RightHalf TS-NONE SHRINK-NONE
 						include : with-transform [ApparentTranslate (balanceSlope * bottom) 0] : right.baseSerif top bottom true
 					: else : include : HSerif.mt ([TouchingYEnd top bottom hw] + hw / 2) Ascender MidJutSide
 
-	define TouchingYConfig : SuffixCfg.weave
+	local TouchingYAllConfig : SuffixCfg.weave
 		object
 			straightTouching false
 			curlyTouching true
@@ -808,6 +824,8 @@ glyph-block Letter-Latin-Lower-Y : begin
 			serifed SLAB-ALL
 			topRightMotionSerifed SLAB-TOP-RIGHT-MOTION
 			bilateralMotionSerifed SLAB-BILATERAL-MOTION
+
+	define TouchingYConfig : Object.fromEntries : [Object.entries TouchingYAllConfig].filter : lambda [entry] : ![entry.0.startsWith 'casualTouchingBend']
 
 	foreach {suffix {curly bend slabKind}} [Object.entries TouchingYConfig] : do
 		local loopSuffix : suffix.replace 'Touching' 'TouchingLoop'
