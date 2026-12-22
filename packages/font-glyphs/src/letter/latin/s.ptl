@@ -15,7 +15,7 @@ glyph-block Letter-Latin-S : begin
 	glyph-block-import Letter-Shared-Shapes : SerifedArcStart SerifedArcEnd
 	glyph-block-import Letter-Shared-Shapes : InwardSlabArcStart InwardSlabArcEnd
 	glyph-block-import Letter-Shared-Shapes : ArcStartSerif ArcEndSerif
-	glyph-block-import Letter-Shared-Shapes : PalatalHook RetroflexHook CyrDescender CurlyTail
+	glyph-block-import Letter-Shared-Shapes : PalatalHook RetroflexHook CyrDescender CurlyTail ConnectedCedilla
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHookBase CornerHookDepth CornerHookOffset MakeMidHeightLeftHook CutArcTerminal DeltaCutStart DeltaCutEnd VerticalCutExtension
 
 	define SLAB-NONE 0
@@ -173,7 +173,7 @@ glyph-block Letter-Latin-S : begin
 				[Just SLAB-VERTICAL-CUT] : list [g4 (df.rightSB + [VerticalCutExtension Hook stroke]) (top - Hook) [widths.lhs stroke]] [HookStart top (sw -- stroke)]
 				[Just SLAB-DIAGONAL-CUT] : list [widths.lhs stroke] [DeltaCutStart df.middle df.rightSB (top - O) (top - 0.2 * Hook) stroke]
 				__ : list
-					g4 ((df.rightSB + 0) - SOTop) (top - Hook) [widths.lhs stroke]
+					g4   ((df.rightSB + 0) - SOTop) (top - Hook) [widths.lhs stroke]
 					HookStart top (sw -- stroke)
 
 			g4 ((df.leftSB - 0) + SOTop) (top - archDepth)
@@ -716,8 +716,8 @@ glyph-block Letter-Latin-S : begin
 	CreateAccentedComposition 'SAcute.PLK' null 'S' 'kreskaAbove'
 	CreateAccentedComposition 'sAcute.PLK' null 's' 'kreskaAbove'
 
-	derive-composites 'SCedilla' 0x15E 'S' 'cedillaExtShapeBelowOArc'
-	derive-composites 'sCedilla' 0x15F 's' 'cedillaExtShapeBelowSOArc'
+	derive-glyphs 'SCedilla' 0x15E 'S' ConnectedCedilla
+	derive-glyphs 'sCedilla' 0x15F 's' ConnectedCedilla
 
 	CreateAccentedComposition 'SComma' 0x218 'S' 'commaBelow'
 	CreateAccentedComposition 'sComma' 0x219 's' 'commaBelow'

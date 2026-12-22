@@ -15,7 +15,7 @@ glyph-block Letter-Latin-Lower-E : begin
 	glyph-block-import Mark-Shared-Metrics : markFine
 	glyph-block-import Mark-Adjustment : ExtendBelowBaseAnchors
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHook CutArcTerminal DeltaCutEnd VerticalCutExtension
-	glyph-block-import Letter-Latin-C : CArcBody CLetterForm
+	glyph-block-import Letter-Latin-C : CArcBody CLetterForm RevCLetterForm
 
 	define [SmallEHook top stroke hook doSwash] : Math.min hook : if doSwash VERY-FAR
 		mix stroke ([mix 0 top DesignParameters.eBarPos] - stroke / 2) 0.554
@@ -32,11 +32,12 @@ glyph-block Letter-Latin-Lower-E : begin
 		local side : if fReverse df.leftSB df.rightSB
 		local source : if (tailSlab === SLAB-VERTICAL-CUT) [CutArcTerminal outline side (2 * cutTop) 0 stroke fReverse false] outline
 		if (arcKind !== 2) : return source
-		local lf : CLetterForm df SLAB-NONE tailSlab top 0 (ada -- ada) (adb -- adb) (hook -- hook) (sw -- stroke) (arcKind -- 2)
+		local form : if fReverse RevCLetterForm CLetterForm
+		local lf : form df SLAB-NONE tailSlab top 0 (ada -- ada) (adb -- adb) (hook -- hook) (sw -- stroke) (arcKind -- 2)
 		local split df.middle
-		local spine : if fReverse [lf.revBase] [lf.base]
-		local roundLf : CLetterForm df SLAB-NONE tailSlab top 0 (ada -- ada) (adb -- adb) (hook -- hook) (sw -- stroke) (arcKind -- 1)
-		local roundSpine : if fReverse [roundLf.revBase] [roundLf.base]
+		local spine : lf.base
+		local roundLf : form df SLAB-NONE tailSlab top 0 (ada -- ada) (adb -- adb) (hook -- hook) (sw -- stroke) (arcKind -- 1)
+		local roundSpine : roundLf.base
 		local clipped : alignEToDiamond [new-glyph source] [new-glyph roundSpine] top 0 fReverse
 		return : union
 			intersection spine [if fReverse [MaskRight (split - 2)] [MaskLeft (split + 2)]]

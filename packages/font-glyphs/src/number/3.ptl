@@ -43,7 +43,7 @@ glyph-block Digits-Three : begin
 	glyph-block-import Digits-Three-Top : ThreeFlatTopEtGeom ThreeFlatTopEtTop
 	glyph-block-import Digits-Shared : OnumHeight OnumMarks ShiftDown CodeLnum CodeOnum
 	glyph-block-import Letter-Latin-Ezh : Ezh
-	glyph-block-import Letter-Latin-C : CLetterForm
+	glyph-block-import Letter-Latin-C : RevCLetterForm
 	glyph-block-import Letter-Arc-Hook : MakeFlatHook MakeCornerHook Rounded Flat CutArcTerminal DeltaCutStart DeltaCutEnd VerticalCutExtension
 	glyph-block-import Letter-Shared-Shapes : SerifedArcStart SerifedArcEnd InwardSlabArcStart InwardSlabArcEnd ArcStartSerif ArcEndSerif
 
@@ -147,7 +147,7 @@ glyph-block Digits-Three : begin
 
 		define [etTop] : ThreeFlatTopEtTop top nothing yEndIdeal sw angle
 
-		local lf : CLetterForm [DivFrame 1] FLAT-CONNECTION styBot yBowl 0
+		local lf : RevCLetterForm [DivFrame 1] FLAT-CONNECTION styBot yBowl 0
 			ada -- [ArchDepthAClamped yBowl 0 ArchDepthA ArchDepthB]
 			adb -- [ArchDepthBClamped yBowl 0 ArchDepthA ArchDepthB]
 			sw -- sw
@@ -158,12 +158,12 @@ glyph-block Digits-Three : begin
 			if fAlt [difference [etTop] [MaskBelow (yBowl - sw)]] [etTop]
 			if fAlt
 				difference
-					lf.revFull
+					lf.full
 					intersection
 						MaskLeft : Math.min [Arch.adjust-x.top Middle (sw -- sw)] : Math.max 0 (xEnd - cor - 0.22 * (RightSB - SB))
 						MaskAbove (yBowl - sw - TINY)
 				difference
-					lf.revFull
+					lf.full
 					union
 						MaskAboveLine RightSB (yBarBot + joinOverlap) xEnd (yEnd + joinOverlap)
 						intersection [MaskLeft xEnd] [MaskAbove (yEnd + joinOverlap)]
