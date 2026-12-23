@@ -192,6 +192,33 @@ glyph-block Letter-Latin-Lower-M : begin
 			flat df.rightSB [Math.max (top - adb) (rbot + TINY)]
 			curl df.rightSB rbot [heading Downward]
 
+	define [FlatTopDoubleArchSmallMShape df top lbot mbot rbot _sw cut _ada _adb] : glyph-proc
+		local sw : fallback _sw df.mvs
+		local fine : sw * (ShoulderFine / Stroke)
+		local ada : fallback _ada : SmallMSmoothA df nothing sw
+		local adb : fallback _adb : SmallMSmoothB df nothing sw
+		local midRight : df.middle + [HSwToV : 0.5 * sw]
+		include : MLeftBar df lbot top sw cut
+		include : nShoulder.earlessCorner
+			left -- df.leftSB
+			right -- midRight
+			top -- top
+			bottom -- mbot
+			ada -- ada
+			adb -- adb
+			stroke -- sw
+			rise -- 0
+		include : SmallMShoulderSpiro
+			left -- (df.middle + [HSwToV : 0.5 * sw - fine])
+			right -- df.rightSB
+			fine -- fine
+			top -- top
+			bottom -- rbot
+			ada -- ada
+			adb -- adb
+			stroke -- sw
+			leftY0 -- mbot
+
 	define [FlatEaredSingleArchSmallMShape df top lbot mbot rbot _sw cut _ada _adb] : glyph-proc
 		local sw : fallback _sw df.mvs
 		local adb : fallback _adb : SmallMSmoothB df nothing sw
@@ -358,6 +385,7 @@ glyph-block Letter-Latin-Lower-M : begin
 		object
 			'' {SmallMArches 0}
 			'flatTop' {FlatTopSmallMShape 0}
+			'flatTopDoubleArch' {FlatTopDoubleArchSmallMShape 0}
 			'earlessSingleArch' {EarlessSingleArchSmallMShape 1}
 			'earlessRoundedSingleArch' {EarlessRoundedSingleArchSmallMShape 1}
 			'earlessCornerDoubleArch' {EarlessCornerDoubleArchSmallMShape 1}
@@ -537,6 +565,7 @@ glyph-block Letter-Latin-Lower-M : begin
 			toothed {SmallMArches 0 0}
 			tailed {SmallMArches 0 1}
 			flatBottom {FlatTopSmallMShape 0 0}
+			flatBottomDoubleArch {FlatTopDoubleArchSmallMShape 0 0}
 			toothlessCorner {EarlessCornerDoubleArchSmallMShape 1 0}
 			toothlessRounded {EarlessRoundedDoubleArchSmallMShape 1 0}
 			toothlessRoundedSingleArch {EarlessRoundedSingleArchSmallMShape 1 0}
@@ -562,7 +591,7 @@ glyph-block Letter-Latin-Lower-M : begin
 			trilateralMotionSerifed {CapitalTurnedMTrilateralMotionSerifs CapitalTurnedMTrilateralMotionSerifs}
 			topRightMotionSerifed {LbSerifs LbSerifs}
 			motionSerifed : match body
-				([Just 'toothed'] || [Just 'flatBottom'] || [Just 'tailed'] || [Just 'singleArch']) [if (cut === 'bottomCut') {RbSerifs RbSerifs} {LtRbSerifs LtRbSerifs}]
+				([Just 'toothed'] || [Just 'flatBottom'] || [Just 'flatBottomDoubleArch'] || [Just 'tailed'] || [Just 'singleArch']) [if (cut === 'bottomCut') {RbSerifs RbSerifs} {LtRbSerifs LtRbSerifs}]
 				__ {LtSerifs LtSerifs} # The name-shaping mapping is swapped by design
 
 	foreach {suffix {{Body toothless tailed} cut {shortStem} {USerifs LSerifs}}} [pairs-of TurnMConfig] : do
@@ -662,7 +691,7 @@ glyph-block Letter-Latin-Lower-M : begin
 					include sf.rb.[if para.isItalic 'outer' 'fullSide']
 				include : LeaningAnchor.Below.VBar.r df.rightSB
 
-		if (Body === SmallMArches || Body === EarlessSingleArchSmallMShape || Body === SingleArchSmallMShape || Body === FlatEaredSingleArchSmallMShape || Body === FlatEaredDoubleArchSmallMShape) : begin
+		if (Body === SmallMArches || Body === FlatTopDoubleArchSmallMShape || Body === EarlessSingleArchSmallMShape || Body === SingleArchSmallMShape || Body === FlatEaredSingleArchSmallMShape || Body === FlatEaredDoubleArchSmallMShape) : begin
 			create-glyph "cyrl/shcha.italic.\(suffix)" : glyph-proc
 				local df : include dfM
 				include : df.markSet.e
