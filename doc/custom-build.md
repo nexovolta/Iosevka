@@ -243,6 +243,11 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
 `cyrl-te = 'cursive-flat-top-double-arch-serifless'`, and
 `cyrl-sha = 'cursive-flat-bottom-double-arch-serifless'`.
 
+For independently configurable upper and lower hooks, name both terminals, for
+example `c = 'top-serifed-bottom-rounded'`. Matching terminals use one name,
+such as `serifed` or `flat-hooked`; body and neck modifiers remain in the name.
+Older `unilateral-*` and `bilateral-*` selections for these designs were removed.
+
 <!-- BEGIN Section-Stylistic-Sets -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 
@@ -604,15 +609,15 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
   - Styles for `C`
     <details><summary>5 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'serifless'</code>, <code>cv13 = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'serifless'</code>, <code>cv15 = 12</code></td></tr>
     <tr><td>Serifless <code>C</code> (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'unilateral-serifed'</code>, <code>cv13 = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'top-serifed-bottom-rounded'</code>, <code>cv15 = 17</code></td></tr>
     <tr><td><code>C</code> with serif at top (default for Slab)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'bilateral-serifed'</code>, <code>cv13 = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'serifed'</code>, <code>cv15 = 18</code></td></tr>
     <tr><td><code>C</code> with serifs at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'unilateral-inward-serifed'</code>, <code>cv13 = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'top-inward-serifed-bottom-rounded'</code>, <code>cv15 = 22</code></td></tr>
     <tr><td><code>C</code> with inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'bilateral-inward-serifed'</code>, <code>cv13 = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-c-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-c-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-c = 'inward-serifed'</code>, <code>cv15 = 24</code></td></tr>
     <tr><td><code>C</code> with inward serif at both top and bottom</td></tr>
     </table></details>
   - Styles for `D`
@@ -1266,15 +1271,15 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
   - Styles for `S`
     <details><summary>5 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'serifless'</code>, <code>cv28 = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'serifless'</code>, <code>cv62 = 12</code></td></tr>
     <tr><td>Serifless <code>S</code> (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'unilateral-serifed'</code>, <code>cv28 = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'top-serifed-bottom-rounded'</code>, <code>cv62 = 17</code></td></tr>
     <tr><td><code>S</code> with single serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'bilateral-serifed'</code>, <code>cv28 = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'serifed'</code>, <code>cv62 = 18</code></td></tr>
     <tr><td><code>S</code> with serifs at both end (default for Slab)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'unilateral-inward-serifed'</code>, <code>cv28 = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'top-inward-serifed-bottom-rounded'</code>, <code>cv62 = 22</code></td></tr>
     <tr><td><code>S</code> with single inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'bilateral-inward-serifed'</code>, <code>cv28 = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-capital-s-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-s-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-s = 'inward-serifed'</code>, <code>cv62 = 24</code></td></tr>
     <tr><td><code>S</code> with inward serifs at both end</td></tr>
     </table></details>
   - Styles for `T`
@@ -1638,15 +1643,15 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
   - Styles for `c`
     <details><summary>5 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-c-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'serifless'</code>, <code>cv38 = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-c-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'serifless'</code>, <code>cv16 = 12</code></td></tr>
     <tr><td>Serifless <code>c</code> (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-c-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'unilateral-serifed'</code>, <code>cv38 = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-c-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'top-serifed-bottom-rounded'</code>, <code>cv16 = 17</code></td></tr>
     <tr><td><code>c</code> with serif at top (default for Slab Upright)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-c-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'bilateral-serifed'</code>, <code>cv38 = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-c-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'serifed'</code>, <code>cv16 = 18</code></td></tr>
     <tr><td><code>c</code> with serifs at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-c-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'unilateral-inward-serifed'</code>, <code>cv38 = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-c-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'top-inward-serifed-bottom-rounded'</code>, <code>cv16 = 22</code></td></tr>
     <tr><td><code>c</code> with inward serif at top (default for Slab Italic)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-c-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'bilateral-inward-serifed'</code>, <code>cv38 = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-c-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-c-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>c = 'inward-serifed'</code>, <code>cv16 = 24</code></td></tr>
     <tr><td><code>c</code> with inward serif at both top and bottom</td></tr>
     </table></details>
   - Styles for `d`
@@ -2680,15 +2685,15 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
   - Styles for `s`
     <details><summary>5 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-s-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'serifless'</code>, <code>cv53 = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-s-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'serifless'</code>, <code>cv63 = 12</code></td></tr>
     <tr><td>Serifless <code>s</code> (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-s-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'unilateral-serifed'</code>, <code>cv53 = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-s-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'top-serifed-bottom-rounded'</code>, <code>cv63 = 17</code></td></tr>
     <tr><td><code>s</code> with single serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-s-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'bilateral-serifed'</code>, <code>cv53 = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-s-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'serifed'</code>, <code>cv63 = 18</code></td></tr>
     <tr><td><code>s</code> with serifs at both end (default for Slab Upright)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-s-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'unilateral-inward-serifed'</code>, <code>cv53 = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-s-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'top-inward-serifed-bottom-rounded'</code>, <code>cv63 = 22</code></td></tr>
     <tr><td><code>s</code> with single inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-s-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'bilateral-inward-serifed'</code>, <code>cv53 = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-s-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-s-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>s = 'inward-serifed'</code>, <code>cv63 = 24</code></td></tr>
     <tr><td><code>s</code> with inward serifs at both end (default for Slab Italic)</td></tr>
     </table></details>
   - Styles for `t`
@@ -4827,51 +4832,51 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
   - Styles for `З` (Cyrillic Capital Ze)
     <details><summary>7 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'serifless'</code>, <code>cv91 = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'serifless'</code>, <code>VXCW = 18</code></td></tr>
     <tr><td>Cyrillic Capital Ze (<code>З</code>) without serifs (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'unilateral-serifed'</code>, <code>cv91 = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'top-serifed-bottom-rounded'</code>, <code>VXCW = 23</code></td></tr>
     <tr><td>Cyrillic Capital Ze (<code>З</code>) with serif at top (default for Slab)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'unilateral-bottom-serifed'</code>, <code>cv91 = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'top-rounded-bottom-serifed'</code>, <code>VXCW = 19</code></td></tr>
     <tr><td>Cyrillic Capital Ze (<code>З</code>) with serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'bilateral-serifed'</code>, <code>cv91 = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'serifed'</code>, <code>VXCW = 24</code></td></tr>
     <tr><td>Cyrillic Capital Ze (<code>З</code>) with serif at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'unilateral-inward-serifed'</code>, <code>cv91 = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'top-inward-serifed-bottom-rounded'</code>, <code>VXCW = 28</code></td></tr>
     <tr><td>Cyrillic Capital Ze (<code>З</code>) with inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'unilateral-bottom-inward-serifed'</code>, <code>cv91 = 6</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'top-rounded-bottom-inward-serifed'</code>, <code>VXCW = 20</code></td></tr>
     <tr><td>Cyrillic Capital Ze (<code>З</code>) with inward serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'bilateral-inward-serifed'</code>, <code>cv91 = 7</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-ze-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-ze-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-ze = 'inward-serifed'</code>, <code>VXCW = 30</code></td></tr>
     <tr><td>Cyrillic Capital Ze (<code>З</code>) with inward serif at both top and bottom</td></tr>
     </table></details>
   - Styles for `з` (Cyrillic Lower Ze)
     <details><summary>14 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'serifless'</code>, <code>cv92 = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'serifless'</code>, <code>VXCX = 35</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) without serifs (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'unilateral-serifed'</code>, <code>cv92 = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'top-serifed-bottom-rounded'</code>, <code>VXCX = 40</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with serif at top (default for Slab Upright)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'unilateral-bottom-serifed'</code>, <code>cv92 = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'top-rounded-bottom-serifed'</code>, <code>VXCX = 36</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'bilateral-serifed'</code>, <code>cv92 = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'serifed'</code>, <code>VXCX = 41</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with serif at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'unilateral-inward-serifed'</code>, <code>cv92 = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'top-inward-serifed-bottom-rounded'</code>, <code>VXCX = 45</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'unilateral-bottom-inward-serifed'</code>, <code>cv92 = 6</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'top-rounded-bottom-inward-serifed'</code>, <code>VXCX = 37</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with inward serif at bottom (default for Slab Italic)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'bilateral-inward-serifed'</code>, <code>cv92 = 7</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'inward-serifed'</code>, <code>VXCX = 47</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with inward serif at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-serifless'</code>, <code>cv92 = 8</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-serifless'</code>, <code>VXCX = 60</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with tall body that descends below the baseline; without serifs</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-unilateral-serifed'</code>, <code>cv92 = 9</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-top-serifed-bottom-rounded'</code>, <code>VXCX = 65</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with tall body that descends below the baseline, and serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-unilateral-bottom-serifed'</code>, <code>cv92 = 10</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-top-rounded-bottom-serifed'</code>, <code>VXCX = 61</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with tall body that descends below the baseline, and serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-bilateral-serifed'</code>, <code>cv92 = 11</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-serifed'</code>, <code>VXCX = 66</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with tall body that descends below the baseline, and serif at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-unilateral-inward-serifed'</code>, <code>cv92 = 12</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-top-inward-serifed-bottom-rounded'</code>, <code>VXCX = 70</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with tall body that descends below the baseline, and inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-unilateral-bottom-inward-serifed'</code>, <code>cv92 = 13</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-top-rounded-bottom-inward-serifed'</code>, <code>VXCX = 62</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with tall body that descends below the baseline, and inward serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-bilateral-inward-serifed'</code>, <code>cv92 = 14</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-ze-tall-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-ze-tall-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-ze = 'tall-inward-serifed'</code>, <code>VXCX = 72</code></td></tr>
     <tr><td>Cyrillic Lower Ze (<code>з</code>) with tall body that descends below the baseline, and inward serif at both top and bottom</td></tr>
     </table></details>
   - Styles for `К` (Cyrillic Capital Ka)
@@ -5763,61 +5768,61 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
   - Styles for `Э` (Cyrillic Capital E (`Э`))
     <details><summary>13 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'serifless'</code>, <code>VAAH = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'serifless'</code>, <code>VXBV = 70</code></td></tr>
     <tr><td>Serifless Cyrillic Capital E (<code>Э</code>) (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-serifed'</code>, <code>VAAH = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-serifed-bottom-rounded'</code>, <code>VXBV = 75</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with serif at top (default for Slab)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-bottom-serifed'</code>, <code>VAAH = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-rounded-bottom-serifed'</code>, <code>VXBV = 71</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'bilateral-serifed'</code>, <code>VAAH = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'serifed'</code>, <code>VXBV = 76</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with serifs at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-inward-serifed'</code>, <code>VAAH = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-inward-serifed-bottom-rounded'</code>, <code>VXBV = 80</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-bottom-inward-serifed'</code>, <code>VAAH = 6</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-rounded-bottom-inward-serifed'</code>, <code>VXBV = 72</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with inward serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'bilateral-inward-serifed'</code>, <code>VAAH = 7</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'inward-serifed'</code>, <code>VXBV = 82</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with inward serif at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-mid-serifed'</code>, <code>VAAH = 8</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-serifed-bottom-rounded-middle-serifed'</code>, <code>VXBV = 150</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with serif at top and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-bottom-mid-serifed'</code>, <code>VAAH = 9</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-rounded-bottom-serifed-middle-serifed'</code>, <code>VXBV = 146</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with serif at bottom and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'bilateral-mid-serifed'</code>, <code>VAAH = 10</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'serifed-middle-serifed'</code>, <code>VXBV = 151</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with serifs at both top, bottom and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-inward-mid-serifed'</code>, <code>VAAH = 11</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-inward-serifed-bottom-rounded-middle-serifed'</code>, <code>VXBV = 155</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with inward serif at top and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'unilateral-bottom-inward-mid-serifed'</code>, <code>VAAH = 12</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-unilateral-bottom-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'top-rounded-bottom-inward-serifed-middle-serifed'</code>, <code>VXBV = 147</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with inward serif at bottom and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'bilateral-inward-mid-serifed'</code>, <code>VAAH = 13</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-capital-e-bilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-capital-e-bilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-capital-e = 'inward-serifed-middle-serifed'</code>, <code>VXBV = 157</code></td></tr>
     <tr><td>Cyrillic Capital E (<code>Э</code>) with inward serif at both top, bottom and center</td></tr>
     </table></details>
   - Styles for `э` (Cyrillic Lower E (`э`))
     <details><summary>13 variants</summary>
     <table>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'serifless'</code>, <code>VAAI = 1</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'serifless'</code>, <code>VXBW = 71</code></td></tr>
     <tr><td>Serifless Cyrillic Lower E (<code>э</code>) (default for Sans)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-serifed'</code>, <code>VAAI = 2</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-serifed-bottom-rounded'</code>, <code>VXBW = 76</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with serif at top (default for Slab Upright)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-bottom-serifed'</code>, <code>VAAI = 3</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-rounded-bottom-serifed'</code>, <code>VXBW = 72</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with serif at bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'bilateral-serifed'</code>, <code>VAAI = 4</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'serifed'</code>, <code>VXBW = 77</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with serifs at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-inward-serifed'</code>, <code>VAAI = 5</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-inward-serifed-bottom-rounded'</code>, <code>VXBW = 81</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with inward serif at top</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-bottom-inward-serifed'</code>, <code>VAAI = 6</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-rounded-bottom-inward-serifed'</code>, <code>VXBW = 73</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with inward serif at bottom (default for Slab Italic)</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'bilateral-inward-serifed'</code>, <code>VAAI = 7</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-inward-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-inward-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'inward-serifed'</code>, <code>VXBW = 83</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with inward serif at both top and bottom</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-mid-serifed'</code>, <code>VAAI = 8</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-serifed-bottom-rounded-middle-serifed'</code>, <code>VXBW = 8</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with serif at top and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-bottom-mid-serifed'</code>, <code>VAAI = 9</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-rounded-bottom-serifed-middle-serifed'</code>, <code>VXBW = 9</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with serif at bottom and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'bilateral-mid-serifed'</code>, <code>VAAI = 10</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'serifed-middle-serifed'</code>, <code>VXBW = 10</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with serifs at both top, bottom and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-inward-mid-serifed'</code>, <code>VAAI = 11</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-inward-serifed-bottom-rounded-middle-serifed'</code>, <code>VXBW = 11</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with inward serif at top and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'unilateral-bottom-inward-mid-serifed'</code>, <code>VAAI = 12</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-unilateral-bottom-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-unilateral-bottom-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'top-rounded-bottom-inward-serifed-middle-serifed'</code>, <code>VXBW = 12</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with inward serif at bottom and center</td></tr>
-    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'bilateral-inward-mid-serifed'</code>, <code>VAAI = 13</code></td></tr>
+    <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-e-bilateral-inward-mid-serifed.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-e-bilateral-inward-mid-serifed.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-e = 'inward-serifed-middle-serifed'</code>, <code>VXBW = 13</code></td></tr>
     <tr><td>Cyrillic Lower E (<code>э</code>) with inward serif at both top, bottom and center</td></tr>
     </table></details>
   - Styles for `Я` (Cyrillic Capital Ya)
