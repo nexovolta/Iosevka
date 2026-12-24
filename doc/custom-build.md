@@ -243,6 +243,10 @@ Flat `m` and cursive Cyrillic `т` use `flat-top-single-arch` or
 `cyrl-te = 'cursive-flat-top-double-arch-serifless'`, and
 `cyrl-sha = 'cursive-flat-bottom-double-arch-serifless'`.
 
+The open and semi-open `four` designs also offer `long-neck` and `flat-top`
+forms, for example `four = 'open-long-neck-non-crossing-serifed-falling'`.
+They support crossing and non-crossing bars, serifs, and diagonal bars.
+
 For independently configurable upper and lower hooks, name both terminals, for
 example `c = 'top-serifed-bottom-rounded'`. Matching terminals use one name,
 such as `serifed` or `flat-hooked`; body and neck modifiers remain in the name.
