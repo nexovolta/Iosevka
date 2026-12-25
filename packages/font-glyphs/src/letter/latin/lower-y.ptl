@@ -1134,12 +1134,13 @@ glyph-block Letter-Latin-Lower-Y : begin
 	derive-glyphs 'turnyBelt' 0x1DF06 'yBelt/base' : function [src sel] : glyph-proc
 		include : MarkSet.b
 		local base : new-glyph : with-transform [FlipAround Middle (XH / 2)] : refer-glyph src
-		local fine : AdviceStroke 4.5
-		local radius : Math.max (0.05 * XH) (0.65 * fine)
+		# Keep the belt and its counter within the turned descender.
+		local fine : Math.min [AdviceStroke 4.5] ((-Descender - 0.1 * XH - 2) * 0.45)
+		local radius : Math.min [Math.max (0.05 * XH) (0.65 * fine)] ((-Descender - 0.1 * XH - 0.55 * fine - 1) / 2)
 		local y : XH + radius + 0.04 * XH
 		local hits : ShapeHorizontalHits base y
 		local topHits : ShapeHorizontalHits base (y + radius)
-		local capHits : ShapeHorizontalHits base (y + radius + 0.9 * fine)
+		local capHits : ShapeHorizontalHits base [Math.min (y + radius + 0.9 * fine) (XH - Descender - 1)]
 		local bottomHits : ShapeHorizontalHits base (y - radius)
 		if (hits.length < 2 || topHits.length < 2 || capHits.length < 2 || bottomHits.length < 2) : throw : new Error "Cannot measure turned y stem for \(src)"
 		local left hits.0
