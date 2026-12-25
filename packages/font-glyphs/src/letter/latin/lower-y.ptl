@@ -14,7 +14,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 	glyph-block-import Letter-Shared : CreateDependentComposite CreateTurnedLetter
 	glyph-block-import Letter-Shared-Shapes : uBowl FlatHookDepth SerifFrame
 	glyph-block-import Letter-Arc-Hook : CornerHookDepthShortened CornerHookDepthFitted CornerHookOffset CornerHookOutset CornerHookEnd CutArcTerminal DeltaCutEnd VerticalCutExtension
-	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay BeltOverlay TopHook
+	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay TopHook
 	glyph-block-import Letter-Latin-V : VSquareTopShape VSquareTopYJoin VCornerHalfWidth VSerifs VMotionSerifs VTopRightMotionSerifs VExtendedRtFull VExtendedRtInner VExtendedLtFull VExtendedLbFull VExtendedRbFull VExtendedRbInner NuBaseLeftShape NuBaseSerifedLeftShape NuBaseSerifedLeftSerif NuBaseRightTerminalHeading
 	glyph-block-import Letter-Latin-Lower-Eth : EthCrossbar
 
@@ -601,6 +601,9 @@ glyph-block Letter-Latin-Lower-Y : begin
 			if fSquareTop : include : SquareTopYShape slabKind bottomShape XH Descender
 			if (!fSquareTop) : include : Shapes.SmallYShape XH Descender
 
+		create-glyph "yBelt/base.\(suffix)" : glyph-proc
+			include [refer-glyph "y.\(suffix)"] AS_BASE ALSO_METRICS
+
 		create-glyph "yBelowdot/base.\(suffix)" : glyph-proc
 			include [refer-glyph "y.\(suffix)"] AS_BASE ALSO_METRICS
 			local attX : Math.max [mix Width RightSB 2] (Middle + [HSwToV HalfStroke])
@@ -860,6 +863,10 @@ glyph-block Letter-Latin-Lower-Y : begin
 			include : TouchingYShape XH Descender curly bend slabKind [TouchingYRaisedJoin XH Descender]
 			include : HOverlayBar (Middle - LongJut * 0.75) (Middle + LongJut * 0.75) 0
 
+		create-glyph "yBelt/base.\(suffix)" : glyph-proc
+			include : MarkSet.p
+			include : TouchingYShape XH Descender curly bend slabKind [TouchingYRaisedJoin XH Descender]
+
 		create-glyph "yCap.\(suffix)" : glyph-proc
 			include : MarkSet.capital
 			set-base-anchor 'overlay' Middle (0 - Descender)
@@ -1028,6 +1035,12 @@ glyph-block Letter-Latin-Lower-Y : begin
 			include : hookShape XH Descender 0
 			include : CursiveYShape.Serifs XH slabKind
 
+		create-glyph "yBelt/base.\(suffix)" : glyph-proc
+			include : MarkSet.p
+			include : CursiveYShape.Arc XH (0.18 * XH) fFlatHump
+			include : hookShape XH Descender 0
+			include : CursiveYShape.Serifs XH slabKind
+
 		create-glyph "yBelowdot/base.\(suffix)" : glyph-proc
 			include [refer-glyph "y.\(suffix)"] AS_BASE ALSO_METRICS
 			# Reserve the first below-mark stack for the composite's dot.
@@ -1099,6 +1112,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 	select-variant 'y' 'y'
 	link-reduced-variant 'y/sansSerif' 'y' MathSansSerif
 	select-variant 'y/nonCursive' (shapeFrom -- 'y')
+	select-variant 'yBelt/base' (follow -- 'y')
 	select-variant 'yBelowdot/base' (follow -- 'y')
 	select-variant 'yHookRight' 0x1B4
 	select-variant 'yShortLeg' 0xAB5A (follow -- 'y')
@@ -1117,11 +1131,32 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 	CreateTurnedLetter 'turny' 0x28E 'y/nonCursive' HalfAdvance (XH / 2)
 	CreateTurnedLetter 'turny.UPPH' null 'y' HalfAdvance (XH / 2)
-	derive-glyphs 'turnyBelt' 0x1DF06 'y/nonCursive' : function [src sel] : glyph-proc
+	derive-glyphs 'turnyBelt' 0x1DF06 'yBelt/base' : function [src sel] : glyph-proc
 		include : MarkSet.b
-		include [refer-glyph src]
-		include : FlipAround Middle (XH / 2)
-		include : BeltOverlay.at Middle XH
+		local base : new-glyph : with-transform [FlipAround Middle (XH / 2)] : refer-glyph src
+		local fine : AdviceStroke 4.5
+		local radius : Math.max (0.05 * XH) (0.65 * fine)
+		local y : XH + radius + 0.04 * XH
+		local hits : ShapeHorizontalHits base y
+		local topHits : ShapeHorizontalHits base (y + radius)
+		local capHits : ShapeHorizontalHits base (y + radius + 0.9 * fine)
+		local bottomHits : ShapeHorizontalHits base (y - radius)
+		if (hits.length < 2 || topHits.length < 2 || capHits.length < 2 || bottomHits.length < 2) : throw : new Error "Cannot measure turned y stem for \(src)"
+		local left hits.0
+		local xBend : left - 0.55 * fine
+		local xStart : Math.min [mix topHits.0 topHits.1 0.9] [mix capHits.0 capHits.1 0.9]
+		local xEnd : bottomHits.(bottomHits.length - 1) + 0.1 * Width
+		include : union
+			begin base
+			dispiro
+				widths.rhs fine
+				flat xStart (y + radius) [heading Leftward]
+				curl xBend (y + radius)
+				archv
+				g4.down.mid (xBend - radius) y [heading Downward]
+				arcvh
+				flat xBend (y - radius)
+				curl xEnd (y - radius)
 
 	CreateDependentComposite 'yBelowdot' 0x1EF5 'yBelowdot/base' : object
 		'nonCursive' 'dotBR'
