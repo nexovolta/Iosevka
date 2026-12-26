@@ -26214,19 +26214,32 @@ next = "body"
 
 [prime.cyrl-em.variants-buildup.stages.sides.straight]
 rank = 1
+groupRank = 1
 keyAffix = ""
 selectorAffix."cyrl/em" = ""
 selectorAffix."cyrl/emSoft" = ""
 
 [prime.cyrl-em.variants-buildup.stages.sides.slanted-sides]
 rank = 2
+groupRank = 2
 descriptionAffix = "slanted sides"
 selectorAffix."cyrl/em" = "slantedSides"
 selectorAffix."cyrl/emSoft" = "slantedSides"
 
 [prime.cyrl-em.variants-buildup]
-entry = "sides"
+entry = "left-tail-group"
 descriptionLeader = "Cyrillic Lower Em (`м`)"
+
+[prime.cyrl-em.variants-buildup.stages.left-tail-group."*"]
+next = "sides"
+
+[prime.cyrl-em.variants-buildup.stages.left-tail-group.existing]
+rank = 0
+keyAffix = ""
+
+[prime.cyrl-em.variants-buildup.stages.left-tail-group.leftward]
+rank = 0
+keyAffix = ""
 
 [prime.cyrl-em.variants-buildup.stages.body."*"]
 next = "middle"
@@ -26279,7 +26292,7 @@ selectorAffix."cyrl/em" = "yShapedAlmostFlat"
 selectorAffix."cyrl/emSoft" = "yShapedAlmostFlat"
 
 [prime.cyrl-em.variants-buildup.stages.tail."*"]
-next = "serifs"
+next = "left-tail"
 
 [prime.cyrl-em.variants-buildup.stages.tail.straight]
 rank = 1
@@ -26293,6 +26306,23 @@ disableIf = [{ sides = "slanted-sides" }]
 descriptionAffix = "curly tailed terminal"
 selectorAffix."cyrl/em" = "tailed"
 selectorAffix."cyrl/emSoft" = ""
+
+[prime.cyrl-em.variants-buildup.stages.left-tail."*"]
+next = "serifs"
+
+[prime.cyrl-em.variants-buildup.stages.left-tail.none]
+rank = 1
+enableIf = [{ left-tail-group = "existing" }]
+keyAffix = ""
+selectorAffix."cyrl/em" = ""
+selectorAffix."cyrl/emSoft" = ""
+
+[prime.cyrl-em.variants-buildup.stages.left-tail.leftward-tailed]
+rank = 2
+enableIf = [{ left-tail-group = "leftward" }]
+descriptionAffix = "leftward tail"
+selectorAffix."cyrl/em" = "leftwardTail"
+selectorAffix."cyrl/emSoft" = "leftwardTail"
 
 [prime.cyrl-em.variants-buildup.stages.serifs.serifless]
 rank = 1
