@@ -17,6 +17,7 @@ glyph-block Letter-Latin-Lower-T : begin
 	glyph-block-import Letter-Shared-Shapes : SerifedArcEnd InwardSlabArcEnd
 	glyph-block-import Letter-Latin-S : SAutoSlabEnd AdviceSArchDepth
 	glyph-block-import Letter-Latin-Lower-H : HDigraphBody HDigraphConfig BakedHDigraphSuffix
+	glyph-block-import Letter-Latin-Lower-J : JConfig JBottomStageConfig JBottomOf
 	glyph-block-import Letter-Arc-Hook : CornerHookDepth CornerHookStart MakeFlatHook MakeCornerHookBase MakeMidHeightLeftHook CutArcTerminal DeltaCutEnd VerticalCutExtension
 
 	define SYM-LEFT 0
@@ -503,15 +504,25 @@ glyph-block Letter-Latin-Lower-T : begin
 			include : refer-glyph 'tH/h'
 			include : CenterInkInFrame L.df
 
+	foreach {suffix _} [Object.entries JConfig] : do
+		local bottom : JBottomOf suffix
+		local bottomEntry : [Object.entries JBottomStageConfig].find : lambda [entry] : entry.0 === bottom
+		local bottomBody bottomEntry.1.0
 		create-glyph "tHReversed.\(suffix)" : glyph-proc
 			local L : THLayout
 			include : L.df.markSet.b
 			set-width L.df.width
 			local xBarR : L.shift + L.hDf.leftSB + [HSwToV L.swH]
+			local xStem : L.tDf.middle + 0.18 * L.tDf.width
+			local hookDf : DivFrame (0.6 * L.df.adws) 2
+			local hookScale : L.swH / Stroke
 			include : union
-				new-glyph : composite-proc
-					Style.Body L.tDf sym top 0
-					FlipAround L.tDf.middle 0 (-0.8) 1
+				new-glyph : glyph-proc
+					if (bottom === 'BottomStraight')
+						begin
+							include : VBar.m xStem 0 Ascender L.swH
+							include : HBar.b L.tDf.leftSB (xStem + [HSwToV : L.swH / 2]) 0 L.swH
+						include : with-transform [ApparentTranslate (xStem - hookDf.middle * hookScale) 0] : with-transform [ApparentScaleX hookScale] : bottomBody hookDf Ascender hookDf.middle 0
 				new-glyph : glyph-proc
 					include : spiro-outline
 						corner L.tDf.leftSB (ySmallTBarPos - Stroke)
@@ -522,7 +533,7 @@ glyph-block Letter-Latin-Lower-T : begin
 			include : CenterInkInFrame L.df
 
 	select-variant 'tHStretched' 0x1DF63 (follow -- 't')
-	select-variant 'tHReversed' 0x1DF64 (follow -- 't')
+	select-variant 'tHReversed' 0x1DF64 (follow -- 'dotlessj')
 	select-variant 't' 't'
 	select-variant 't/pack75' (follow -- 't')
 	select-variant 't/packLeftHook' (follow -- 't')
@@ -663,7 +674,6 @@ glyph-block Letter-Latin-Lower-T : begin
 
 	select-variant 'tsLig/upperHalf'
 	select-variant 'tsLig/lowerHalf'
-
 
 	glyph-block-import Letter-Blackboard : BBS BBD
 	create-glyph 'mathbb/t' 0x1D565 : glyph-proc

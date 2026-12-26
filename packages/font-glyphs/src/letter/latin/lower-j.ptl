@@ -18,26 +18,27 @@ glyph-block Letter-Latin-Lower-J : begin
 	glyph-block-import Letter-Arc-Hook : CornerHookDepth CornerHookStart CutArcTerminal DeltaCutEnd VerticalCutExtension
 
 	glyph-block-export FlatHookDotlessJShape
-	define [FlatHookDotlessJShape] : with-params [df dfHook top crossLeft barCenter serif [fCorner false]] : glyph-proc
+	define [FlatHookDotlessJShape] : with-params [df dfHook top crossLeft barCenter serif [fCorner false] [bottom Descender]] : glyph-proc
 		local bar : barCenter + [HSwToV HalfStroke]
 		local hd : FlatHookDepth dfHook
-		local terminal : Math.min
+		local terminal0 : Math.min
 			bar - hd.x - [Math.max (Stroke / 3) (df.width / 6)] - [if fCorner [HSwToV Stroke] 0]
 			crossLeft - OX * 2
+		local terminal : if (fCorner && bottom === 0) [mix terminal0 (bar - hd.x) 0.45] terminal0
 
 		if serif : include : HSerif.lt barCenter top [Math.max Jut : mix [HSwToV HalfStroke] LongJut df.adws]
 		include : dispiro
 			widths.lhs
 			if fCorner
-				CornerHookStart terminal Descender [CornerHookDepth Hook Stroke] Stroke 1 (-1)
+				CornerHookStart terminal bottom [CornerHookDepth Hook Stroke] Stroke 1 (-1)
 				list
-					flat terminal Descender
-			curl (bar - hd.x) Descender
+					flat terminal bottom
+			curl (bar - hd.x) bottom
 			archv.superness DesignParameters.tightHookSuperness
-			flat bar (Descender + hd.y)
+			flat bar (bottom + hd.y)
 			curl bar top [heading Upward]
 		set-base-anchor 'above' barCenter top
-		set-base-anchor 'trailing' (bar - hd.x) Descender
+		set-base-anchor 'trailing' (bar - hd.x) bottom
 		set-base-anchor 'overlay' barCenter (top / 2)
 
 	define XMiddleT : namespace
@@ -52,74 +53,80 @@ glyph-block Letter-Latin-Lower-J : begin
 		export : define [FlatHookReverse df] : df.middle - JBalance * df.adws
 
 	define JBody : namespace
-		export : define [BentHook df top xMiddle] : glyph-proc
+		export : define [BentHook df top xMiddle _bottom] : glyph-proc
+			local bottom : fallback _bottom Descender
 			local hookx : Math.min ((xMiddle - df.middle) - [HSwToV HalfStroke] + OXHook) (xMiddle - [HSwToV : 1.5 * Stroke] + OXHook)
-			set-base-anchor 'below' [mix hookx xMiddle 0.5] Descender
+			set-base-anchor 'below' [mix hookx xMiddle 0.5] bottom
 			include : dispiro
 				widths.rhs
 				flat (xMiddle + [HSwToV HalfStroke]) top [heading Downward]
-				curl (xMiddle + [HSwToV HalfStroke]) (Descender + ArchDepthA)
-				HookEnd Descender
-				g4 hookx (Descender + JHook)
+				curl (xMiddle + [HSwToV HalfStroke]) (bottom + ArchDepthA)
+				HookEnd bottom
+				g4 hookx (bottom + JHook)
 
-		export : define [NarrowBentHook df top xMiddle] : glyph-proc
+		export : define [NarrowBentHook df top xMiddle _bottom] : glyph-proc
+			local bottom : fallback _bottom Descender
 			local pAdaptive : if (para.advanceScaleF < 1) ((1 - df.adws) / (1 - para.advanceScaleF)) 0
 			local hookScale : mix 0.8 1.0 pAdaptive
 			local hookxFull : Math.min ((xMiddle - df.middle) - [HSwToV HalfStroke] + OXHook) (xMiddle - [HSwToV : 1.5 * Stroke] + OXHook)
 			local hookx : mix xMiddle hookxFull hookScale
-			local swTerminal : mix Stroke [df.adviceStroke 2.75] [mix 0.35 0.1 pAdaptive]
-			set-base-anchor 'below' [mix hookx xMiddle 0.5] Descender
+			local swTerminal : if (bottom === 0) Stroke : mix Stroke [df.adviceStroke 2.75] [mix 0.35 0.1 pAdaptive]
+			set-base-anchor 'below' [mix hookx xMiddle 0.5] bottom
 			include : dispiro
 				widths.rhs
 				flat (xMiddle + [HSwToV HalfStroke]) top [heading Downward]
-				curl (xMiddle + [HSwToV HalfStroke]) (Descender + ArchDepthA)
-				HookEnd Descender (swTerminal -- swTerminal)
-				g4 hookx (Descender + JHook)
+				curl (xMiddle + [HSwToV HalfStroke]) (bottom + ArchDepthA)
+				HookEnd bottom (swTerminal -- swTerminal)
+				g4 hookx (bottom + JHook)
 
-		define [CutHook df top xMiddle diagonal] : glyph-proc
+		define [CutHook df top xMiddle diagonal _bottom] : glyph-proc
+			local bottom : fallback _bottom Descender
 			local hookx : Math.min ((xMiddle - df.middle) - [HSwToV HalfStroke] + OXHook) (xMiddle - [HSwToV : 1.5 * Stroke] + OXHook)
 			local xBar : xMiddle + [HSwToV HalfStroke]
-			set-base-anchor 'below' [mix hookx xMiddle 0.5] Descender
+			set-base-anchor 'below' [mix hookx xMiddle 0.5] bottom
 			local shape : dispiro
 				widths.rhs Stroke
 				flat xBar top [heading Downward]
-				curl xBar (Descender + ArchDepthA)
+				curl xBar (bottom + ArchDepthA)
 				if diagonal
-					DeltaCutEnd [mix hookx xBar 0.5] hookx (Descender + O) (Descender + 0.2 * JHook) Stroke
-					list [HookEnd Descender] [g4 (hookx - [VerticalCutExtension JHook Stroke]) (Descender + JHook)]
-			include : if diagonal shape [CutArcTerminal shape hookx top Descender Stroke true false]
+					DeltaCutEnd [mix hookx xBar 0.5] hookx (bottom + O) (bottom + 0.2 * JHook) Stroke
+					list [HookEnd bottom] [g4 (hookx - [VerticalCutExtension JHook Stroke]) (bottom + JHook)]
+			include : if diagonal shape [CutArcTerminal shape hookx top bottom Stroke true false]
 
-		export : define [VerticalCut df top xMiddle] : CutHook df top xMiddle false
-		export : define [DiagonalCut df top xMiddle] : CutHook df top xMiddle true
+		export : define [VerticalCut df top xMiddle bottom] : CutHook df top xMiddle false bottom
+		export : define [DiagonalCut df top xMiddle bottom] : CutHook df top xMiddle true bottom
 
 		export : define [Straight df top xMiddle] : glyph-proc
 			include : VBar.m xMiddle Descender top
 			set-base-anchor 'below' xMiddle Descender
 			set-base-anchor 'trailing' (xMiddle + [HSwToV HalfStroke]) Descender
 
-		export : define [FlatHook df top xMiddle] : glyph-proc
-			local dfHook : DivFrame para.advanceScaleI
-			local crossLeft : df.middle - (dfHook.middle - [mix 0 dfHook.leftSB : mix 1 dfHook.adws 2])
+		export : define [FlatHook df top xMiddle bottom] : glyph-proc
+			local dfHook : if (bottom === 0) df [DivFrame para.advanceScaleI]
+			local crossLeft : if (bottom === 0) df.leftSB (df.middle - (dfHook.middle - [mix 0 dfHook.leftSB : mix 1 dfHook.adws 2]))
 			include : FlatHookDotlessJShape df dfHook top
 				crossLeft -- crossLeft
 				barCenter -- xMiddle
 				serif -- false
+				bottom -- [fallback bottom Descender]
 
-		export : define [CornerHook df top xMiddle] : glyph-proc
-			local dfHook : DivFrame para.advanceScaleI
-			local crossLeft : df.middle - (dfHook.middle - [mix 0 dfHook.leftSB : mix 1 dfHook.adws 2])
+		export : define [CornerHook df top xMiddle bottom] : glyph-proc
+			local dfHook : if (bottom === 0) df [DivFrame para.advanceScaleI]
+			local crossLeft : if (bottom === 0) df.leftSB (df.middle - (dfHook.middle - [mix 0 dfHook.leftSB : mix 1 dfHook.adws 2]))
 			include : FlatHookDotlessJShape df dfHook top
 				crossLeft -- crossLeft
 				barCenter -- xMiddle
 				serif -- false
 				fCorner -- true
+				bottom -- [fallback bottom Descender]
 
-		export : define [DiagonalTailed df top xMiddle] : glyph-proc
+		export : define [DiagonalTailed df top xMiddle _bottom] : glyph-proc
+			local bottom : fallback _bottom Descender
 			include : dispiro
 				widths.center
 				flat xMiddle top [heading Downward]
-				DiagTail.L xMiddle Descender [DiagTail.StdDepth df Stroke] Stroke
-			set-base-anchor 'trailing' (xMiddle - [HSwToV HalfStroke]) Descender
+				DiagTail.L xMiddle bottom [DiagTail.StdDepth df Stroke] Stroke
+			set-base-anchor 'trailing' (xMiddle - [HSwToV HalfStroke]) bottom
 
 		export : define [CurlyTailBody df top xMiddle] : glyph-proc
 			local fine : AdviceStroke 3.5
@@ -237,6 +244,7 @@ glyph-block Letter-Latin-Lower-J : begin
 		'topDiagonalTailed' {JSerifs.None 'diagonal' 'none' false}
 		'topDiagonalCut' {JSerifs.None 'diagonalCut' 'none' false}
 
+	glyph-block-export JConfig JBottomStageConfig JBottomOf
 	define JBottomStageConfig : object
 		'BottomBentHook' {JBody.BentHook XMiddleT.BentHook 1}
 		'BottomStraight' {JBody.Straight XMiddleT.StraightSerifless para.advanceScaleII}
@@ -303,7 +311,7 @@ glyph-block Letter-Latin-Lower-J : begin
 			include : LetterBarOverlay.m overlay.x (XH / 2) (space -- {0 df.width})
 			include : CenterInkInFrame df
 
-	foreach {suffix _} [Object.entries JConfig] : do
+	define [JBottomOf suffix] : begin
 		local key : suffix.toLowerCase
 		local bottom ''
 		if [key.includes 'diagonaltailed'] : set bottom 'BottomDiagonalTailed'
@@ -315,6 +323,10 @@ glyph-block Letter-Latin-Lower-J : begin
 		if [key.includes 'benthook'] : set bottom 'BottomBentHook'
 		if [key.includes 'narrowbenthook'] : set bottom 'BottomNarrowBentHook'
 		if (!bottom) : throw : new Error "Unrecognized hooked dotless j variant: \(suffix)"
+		return bottom
+
+	foreach {suffix _} [Object.entries JConfig] : do
+		local bottom : JBottomOf suffix
 		create-glyph "dotlessjBarHookTop.\(suffix)" : glyph-proc
 			include [refer-glyph "dotlessjBar.topSerifless\(bottom)"] AS_BASE ALSO_METRICS
 			local df : DivFrame (currentGlyph.advanceWidth / Width)
