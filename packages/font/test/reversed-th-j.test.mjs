@@ -45,6 +45,7 @@ for (const slope of ["upright", "italic"]) {
 				glyphIsNeeded: id => /^tHReversed(?:$|\.)|^tH\/h$/.test(id),
 			});
 			const glyph = glyphStore.queryByUnicodeEnsured(0x1df64);
+			const neck = para.variantSelector["t/neckHeight"];
 			let checked = 0;
 			const shapes = new Set();
 			for (const [key, variant] of para.variants.primes.get("j").variants) {
@@ -52,7 +53,7 @@ for (const slope of ["upright", "italic"]) {
 				if (!name) continue;
 				checked++;
 				const target = glyphStore.queryByNameEnsured(name);
-				assert.equal(name, `tHReversed.${variant.selector.dotlessj}`, key);
+				assert.equal(name, `tHReversed.${variant.selector.dotlessj}.${neck}`, key);
 				assert.equal(target.advanceWidth, glyph.advanceWidth, key);
 				const points = target.geometry.toContours().flat().map(p => target.gizmo.unapply(p));
 				assert.ok(points.length && points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)), key);
@@ -62,7 +63,7 @@ for (const slope of ["upright", "italic"]) {
 			assert.ok(checked > 20, `only ${checked} j variants mapped`);
 			assert.ok(shapes.size >= 5, `only ${shapes.size} distinct hook shapes`);
 			for (const suffix of ["straightSerifless", "bentHookSerifless", "cornerHookSerifless"]) {
-				const target = glyphStore.queryByNameEnsured(`tHReversed.${suffix}`);
+				const target = glyphStore.queryByNameEnsured(`tHReversed.${suffix}.${neck}`);
 				const hits = horizontalHits(target, (para.ascender + para.xHeight) / 2);
 				assert.equal(hits.length, 4, suffix);
 				const leftWidth = hits[1] - hits[0];
@@ -70,19 +71,19 @@ for (const slope of ["upright", "italic"]) {
 				assert.ok(Math.abs(leftWidth - rightWidth) < 1, `${suffix}: ${leftWidth} vs ${rightWidth}`);
 			}
 			for (const suffix of ["bentHookSerifless", "narrowBentHookSerifless"]) {
-				const target = glyphStore.queryByNameEnsured(`tHReversed.${suffix}`);
+				const target = glyphStore.queryByNameEnsured(`tHReversed.${suffix}.${neck}`);
 				const hits = horizontalHits(target, para.stroke * 0.25);
 				const stem = horizontalHits(target, (para.ascender + para.xHeight) / 2);
 				assert.ok(hits.length >= 4 && hits[0] < (stem[0] + stem[1]) / 2,
 					`${suffix}: hook must reach the baseline`);
 			}
 			assert.equal(
-				glyphPath(glyphStore.queryByNameEnsured("tHReversed.narrowBentHookSerifless")),
-				glyphPath(glyphStore.queryByNameEnsured("tHReversed.bentHookSerifless")),
+				glyphPath(glyphStore.queryByNameEnsured(`tHReversed.narrowBentHookSerifless.${neck}`)),
+				glyphPath(glyphStore.queryByNameEnsured(`tHReversed.bentHookSerifless.${neck}`)),
 				"narrow bent hook must reuse the regular bent hook",
 			);
-			const flat = glyphStore.queryByNameEnsured("tHReversed.flatHookSerifless");
-			const corner = glyphStore.queryByNameEnsured("tHReversed.cornerHookSerifless");
+			const flat = glyphStore.queryByNameEnsured(`tHReversed.flatHookSerifless.${neck}`);
+			const corner = glyphStore.queryByNameEnsured(`tHReversed.cornerHookSerifless.${neck}`);
 			const flatContours = new Geometry.SimplifyGeometry(flat.geometry, flat.gizmo, true).toBezArcs();
 			const cornerContours = new Geometry.SimplifyGeometry(corner.geometry, corner.gizmo, true).toBezArcs();
 			assert.equal(cornerContours.length, flatContours.length, "serif must join without creating extra contours");
@@ -121,6 +122,96 @@ for (const selection of ["straight-line", "serifless", "narrow-serifless", "flat
 		});
 		const suffix = para.variants.primes.get("j").variants.get(selection).selector.dotlessj;
 		assert.equal(glyphPath(glyphStore.queryByUnicodeEnsured(0x1df64)),
-			glyphPath(glyphStore.queryByNameEnsured(`tHReversed.${suffix}`)));
+			glyphPath(glyphStore.queryByNameEnsured(`tHReversed.${suffix}.${para.variantSelector["t/neckHeight"]}`)));
 	});
+}
+
+const neckCases = [
+	["bent-hook", "full"],
+	["bent-hook-short-neck", "shortNeck"],
+	["bent-hook-shorter-neck", "shorterNeck"],
+	["vertical-cut-shorter-neck", "shorterNeck"],
+];
+
+function assertNeckHeight(glyph, para, height) {
+	const short = Math.min(para.cap, Math.max((para.xHeight + para.ascender) / 2,
+		para.xHeight + 0.875 * (para.ascender - para.xHeight) - para.stroke * 0.125));
+	const shorter = Math.min(para.cap, Math.max((para.xHeight + para.ascender) / 2,
+		para.xHeight + 0.750 * (para.ascender - para.xHeight) - para.stroke * 0.125));
+	const top = { full: para.ascender, shortNeck: short, shorterNeck: shorter }[height];
+	assert.equal(horizontalHits(glyph, top - 0.1).length, 4,
+		`${height}: both stems must reach the selected neck`);
+	if (height !== "full") {
+		assert.equal(horizontalHits(glyph, top + 0.1).length, 2,
+			`${height}: only the h stem must reach the ascender`);
+	}
+}
+
+function assertUnchangedBelowNeck(base, target, para) {
+	const baseHigh = horizontalHits(base, para.ascender - 0.1);
+	const targetHigh = horizontalHits(target, para.ascender - 0.1);
+	const shift = targetHigh.at(-1) - baseHigh.at(-1);
+	for (const y of [0.3 * para.xHeight, para.xHeight - 0.5 * para.stroke]) {
+		const a = horizontalHits(base, y);
+		const b = horizontalHits(target, y);
+		assert.ok(a.length === b.length && a.every((x, i) => Math.abs(x + shift - b[i]) < 0.05),
+			"neck height must not change the hook, crossbar, or h");
+	}
+}
+
+for (const slope of ["upright", "italic"]) {
+	for (const weight of [120, 420, 920]) {
+		test(`reversed th combines t neck and j hook CVs at ${weight} ${slope}`, () => {
+			const para = make({
+				shape: { serifs: "sans", spacing: "term", slope, weight, width: 500,
+					slopeAngle: slope === "italic" ? 9.4 : 0 },
+				menu: { family: "Test", version: "34.9.0", width: 5, slope, weight },
+				featureControl: { noCvSs: false, noLigation: true },
+				variants: { design: { t: "bent-hook", j: "serifless" } },
+			});
+			const { glyphStore } = buildGlyphs(para, {
+				blockIsNeeded: id => id === "Letter-Latin-Lower-T",
+				glyphIsNeeded: id => /^tHReversed(?:$|\.)|^tH\/h$/.test(id),
+			});
+			const base = glyphStore.queryByUnicodeEnsured(0x1df64);
+			const tPrime = para.variants.primes.get("t");
+			const jVariant = para.variants.primes.get("j").variants.get("corner-hooked-serifless");
+			const jAlt = glyphStore.queryByNameEnsured(jVariant.get(base));
+			for (const [key, height] of neckCases) {
+				const tVariant = tPrime.variants.get(key);
+				const target = glyphStore.queryByNameEnsured(tVariant.get(base));
+				const combined = glyphStore.queryByNameEnsured(tVariant.get(jAlt));
+				assert.equal(glyphPath(combined),
+					glyphPath(glyphStore.queryByNameEnsured(jVariant.get(target))), key);
+				assertNeckHeight(target, para, height);
+				assertNeckHeight(combined, para, height);
+				assertUnchangedBelowNeck(base, target, para);
+				assertUnchangedBelowNeck(jAlt, combined, para);
+			}
+		});
+	}
+}
+
+for (const slope of ["upright", "italic"]) {
+	for (const [t, height] of neckCases.slice(0, 3)) {
+		test(`reversed th uses configured ${t} without CV features in ${slope}`, () => {
+			const weight = 420;
+			const para = make({
+				shape: { serifs: "sans", spacing: "term", slope, weight, width: 500,
+					slopeAngle: slope === "italic" ? 9.4 : 0 },
+				menu: { family: "Test", version: "34.9.0", width: 5, slope, weight },
+				featureControl: { noCvSs: true, noLigation: true },
+				variants: { design: { t, j: "corner-hooked-serifless" } },
+			});
+			const { glyphStore } = buildGlyphs(para, {
+				blockIsNeeded: id => id === "Letter-Latin-Lower-T",
+				glyphIsNeeded: id => /^tHReversed(?:$|\.)|^tH\/h$/.test(id),
+			});
+			const glyph = glyphStore.queryByUnicodeEnsured(0x1df64);
+			const j = para.variantSelector.dotlessj;
+			assert.equal(para.variantSelector["t/neckHeight"], height);
+			assert.equal(glyphPath(glyph), glyphPath(glyphStore.queryByNameEnsured(`tHReversed.${j}.${height}`)));
+			assertNeckHeight(glyph, para, height);
+		});
+	}
 }

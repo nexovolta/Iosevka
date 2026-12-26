@@ -504,12 +504,17 @@ glyph-block Letter-Latin-Lower-T : begin
 			include : refer-glyph 'tH/h'
 			include : CenterInkInFrame L.df
 
-	foreach {suffix _} [Object.entries JConfig] : do
+	define THNeckHeight : object
+		full Ascender
+		shortNeck yShortNeck1
+		shorterNeck yShorterNeck
+
+	foreach {suffix _} [Object.entries JConfig] : foreach {neck top} [Object.entries THNeckHeight] : do
 		local bottom : JBottomOf suffix
 		local hookBottom : if (bottom === 'BottomNarrowBentHook') 'BottomBentHook' bottom
 		local bottomEntry : [Object.entries JBottomStageConfig].find : lambda [entry] : entry.0 === hookBottom
 		local bottomBody bottomEntry.1.0
-		create-glyph "tHReversed.\(suffix)" : glyph-proc
+		create-glyph "tHReversed.\(suffix).\(neck)" : glyph-proc
 			local L : THLayout
 			include : L.df.markSet.b
 			set-width L.df.width
@@ -521,9 +526,9 @@ glyph-block Letter-Latin-Lower-T : begin
 				new-glyph : glyph-proc
 					if (bottom === 'BottomStraight')
 						begin
-							include : VBar.m xStem 0 Ascender L.swH
+							include : VBar.m xStem 0 top L.swH
 							include : HBar.b L.tDf.leftSB (xStem + [HSwToV : L.swH / 2]) 0 L.swH
-						include : with-transform [ApparentTranslate (xStem - hookDf.middle * hookScale) 0] : with-transform [ApparentScaleX hookScale] : bottomBody hookDf Ascender hookDf.middle 0 (bottom === 'BottomCornerHook')
+						include : with-transform [ApparentTranslate (xStem - hookDf.middle * hookScale) 0] : with-transform [ApparentScaleX hookScale] : bottomBody hookDf top hookDf.middle 0 (bottom === 'BottomCornerHook')
 				new-glyph : glyph-proc
 					include : spiro-outline
 						corner L.tDf.leftSB (ySmallTBarPos - Stroke)
@@ -534,7 +539,7 @@ glyph-block Letter-Latin-Lower-T : begin
 			include : CenterInkInFrame L.df
 
 	select-variant 'tHStretched' 0x1DF63 (follow -- 't')
-	select-variant 'tHReversed' 0x1DF64 (follow -- 'dotlessj')
+	select-multi-dimensional-variant 'tHReversed' 0x1DF64 (follows -- {'dotlessj' 't/neckHeight'})
 	select-variant 't' 't'
 	select-variant 't/pack75' (follow -- 't')
 	select-variant 't/packLeftHook' (follow -- 't')
