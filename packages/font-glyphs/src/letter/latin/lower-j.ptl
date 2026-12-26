@@ -1,6 +1,7 @@
 $$include '../../meta/macros.ptl'
 
 import [mix linreg clamp fallback] from '@iosevka/util'
+import [BezToContoursSink] from '@iosevka/geometry/curve-util'
 import [Dotless MathSansSerif] from '@iosevka/glyph/relation'
 
 glyph-module
@@ -18,13 +19,13 @@ glyph-block Letter-Latin-Lower-J : begin
 	glyph-block-import Letter-Arc-Hook : CornerHookDepth CornerHookStart CutArcTerminal DeltaCutEnd VerticalCutExtension
 
 	glyph-block-export FlatHookDotlessJShape
-	define [FlatHookDotlessJShape] : with-params [df dfHook top crossLeft barCenter serif [fCorner false] [bottom Descender]] : glyph-proc
+	define [FlatHookDotlessJShape] : with-params [df dfHook top crossLeft barCenter serif [fCorner false] [fMiniSerif false] [bottom Descender]] : glyph-proc
 		local bar : barCenter + [HSwToV HalfStroke]
 		local hd : FlatHookDepth dfHook
 		local terminal0 : Math.min
 			bar - hd.x - [Math.max (Stroke / 3) (df.width / 6)] - [if fCorner [HSwToV Stroke] 0]
 			crossLeft - OX * 2
-		local terminal : if (fCorner && bottom === 0) [mix terminal0 (bar - hd.x) 0.45] terminal0
+		local terminal : if fMiniSerif [Math.min terminal0 (bar - hd.x - [HSwToV Stroke])] terminal0
 
 		if serif : include : HSerif.lt barCenter top [Math.max Jut : mix [HSwToV HalfStroke] LongJut df.adws]
 		include : dispiro
@@ -37,6 +38,24 @@ glyph-block Letter-Latin-Lower-J : begin
 			archv.superness DesignParameters.tightHookSuperness
 			flat bar (bottom + hd.y)
 			curl bar top [heading Upward]
+		if fMiniSerif : include : new-glyph : glyph-proc
+			local rise : 0.2 * JHook + 0.35 * Stroke
+			local radius : 0.9 * rise
+			local flatLength : Math.max TINY (bar - hd.x - terminal)
+			local serifWidth : Math.min [HSwToV : 0.75 * Stroke] (0.75 * flatLength)
+			local inner : terminal + serifWidth
+			local flare : Math.min [HSwToV radius] (0.2 * flatLength)
+			local base : bottom + Stroke
+			local cs : new BezToContoursSink currentGlyph.gizmo
+			cs.moveTo terminal bottom
+			cs.lineTo terminal (base + rise)
+			cs.lineTo inner (base + rise)
+			cs.lineTo inner (base + radius)
+			cs.cubicTo inner (base + 0.45 * radius) (inner + 0.55 * flare) base (inner + flare) base
+			cs.lineTo (inner + flare) (base - TINY)
+			cs.lineTo terminal (base - TINY)
+			cs.endShape
+			currentGlyph.includeContours cs.contours
 		set-base-anchor 'above' barCenter top
 		set-base-anchor 'trailing' (bar - hd.x) bottom
 		set-base-anchor 'overlay' barCenter (top / 2)
@@ -70,7 +89,7 @@ glyph-block Letter-Latin-Lower-J : begin
 			local hookScale : mix 0.8 1.0 pAdaptive
 			local hookxFull : Math.min ((xMiddle - df.middle) - [HSwToV HalfStroke] + OXHook) (xMiddle - [HSwToV : 1.5 * Stroke] + OXHook)
 			local hookx : mix xMiddle hookxFull hookScale
-			local swTerminal : if (bottom === 0) Stroke : mix Stroke [df.adviceStroke 2.75] [mix 0.35 0.1 pAdaptive]
+			local swTerminal : mix Stroke [df.adviceStroke 2.75] [mix 0.35 0.1 pAdaptive]
 			set-base-anchor 'below' [mix hookx xMiddle 0.5] bottom
 			include : dispiro
 				widths.rhs
@@ -110,14 +129,15 @@ glyph-block Letter-Latin-Lower-J : begin
 				serif -- false
 				bottom -- [fallback bottom Descender]
 
-		export : define [CornerHook df top xMiddle bottom] : glyph-proc
+		export : define [CornerHook df top xMiddle bottom fMiniSerif] : glyph-proc
 			local dfHook : if (bottom === 0) df [DivFrame para.advanceScaleI]
 			local crossLeft : if (bottom === 0) df.leftSB (df.middle - (dfHook.middle - [mix 0 dfHook.leftSB : mix 1 dfHook.adws 2]))
 			include : FlatHookDotlessJShape df dfHook top
 				crossLeft -- crossLeft
 				barCenter -- xMiddle
 				serif -- false
-				fCorner -- true
+				fCorner -- (!fMiniSerif)
+				fMiniSerif -- fMiniSerif
 				bottom -- [fallback bottom Descender]
 
 		export : define [DiagonalTailed df top xMiddle _bottom] : glyph-proc

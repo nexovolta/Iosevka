@@ -506,7 +506,8 @@ glyph-block Letter-Latin-Lower-T : begin
 
 	foreach {suffix _} [Object.entries JConfig] : do
 		local bottom : JBottomOf suffix
-		local bottomEntry : [Object.entries JBottomStageConfig].find : lambda [entry] : entry.0 === bottom
+		local hookBottom : if (bottom === 'BottomNarrowBentHook') 'BottomBentHook' bottom
+		local bottomEntry : [Object.entries JBottomStageConfig].find : lambda [entry] : entry.0 === hookBottom
 		local bottomBody bottomEntry.1.0
 		create-glyph "tHReversed.\(suffix)" : glyph-proc
 			local L : THLayout
@@ -522,7 +523,7 @@ glyph-block Letter-Latin-Lower-T : begin
 						begin
 							include : VBar.m xStem 0 Ascender L.swH
 							include : HBar.b L.tDf.leftSB (xStem + [HSwToV : L.swH / 2]) 0 L.swH
-						include : with-transform [ApparentTranslate (xStem - hookDf.middle * hookScale) 0] : with-transform [ApparentScaleX hookScale] : bottomBody hookDf Ascender hookDf.middle 0
+						include : with-transform [ApparentTranslate (xStem - hookDf.middle * hookScale) 0] : with-transform [ApparentScaleX hookScale] : bottomBody hookDf Ascender hookDf.middle 0 (bottom === 'BottomCornerHook')
 				new-glyph : glyph-proc
 					include : spiro-outline
 						corner L.tDf.leftSB (ySmallTBarPos - Stroke)

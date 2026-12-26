@@ -30,7 +30,7 @@ function horizontalHits(glyph, y) {
 }
 
 for (const slope of ["upright", "italic"]) {
-	for (const weight of [120, 420, 920]) {
+	for (const weight of [120, 260, 420, 530, 700, 795, 920]) {
 		test(`reversed th follows j hooks at ${weight} ${slope}`, () => {
 			const para = make({
 				shape: {
@@ -76,11 +76,38 @@ for (const slope of ["upright", "italic"]) {
 				assert.ok(hits.length >= 4 && hits[0] < (stem[0] + stem[1]) / 2,
 					`${suffix}: hook must reach the baseline`);
 			}
+			assert.equal(
+				glyphPath(glyphStore.queryByNameEnsured("tHReversed.narrowBentHookSerifless")),
+				glyphPath(glyphStore.queryByNameEnsured("tHReversed.bentHookSerifless")),
+				"narrow bent hook must reuse the regular bent hook",
+			);
+			const flat = glyphStore.queryByNameEnsured("tHReversed.flatHookSerifless");
+			const corner = glyphStore.queryByNameEnsured("tHReversed.cornerHookSerifless");
+			const flatContours = new Geometry.SimplifyGeometry(flat.geometry, flat.gizmo, true).toBezArcs();
+			const cornerContours = new Geometry.SimplifyGeometry(corner.geometry, corner.gizmo, true).toBezArcs();
+			assert.equal(cornerContours.length, flatContours.length, "serif must join without creating extra contours");
+			const serifY = para.stroke + 0.2 * para.jhook + 0.25 * para.stroke;
+			assert.ok(horizontalHits(corner, serifY)[0] < horizontalHits(flat, serifY)[0],
+				"corner hook serif must remain visible as weight increases");
+			const aboveSerifY = 1.4 * para.stroke + 0.2 * para.jhook;
+			const flatHits = horizontalHits(flat, aboveSerifY);
+			const cornerHits = horizontalHits(corner, aboveSerifY);
+			const centeringShift = cornerHits.at(-1) - flatHits.at(-1);
+			assert.ok(flatHits.length === cornerHits.length &&
+				flatHits.every((x, i) => Math.abs(x + centeringShift - cornerHits[i]) < 0.01),
+			"corner hook must retain the flat-hook outline above the serif");
+			for (const fraction of [0.2, 0.5, 0.8]) {
+				const f = horizontalHits(flat, fraction * para.stroke);
+				const c = horizontalHits(corner, fraction * para.stroke);
+				assert.ok(f.length === c.length &&
+					f.slice(1).every((x, i) => Math.abs(x + centeringShift - c[i + 1]) < 0.05),
+				"serif must not protrude from the hook's outer curve");
+			}
 		});
 	}
 }
 
-for (const selection of ["straight-line", "serifless", "flat-hooked-serifless", "corner-hooked-serifless", "plain-top-diagonal-cut"]) {
+for (const selection of ["straight-line", "serifless", "narrow-serifless", "flat-hooked-serifless", "corner-hooked-serifless", "plain-top-diagonal-cut"]) {
 	test(`reversed th follows configured j ${selection} without CV features`, () => {
 		const para = make({
 			shape: { serifs: "sans", spacing: "term", slope: "upright", weight: 420, width: 500 },
