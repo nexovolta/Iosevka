@@ -5,6 +5,7 @@ import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
 glyph-module
 
 glyph-block Letter-Latin-Lower-AE-OE : begin
+	glyph-block-import Mark-Above : MeasureGlyphBounds
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Adjustment : LeaningAnchor
@@ -263,6 +264,12 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 							NuBaseShape subDfVY XH 0.4 O dfVY.mvs
 					: else : include : if fSquareTop [VSquareTopOutline subDfVY XH dfVY.mvs] [VShapeOutline subDfVY fStraightBar XH (sw -- dfVY.mvs)]
 			create-glyph "avBar/v.\(suffix)" : glyph-proc
+				local serifBounds nothing
+				local serif : new-glyph : glyph-proc
+					include : SerifShape subDfVY fSerifStraight XH dfVY.mvs
+					eject-contour 'serifLT'
+					set serifBounds : include : MeasureGlyphBounds
+				if serifBounds : set-base-anchor 'avBarSerif' 0 serifBounds.yMin
 				if fCasual : include : with-transform [ApparentTranslate shiftVY 0] : glyph-proc
 					include : tagged 'strokeDown' : NuBaseLeftShape subDfVY XH 0.4 O dfVY.mvs
 					include : tagged 'strokeUp' : union
@@ -629,6 +636,9 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 			define {left right mask rightStroke barMask} srcs
 			local xJoin : AvAyJoinX df
 			local barY : mix ([mix 0 XH DesignParameters.aBarPos] + df.mvs * DesignParameters.aBarStrokeAdj) XH 0.35
+			local rightG : query-glyph right
+			local serifAnchor rightG.baseAnchors.avBarSerif
+			if serifAnchor : set barY : Math.min barY ([rightG.gizmo.unapply serifAnchor].y - df.mvs / 2 - 0.05 * XH)
 			include [refer-glyph left] AS_BASE ALSO_METRICS
 			include : AvAyJoinedRight left right rightStroke false
 			local barHits : ShapeHorizontalHits [query-glyph barMask] barY
