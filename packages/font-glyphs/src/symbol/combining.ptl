@@ -2,9 +2,6 @@
 $$include '../meta/macros.ptl'
 
 import [mix clamp fallback] from '@iosevka/util'
-import [Box] from '@iosevka/geometry/box'
-import [Joining NeqLigationSlashDotted] from '@iosevka/glyph/relation'
-import [DesignParameters] from '../meta/aesthetics.mjs'
 
 glyph-module
 
@@ -19,7 +16,7 @@ glyph-block Symbols-Combining-Cyrillic-Numeric : begin
 	define SmallMarkSize : 0.75 * markExtend
 	define Sw : AdviceStroke 7
 
-	define [CyrillicStdRingShape fn] : glyph-proc
+	define [CyrStdRingShape fn] : glyph-proc
 		set-width 0
 		set-mark-anchor 'slash' CenterX CenterY CenterX CenterY
 		foreach i [range 0 12] : begin
@@ -27,7 +24,7 @@ glyph-block Symbols-Combining-Cyrillic-Numeric : begin
 			include : new-glyph : fn CenterX CenterY RingRadius angle
 
 	create-glyph 'cyrl/tenThousands' 0x488
-		CyrillicStdRingShape : function [cx cy r angle] : glyph-proc
+		CyrStdRingShape : function [cx cy r angle] : glyph-proc
 			define mcx : cx + r * [archv.sCos angle]
 			define mcy : cy + r * [archv.sSin angle] - 0.5 * SmallMarkSize
 
@@ -39,7 +36,7 @@ glyph-block Symbols-Combining-Cyrillic-Numeric : begin
 
 	foreach {suffix {DrawAt kDotRadius overshoot}} [Object.entries DotVariants] : do
 		create-glyph "cyrl/millions.\(suffix)"
-			CyrillicStdRingShape : function [cx cy r angle] : glyph-proc
+			CyrStdRingShape : function [cx cy r angle] : glyph-proc
 				define mcx : cx + r * [archv.sCos angle]
 				define mcy : cy + r * [archv.sSin angle]
 
@@ -53,7 +50,7 @@ glyph-block Symbols-Combining-Cyrillic-Numeric : begin
 	select-variant 'cyrl/millions' 0x489 (follow -- 'punctuationDot')
 
 	create-glyph 'cyrl/tenMillions' 0xA670
-		CyrillicStdRingShape : function [cx cy r angle] : glyph-proc
+		CyrStdRingShape : function [cx cy r angle] : glyph-proc
 			define mcx : cx + r * [archv.sCos angle]
 			define mcy : cy + r * [archv.sSin angle]
 			define s SmallMarkSize
