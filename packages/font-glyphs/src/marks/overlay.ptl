@@ -12,7 +12,7 @@ glyph-block Mark-Overlay : begin
 	glyph-block-import Mark-Shared-Metrics : markStroke
 	glyph-block-import Mark-Shared-Metrics : markStress markFine
 	glyph-block-import Mark-Shared-Metrics : markDotsRadius
-	glyph-block-import Mark-Above : aboveMarkTop aboveMarkBot aboveMarkMid TildeShape RingShape MeasureGlyphBounds StdAnchors
+	glyph-block-import Mark-Above : aboveMarkTop aboveMarkBot aboveMarkMid DiacriticTildeShape RingShape MeasureGlyphBounds StdAnchors
 
 	define tildeHeight : 0.75 * (aboveMarkTop - aboveMarkBot)
 	define tildeHalfWidth : markExtend + [HSwToV : 0.4 * Stroke]
@@ -21,7 +21,7 @@ glyph-block Mark-Overlay : begin
 		create-glyph 'tildeOver' 0x334 : glyph-proc
 			set-width 0
 			set-mark-anchor 'overlay' markMiddle (XH / 2) markMiddle (XH / 2)
-			include : TildeShape
+			include : DiacriticTildeShape
 				ttop -- (XH / 2 + tildeHeight / 2)
 				tbot -- (XH / 2 - tildeHeight / 2)
 				leftEnd -- (markMiddle - tildeHalfWidth)
@@ -34,7 +34,7 @@ glyph-block Mark-Overlay : begin
 			local ttop : XH / 2 + tildeHeight / 2
 			local tbot : XH / 2 - tildeHeight / 2
 
-			define [addTilde] : TildeShape
+			define [addTilde] : DiacriticTildeShape
 				ttop -- ttop
 				tbot -- tbot
 				leftEnd -- (markMiddle - tildeHalfWidth)
@@ -51,7 +51,7 @@ glyph-block Mark-Overlay : begin
 		create-glyph 'tildeOverOnExension' : glyph-proc
 			set-width 0
 			set-mark-anchor 'overlayOnExtension' markMiddle (XH / 2) markMiddle (XH / 2)
-			include : TildeShape
+			include : DiacriticTildeShape
 				ttop -- (XH / 2 + tildeHeight / 3)
 				tbot -- (XH / 2 - tildeHeight / 3)
 				leftEnd -- (markMiddle - tildeHalfWidth)
@@ -108,7 +108,8 @@ glyph-block Mark-Overlay : begin
 			local targetW : 2 * markExtend * 1.5 + markStroke
 			local targetH : aboveMarkTop - (aboveMarkBot + markFine / 2) + 0.5 * markStroke
 			local box : new Box targetW 0 0 targetH
-			local sw : Math.min (1.05 * markStroke) : 0.31 * [Math.min targetW targetH]
+			local swFactor : clamp 0.35 0.38 : StrokeWidthBlend 0.31 0.38
+			local sw : Math.min (1.05 * markStroke) : swFactor * [Math.min targetW targetH]
 			include : InvLazySMarkShape sw box
 			include : Translate (0 - 0.5 * targetH) (0 - 0.5 * targetW)
 			include : Rotate (Math.PI / 2)
@@ -212,7 +213,7 @@ glyph-block Mark-Overlay : begin
 		create-glyph 'tildeStrike' : glyph-proc
 			set-width 0
 			set-mark-anchor 'strike' markMiddle (XH / 2) markMiddle (XH / 2)
-			include : TildeShape
+			include : DiacriticTildeShape
 				ttop -- (XH / 2 + tildeHeight / 2)
 				tbot -- (XH / 2 - tildeHeight / 2)
 				leftEnd -- (markMiddle - Width / 2)
@@ -222,7 +223,7 @@ glyph-block Mark-Overlay : begin
 		create-glyph 'tildeStrike2' : glyph-proc
 			set-width 0
 			set-mark-anchor 'strike' markMiddle (XH / 2) markMiddle (XH / 2)
-			include : TildeShape
+			include : DiacriticTildeShape
 				ttop -- (XH / 2 + tildeHeight / 2)
 				tbot -- (XH / 2 - tildeHeight / 2)
 				leftEnd -- (markMiddle - (RightSB - SB) / 2)
@@ -232,7 +233,7 @@ glyph-block Mark-Overlay : begin
 		create-glyph 'tildeStrike/adwsMM' : glyph-proc
 			set-width 0
 			set-mark-anchor 'strike' markMiddle (XH / 2) markMiddle (XH / 2)
-			include : TildeShape
+			include : DiacriticTildeShape
 				ttop -- (XH / 2 + tildeHeight / 2)
 				tbot -- (XH / 2 - tildeHeight / 2)
 				leftEnd -- (markMiddle - (Width * para.advanceScaleMM) / 2)

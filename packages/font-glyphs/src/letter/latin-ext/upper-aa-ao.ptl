@@ -9,13 +9,17 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Above : MeasureGlyphBounds
-	glyph-block-import Letter-Latin-Lower-AE-OE : SubDfAndShift
+	glyph-block-import Letter-Latin-Lower-AE-OE : SubDfAndShift ClipAVBarAtA
 
 	define [CenterDigraphInFrame df] : glyph-proc
 		local b : include : MeasureGlyphBounds
 		if (!b) : return nothing
 		local xShift : df.middle - [mix b.xMin b.xMax 0.5]
 		if ([Math.abs xShift] > 1e-6) : currentGlyph.applyTransform [ApparentTranslate xShift 0] true
+
+	define [ShortenDigraphRightSerif shape right sw] : intersection
+		begin shape
+		MaskRight : right - [HSwToV sw] - Jut * [clamp 0.2 0.5 : StrokeWidthBlend 0.5 0.2]
 
 	do 'A glyphs'
 		glyph-block-import Letter-Latin-Upper-A : AShape AConfig
@@ -147,7 +151,7 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 					intersection [refer-glyph mask] [MaskLeft (subDf.width / 2 + shift)]
 
 	do 'AV'
-		glyph-block-import Letter-Latin-V : VShape VShapeOutline VSquareTopShape VSquareTopOutline VSerifs VMotionSerifs VTopRightMotionSerifs VBilateralMotionSerifs VCornerHalfWidth
+		glyph-block-import Letter-Latin-V : VShape VShapeOutline VSquareTopShape VSquareTopOutline VSerifs VMotionSerifs VTopRightMotionSerifs VBilateralMotionSerifs VCornerHalfWidth VStraightSbShrink VStraightSbOffset
 
 		define dfAV : DivFrame para.advanceScaleM 3.5
 		define {subDfAV shiftAV0} : SubDfAndShift 1 dfAV
@@ -174,9 +178,12 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 				include : with-transform [ApparentTranslate shiftAV 0] : glyph-proc
 					if fSquareTop : include : VSquareTopShape subDfAV CAP dfAV.mvs
 					if (!fSquareTop) : include : VShape subDfAV fStraightBar CAP (sw -- dfAV.mvs)
-					include : Serifs subDfAV fSerifStraight CAP dfAV.mvs
-					eject-contour 'serifLT'
 					eject-contour 'strokeDown'
+					local right : [mix subDfAV.width subDfAV.rightSB : if fSerifStraight VStraightSbShrink 1] + [if fSerifStraight VStraightSbOffset 0]
+					local serif : new-glyph : glyph-proc
+						include : Serifs subDfAV fSerifStraight CAP dfAV.mvs
+						eject-contour 'serifLT'
+					include : ShortenDigraphRightSerif serif right dfAV.mvs
 			create-glyph "AV/V/mask.\(suffix)" : glyph-proc
 				include : with-transform [ApparentTranslate shiftAV 0]
 					if fSquareTop [VSquareTopOutline subDfAV CAP dfAV.mvs] [VShapeOutline subDfAV fStraightBar CAP (sw -- dfAV.mvs)]
@@ -204,13 +211,14 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 				include [refer-glyph right]
 				local leftG : query-glyph left
 				local yBar : begin [leftG.gizmo.unapply leftG.baseAnchors.aBar].y
-				local yOverlay : yBar - df.mvs / 2
+				local yOverlay : mix (yBar - df.mvs / 2) CAP 0.35
 				local cornerHW : VCornerHalfWidth * (df.mvs / Stroke)
 				local t : yOverlay / CAP
 				local xLeft : shift + [mix (subDf.middle - cornerHW) subDf.leftSB t]
-				include : intersection
+				local bar : intersection
 					HOverlayBar xLeft (shift + subDf.width) yOverlay
 					refer-glyph rightMask
+				include : ClipAVBarAtA leftG bar yOverlay OverlayStroke df.mvs (df.width * 2)
 				include : CenterDigraphInFrame df
 
 	do 'AY'
@@ -227,20 +235,22 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 				create-glyph "AY/Y.\(suffix)" : glyph-proc
 					local YShape : NonCursiveYShapeT straightBar bottomShape ySlabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs fCasual
 					local YSerifs : NonCursiveYShapeT straightBar bottomShape slabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs fCasual
+					local right : mix subDfAY.width (subDfAY.width - subDfAY.leftSB) : if straightBar DesignParameters.straightSmallYShapeSbShrink 1
 					include : with-transform [ApparentTranslate shiftAY 0] : glyph-proc
 						include : YShape.SmallYWholeRightHalfShape CAP Descender
-						include : YSerifs.SmallYRightTopSerifs CAP Descender
+						include : ShortenDigraphRightSerif [YSerifs.SmallYRightTopSerifs CAP Descender] right dfAY.mvs
 
 		foreach {suffix {curly bend slabKind}} [Object.entries TouchingYConfig] : do
-			local {doSlabTop doSlabBottom doSlabTopRightMotion} slabKind
+			local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
 			local ySlabKind {false doSlabBottom false false}
 			local ySerifSlabKind {doSlabTop false false doSlabTopRightMotion}
 			create-glyph "AY/Y.\(suffix)" : glyph-proc
 				local YSerifs : NonCursiveYShapeT (!curly) 0 ySerifSlabKind 0 subDfAY.width subDfAY.leftSB dfAY.mvs
+				local right : mix subDfAY.width (subDfAY.width - subDfAY.leftSB) : if (!curly) DesignParameters.straightSmallYShapeSbShrink 1
 				include : with-transform [ApparentTranslate shiftAY 0] : glyph-proc
 					include : TouchingYShape CAP Descender curly bend ySlabKind nothing false false false 0 subDfAY.width subDfAY.leftSB dfAY.mvs
 					eject-contour 'leftHalf'
-					include : YSerifs.SmallYRightTopSerifs CAP Descender
+					include : ShortenDigraphRightSerif [YSerifs.SmallYRightTopSerifs CAP Descender] right dfAY.mvs
 
 		select-variant 'AY/Y' (follow -- 'y/nonCursive')
 		derive-multi-part-glyphs-baked 'AY' 0xA73C {'AV/A' 'AY/Y'}

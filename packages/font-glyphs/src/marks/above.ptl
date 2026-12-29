@@ -335,6 +335,12 @@ glyph-block Mark-Above : begin
 		local shape : if ext0 [intersection mask0 body] body
 		return : if ext1 [intersection mask1 shape] shape
 
+	define [HorizTermJoiningLine x0 y0 x1 y1 w0 w1 heading] : begin
+		local mask : if (y0 < y1) [MaskAbove y0] [MaskBelow y0]
+		return : intersection mask : dispiro
+			flat (x0 - 0.6 * (x1 - x0)) (y0 - 0.6 * (y1 - y0)) [widths.center w0]
+			curl x1 y1 [widths.center.heading w1 heading]
+
 	define [DiagStroke x0 y0 x1 y1 w0 w1] : begin
 		if diacriticLineHoriz
 		: then : return : HorizTermLine x0 y0 x1 y1 w0 w1 true true
@@ -450,7 +456,7 @@ glyph-block Mark-Above : begin
 	glyph-block-export CaretShape
 	define [CaretLeftShape] : with-params [top bottom xMiddle width swEnd swMid [fHorizTerm 'auto']] : begin
 		if (fHorizTerm === 'auto' && diacriticLineHoriz)
-		: then : return : HorizTermLine (xMiddle - (width / 2)) bottom xMiddle top swEnd swMid true true
+		: then : return : HorizTermJoiningLine (xMiddle - (width / 2)) bottom xMiddle top swEnd swMid Upward
 		if (fHorizTerm === true)
 		: then : return : dispiro
 			flat (xMiddle - (width / 2)) bottom [widths.center.heading swEnd Upward]
@@ -460,7 +466,7 @@ glyph-block Mark-Above : begin
 			curl xMiddle top [widths.center.heading swMid Upward]
 	define [CaretRightShape] : with-params [top bottom xMiddle width swEnd swMid [fHorizTerm 'auto']] : begin
 		if (fHorizTerm === 'auto' && diacriticLineHoriz)
-		: then : return : HorizTermLine (xMiddle + (width / 2)) bottom xMiddle top swEnd swMid true true
+		: then : return : HorizTermJoiningLine (xMiddle + (width / 2)) bottom xMiddle top swEnd swMid Upward
 		if (fHorizTerm === true)
 		: then : return : dispiro
 			flat (xMiddle + (width / 2)) bottom [widths.center.heading swEnd Upward]
@@ -544,13 +550,13 @@ glyph-block Mark-Above : begin
 
 	define [CaronLeftShape] : with-params [top bottom xMiddle width swEnd swMid] : begin
 		if diacriticLineHoriz
-		: then : return : HorizTermLine (xMiddle - (width / 2)) top xMiddle bottom swEnd swMid true true
+		: then : return : HorizTermJoiningLine (xMiddle - (width / 2)) top xMiddle bottom swEnd swMid Downward
 		: else : return : dispiro
 			flat (xMiddle - (width / 2)) top [widths.center swEnd]
 			curl xMiddle bottom [widths.center.heading swMid Downward]
 	define [CaronRightShape] : with-params [top bottom xMiddle width swEnd swMid] : begin
 		if diacriticLineHoriz
-		: then : return : HorizTermLine (xMiddle + (width / 2)) top xMiddle bottom swEnd swMid true true
+		: then : return : HorizTermJoiningLine (xMiddle + (width / 2)) top xMiddle bottom swEnd swMid Downward
 		: else : return : dispiro
 			flat (xMiddle + (width / 2)) top [widths.center swEnd]
 			curl xMiddle bottom [widths.center.heading swMid Downward]
@@ -934,9 +940,18 @@ glyph-block Mark-Above : begin
 		: then : include : CompactTildeShape tt tb leftEnd rightEnd hs
 		: else : include : TildeShapeBezier tt tb leftEnd rightEnd hs hsLeft
 
-	define [TildeShapeBezier] : with-params [ttop tbot leftEnd rightEnd hs hsLeft] : glyph-proc
+	glyph-block-export DiacriticTildeShape
+	define [DiacriticTildeShape] : with-params [ttop tbot leftEnd rightEnd hs hsLeft] : TildeShapeBezier ttop tbot leftEnd rightEnd hs hsLeft diacriticLineHoriz
+
+	define [TildeShapeBezier] : with-params [ttop tbot leftEnd rightEnd hs hsLeft horizontal] : glyph-proc
 		define {z1 z2 z3 z4} : include : TildeKnots ttop tbot leftEnd rightEnd hs
-		define bone : new Arcs.Bez3 z1 z2 z3 z4
+		local h : Math.abs : ttop - tbot
+		local w : Math.abs : rightEnd - leftEnd
+		local weightFactor : clamp 0 1 : linreg 0.2 0 0.85 1 (2 * hs / h)
+		local turn : Math.min ([mix 2.35 1.55 weightFactor] * h) (0.9 * w)
+		local z2Term : if horizontal [object [x z1.x] [y (z1.y + turn)]] z2
+		local z3Term : if horizontal [object [x z4.x] [y (z4.y - turn)]] z3
+		define bone : new Arcs.Bez3 z1 z2Term z3Term z4
 		local hs0 : fallback hsLeft hs
 
 		define inner : new TaperedOffsetCurve bone (+hs0) (+hs) HVContrast
@@ -954,7 +969,8 @@ glyph-block Mark-Above : begin
 		define p1 : object [x : mix pTop.x z1.x (1 / 3)] [y : mix pTop.y z1.y (1 / 3)]
 		define p2 : object [x : mix pTop.x z1.x (2 / 3)] [y : mix pTop.y z1.y (2 / 3)]
 		define boneSlash : new Arcs.Bez3 pTop p1 p2 z1
-		define boneTilde : new Arcs.Bez3 z1 z2 z3 z4
+		local z3Terminal : if diacriticLineHoriz [object [x z4.x] [y z3.y]] z3
+		define boneTilde : new Arcs.Bez3 z1 z2 z3Terminal z4
 		local hsJ : fallback hsJoin hs
 
 		define innerS : new TaperedOffsetCurve boneSlash (+hs) (+hsJ) HVContrast
@@ -963,7 +979,15 @@ glyph-block Mark-Above : begin
 		define outerT : new TaperedOffsetCurve boneTilde (0 - hsJ) (0 - hs) HVContrast
 
 		define cs : new BezToContoursSink
-		ShapeConv.transferGenericShapeAsBezier {{innerS innerT [new Arcs.Reverted outerT] [new Arcs.Reverted outerS]}} cs GEOMETRY_PRECISION
+		if diacriticLineHoriz
+		: then : begin
+			local hookRise : 0.5 * (ttop - tbot) + 0.5 * hs
+			local hookEnd : object [x z4.x] [y (z4.y + hookRise)]
+			define boneHook : new Arcs.Bez3 z4 [object [x z4.x] [y (z4.y + hookRise / 3)]] [object [x z4.x] [y (z4.y + 2 * hookRise / 3)]] hookEnd
+			define innerH : new TaperedOffsetCurve boneHook (+hs) (+hs) HVContrast
+			define outerH : new TaperedOffsetCurve boneHook (0 - hs) (0 - hs) HVContrast
+			ShapeConv.transferGenericShapeAsBezier {{innerS innerT innerH [new Arcs.Reverted outerH] [new Arcs.Reverted outerT] [new Arcs.Reverted outerS]}} cs GEOMETRY_PRECISION
+		: else : ShapeConv.transferGenericShapeAsBezier {{innerS innerT [new Arcs.Reverted outerT] [new Arcs.Reverted outerS]}} cs GEOMETRY_PRECISION
 		currentGlyph.includeContours cs.contours
 
 	define [mixZ a b k] : object
@@ -1039,7 +1063,8 @@ glyph-block Mark-Above : begin
 		define [at z] : shiftZX z dx
 
 		local fL0 : framePt : at l0
-		local fL1 : framePt : at l1
+		local fL1Base : framePt : at l1
+		local fL1 : if diacriticLineHoriz [object [x fL0.x] [y fL1Base.y]] fL1Base
 		local fL2 : framePt : at l2
 		local fJ : framePt : at j
 		local fMu1 : framePt : at mu1
@@ -1055,7 +1080,10 @@ glyph-block Mark-Above : begin
 		define boneL : new Arcs.Bez3 fL0 fL1 fL2 fJ
 		define boneM1 : new Arcs.Bez3 fJ fMu1 fMu2 fP
 		define boneM2 : new Arcs.Bez3 fP fMd1 fMd2 fJp
-		define boneR : new Arcs.Bez3 fJp [framePt : at r1] [framePt : at r2] [framePt : at r3]
+		local fR2 : framePt : at r2
+		local fR3 : framePt : at r3
+		local fR2Terminal : if diacriticLineHoriz [object [x fR3.x] [y fR2.y]] fR2
+		define boneR : new Arcs.Bez3 fJp [framePt : at r1] fR2Terminal fR3
 
 		define innerL : new OffsetCurve boneL (+hs) HVContrast
 		define innerM1 : new OffsetCurve boneM1 (+hs) HVContrast
@@ -1111,7 +1139,7 @@ glyph-block Mark-Above : begin
 	create-glyph 'tildeAbove' 0x303 : glyph-proc
 		set-width 0
 		include : StdAnchors.wide
-		include : TildeShape
+		include : DiacriticTildeShape
 			ttop -- aboveMarkTop
 			tbot -- (aboveMarkBot + markFine / 2)
 			leftEnd -- (markMiddle - markExtend * 1.5)
@@ -1193,7 +1221,7 @@ glyph-block Mark-Above : begin
 		local tbot : mix m (aboveMarkBot + markFine / 2) 0.7
 		local fine : [AdviceStroke 4.5] / 2
 
-		include : TildeShape
+		include : DiacriticTildeShape
 			ttop -- ttop
 			tbot -- tbot
 			leftEnd -- (markMiddle - markExtend * 1.5)
@@ -1222,7 +1250,7 @@ glyph-block Mark-Above : begin
 		local ttop : mix m aboveMarkTop 0.7
 		local tbot : mix m (aboveMarkBot + markFine / 2) 0.7
 
-		define [addTilde] : TildeShape
+		define [addTilde] : DiacriticTildeShape
 			ttop -- ttop
 			tbot -- tbot
 			leftEnd -- (markMiddle - markExtend * 1.5)

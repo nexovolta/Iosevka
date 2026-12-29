@@ -216,17 +216,19 @@ glyph-block Mark-Below : begin
 	create-glyph 'wigglyLineBelow' 0x1AB6 : glyph-proc
 		set-width 0
 		include : StdAnchors.impl 0 1.5
-		include : WigglyLineShape
-			ttop -- belowMarkTop
-			tbot -- (belowMarkBot + markFine / 2)
-			width -- (markExtend * 3)
-			hs -- markHalfStroke
+		include : with-transform [Italify para.slopeAngle] : new-glyph : glyph-proc
+			include : ForceUpright
+			include : WigglyLineShape
+				ttop -- belowMarkTop
+				tbot -- (belowMarkBot + markFine / 2)
+				width -- (markExtend * 3)
+				hs -- markHalfStroke
 		include : AlignToneMarkBelow
 
 	create-glyph 'snakeBelow' 0x1DC2 : glyph-proc
 		set-width 0
 		include : StdAnchors.impl 0 1.75
-		include : SnakeBelowShape
+		include : remove-holes : SnakeBelowShape
 			ttop -- belowMarkTop
 			tbot -- (belowMarkBot - 0.55 * AccentHeight)
 			topAmp -- (markExtend * 0.85)

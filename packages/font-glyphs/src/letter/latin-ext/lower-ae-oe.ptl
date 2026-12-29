@@ -155,7 +155,7 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 						hook -- AHook
 						ada -- subDf.smallArchDepthA
 						adb -- subDf.smallArchDepthB
-						styBot -- tailSlab
+						styTop -- tailSlab
 						turned -- true
 						diag -- diag
 						arcKind -- [NarrowEArcKind arcKind]
@@ -553,6 +553,21 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 	select-variant 'ay/yRight' (follow -- 'y/nonCursive')
 
 	glyph-block-import Letter-Latin-Lower-Y : ShapeHorizontalHits
+	glyph-block-export ClipAVBarAtA
+	define [ClipAVBarAtA left bar y sw ink right] : begin
+		local yBot : y - 0.5 * sw - TINY
+		local yTop : y + 0.5 * sw + TINY
+		local inset : HSwToV : 0.15 * ink
+		local corners {}
+		foreach j [range 0 9] : begin
+			local ySample : mix yBot yTop (j / 8)
+			local hits : ShapeHorizontalHits left ySample
+			if (hits.length < 2) : throw : new Error "Cannot measure A at av bar"
+			corners.push : corner (hits.(hits.length - 1) - inset) ySample
+		corners.push : corner right yTop
+		corners.push : corner right yBot
+		return : intersection bar : spiro-outline corners
+
 	define [AvAyJoinX df] : begin
 		local aSub : df.slice 3 2
 		return : aSub.rightSB - [HSwToV : 0.5 * df.mvs]
@@ -613,22 +628,23 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 			include : df.markSet.e
 			define {left right mask rightStroke barMask} srcs
 			local xJoin : AvAyJoinX df
-			local barY : [mix 0 XH DesignParameters.aBarPos] + df.mvs * DesignParameters.aBarStrokeAdj
+			local barY : mix ([mix 0 XH DesignParameters.aBarPos] + df.mvs * DesignParameters.aBarStrokeAdj) XH 0.35
 			include [refer-glyph left] AS_BASE ALSO_METRICS
 			include : AvAyJoinedRight left right rightStroke false
 			local barHits : ShapeHorizontalHits [query-glyph barMask] barY
 			if (barHits.length < 2) : throw : new Error "Cannot measure av bar"
-			include : union
+			local bar : union
 				intersection
 					HBar.m (xJoin - [HSwToV df.mvs]) df.width barY df.mvs
 					refer-glyph barMask
 				HBar.m (xJoin - [HSwToV : 0.25 * df.mvs]) [Math.max (xJoin + [HSwToV : 0.25 * df.mvs]) (barHits.0 + [HSwToV : 0.25 * df.mvs])] barY df.mvs
+			include : ClipAVBarAtA [query-glyph left] bar barY df.mvs df.mvs (df.width * 2)
 	derive-composites 'uo' 0xAB63 'uo/u' 'uo/o'
 
 	CreateTurnedLetter 'turnae' 0x1D02 'ae' HalfAdvance (XH / 2) [DivFrame para.advanceScaleMM 3]
 	CreateTurnedLetter 'turnoe' 0x1D14 'oe' HalfAdvance (XH / 2) [DivFrame para.advanceScaleMM 3]
 
-	select-variant 'aInve/inve' (follow -- 'schwa')
+	select-variant 'aInve/inve' (follow -- 'e')
 	derive-composites 'aInve' 0xAB31 'ae/a' 'aInve/inve'
 	derive-composites 'oInve' 0xAB40 'oe/o' 'aInve/inve'
 

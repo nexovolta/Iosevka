@@ -280,7 +280,7 @@ glyph-block Letter-Latin-Lower-T : begin
 			[Just SYM-LEFT] : mix df.leftSB [xSmallTBarLeftT df] 0.5
 			__ : df.middle - [HSwToV HalfStroke]
 
-		define [xCrossBarPos df sym] : match sym
+		export : define [xCrossBarPos df sym] : match sym
 			([Just SYM-LEFT] || [Just SYM-PR-LEFT]) {([BarLeftPos df sym] + TanSlope * Stroke) (df.middle + LongJut * [Math.sqrt df.adws])}
 			__ {(df.middle - LongJut * [Math.sqrt df.adws]) (df.middle + LongJut * [Math.sqrt df.adws])}
 
@@ -306,6 +306,26 @@ glyph-block Letter-Latin-Lower-T : begin
 			include : Body df sym top bot
 			include : HBar.b xLeft (RightSB + [HSwToV Stroke]) 0
 
+	define Hooky : namespace
+		export : define BarLeftPos Hookless.BarLeftPos
+		export : define [Body df sym top bot _sw fFitHook fNoCrossbar] : glyph-proc
+			local sw : fallback _sw Stroke
+			local xLeft : BarLeftPos df sym
+			local xStem : xLeft + [HSwToV : 0.5 * sw]
+			local {xCrossLeft xEnd} : Hookless.xCrossBarPos df sym
+			local jut : xEnd - xStem - Stroke * SerifShiftX + 0.5 * Stroke * TanSlope
+			include : Hookless.Body df sym top bot sw fFitHook fNoCrossbar
+			include : tagged 'serifRB' : HSerif.rb xStem bot jut Stroke sw
+			set-base-anchor 'bottomRight' xEnd (bot + sw)
+			set-base-anchor 'palatalHookAttach' xEnd (bot + sw)
+
+		export : define [PLBody df sym top bot] : glyph-proc
+			local xLeft : BarLeftPos df sym
+			include : Body df sym top bot
+			include : HBar.b xLeft (RightSB + [HSwToV Stroke]) 0
+
+		export : define [Retroflex df sym top bot] : FlatHook.CrossRTBody df sym top bot
+
 	glyph-block-export SmallTConfig
 	define SmallTConfig : SuffixCfg.weave
 		object # body
@@ -317,6 +337,7 @@ glyph-block Letter-Latin-Lower-T : begin
 			verticalCut {dfN VerticalCut}
 			diagonalCut {dfN DiagonalCut}
 			hookless {dfF Hookless}
+			hooky {dfF Hooky}
 		object # symmetry
 			'' SYM-BALANCED
 			asymmetric SYM-LEFT
@@ -500,7 +521,7 @@ glyph-block Letter-Latin-Lower-T : begin
 			include : L.df.markSet.bp
 			set-width L.df.width
 			include : (Style.Retroflex || Style.Body) L.tDf sym top Descender
-			include : HCrossBar.top L.tDf.middle (L.shift + L.hDf.leftSB + [HSwToV L.swH]) ySmallTBarPos
+			include : HCrossBar.top L.tDf.middle (L.shift + L.hDf.leftSB + [HSwToV : 0.5 * L.swH]) ySmallTBarPos
 			include : refer-glyph 'tH/h'
 			include : CenterInkInFrame L.df
 
@@ -518,7 +539,7 @@ glyph-block Letter-Latin-Lower-T : begin
 			local L : THLayout
 			include : L.df.markSet.b
 			set-width L.df.width
-			local xBarR : L.shift + L.hDf.leftSB + [HSwToV L.swH]
+			local xBarR : L.shift + L.hDf.leftSB + [HSwToV : 0.5 * L.swH]
 			local xStem : L.tDf.middle + 0.18 * L.tDf.width
 			local hookDf : DivFrame (0.6 * L.df.adws) 2
 			local hookScale : L.swH / Stroke
