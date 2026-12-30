@@ -206,7 +206,7 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 
 	do 'v and y subglyphs for av/ay'
 		glyph-block-import Letter-Latin-V : VShape VShapeOutline VSquareTopShape VSquareTopOutline VSerifs VMotionSerifs VTopLeftSerifs VTopRightMotionSerifs VBilateralMotionSerifs NuBaseShape NuBaseLeftShape NuBaseRightShape NuBaseOutline
-		glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig TouchingYShape TouchingYConfig
+		glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig SquareTopYShape TouchingYShape TouchingYConfig CursiveYShape CursiveYConfig
 
 		define dfVY : DivFrame para.advanceScaleMM 3
 		define {subDfVY shiftVY0} : SubDfAndShift 1 dfVY 0
@@ -299,6 +299,15 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 					MaskRight (aDfVY.rightSB - [HSwToV : 0.5 * dfVY.mvs])
 
 		foreach {suffix {{straightBar fSquareTop fCasual} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
+			if fSquareTop : begin
+				create-glyph "ay/y.\(suffix)" : glyph-proc
+					include : with-transform [ApparentTranslate shiftVY 0] : glyph-proc
+						include : SquareTopYShape slabKind bottomShape XH Descender false subDfVY dfVY.mvs
+						eject-contour 'serifLT'
+				create-glyph "ay/yRight.\(suffix)" : glyph-proc
+					include : refer-glyph "ay/y.\(suffix)"
+					eject-contour 'leftHalf'
+					eject-contour 'strokeDown'
 			if (!fSquareTop) : begin
 				local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion doSlabTopLeft} slabKind
 				local ySlabKind {false doSlabBottom doSlabMotion false}
@@ -332,6 +341,18 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 			create-glyph "ay/yRight.\(suffix)" : glyph-proc
 				include : refer-glyph "ay/y.\(suffix)"
 				eject-contour 'leftHalf'
+
+		foreach {suffix {_ fFlatHump {hookShape hookEnd} slabKind}} [Object.entries CursiveYConfig] : do
+			create-glyph "ay/y.\(suffix)" : glyph-proc
+				include : with-transform [ApparentTranslate shiftVY0 0] : glyph-proc
+					include : difference
+						CursiveYShape.Arc XH 0 fFlatHump subDfVY dfVY.mvs
+						intersection [MaskLeft subDfVY.middle] [MaskAbove (XH - subDfVY.smallArchDepthB)]
+					include : hookShape XH Descender 0 subDfVY dfVY.mvs
+					include : CursiveYShape.Serifs XH slabKind subDfVY dfVY.mvs
+					eject-contour 'serifLT'
+			create-glyph "ay/yRight.\(suffix)" : glyph-proc
+				include : refer-glyph "ay/y.\(suffix)"
 
 	do 'c subglyphs'
 		glyph-block-import Letter-Latin-C : CLetterForm CConfig
@@ -551,13 +572,13 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 	derive-composites 'ao' 0xA735 'ao/a' 'ao/o'
 	derive-composites 'au' 0xA737 'au/a' 'au/u'
 	select-variant 'av/v' (follow -- 'v')
-	select-variant 'ay/y' (follow -- 'y/nonCursive')
+	select-variant 'ay/y' (follow -- 'y')
 	select-variant 'av/vRight' (follow -- 'v')
 	select-variant 'av/vMask' (follow -- 'v')
 	select-variant 'avBar/v' (follow -- 'av/v')
 	select-variant 'avBar/vRight' (follow -- 'av/v')
 	select-variant 'avBar/vMask' (follow -- 'av/v')
-	select-variant 'ay/yRight' (follow -- 'y/nonCursive')
+	select-variant 'ay/yRight' (follow -- 'y')
 
 	glyph-block-import Letter-Latin-Lower-Y : ShapeHorizontalHits
 	glyph-block-export ClipAVBarAtA
@@ -595,12 +616,14 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 			corner end 0
 			corner (end - sw) 0
 
-	define [AvAyJoinedRight left src rightStroke isY] : glyph-proc
+	define [AvAyJoinedRight left src rightStroke isY squareTop] : glyph-proc
 		local yTop : 0.65 * XH
 		local df : DivFrame para.advanceScaleMM 3
 		local down : new-glyph : glyph-proc
 			include : refer-glyph src
-			if isY : eject-contour 'rightHalf'
+			if isY : begin
+				eject-contour 'rightHalf'
+				eject-contour 'strokeUp'
 			: else : begin
 				eject-contour 'strokeUp'
 				eject-contour 'bottomCap'
@@ -612,7 +635,7 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 		local angle : [Math.atan (dx / yTop)] * 180 / Math.PI
 		include : union
 			refer-glyph rightStroke
-			intersection [MaskAbove (-1)] [MaskBelow yTop] [MaskRight (leftHits.(leftHits.length - 2) + 1)] : with-transform [Italify angle 0] : begin down
+			intersection [MaskAbove : if squareTop Descender (-1)] [MaskBelow yTop] [MaskRight (leftHits.(leftHits.length - 2) + 1)] : with-transform [ApparentTranslate [if squareTop [HSwToV : 0.05 * df.mvs] 0] 0] : with-transform [Italify angle 0] : begin down
 
 	derive-multi-part-glyphs-baked 'av' 0xA739 {'av/a' 'av/v' 'av/aMask' 'av/vRight'}
 		function [srcs gr] : glyph-proc
@@ -627,8 +650,10 @@ glyph-block Letter-Latin-Lower-AE-OE : begin
 			include : df.markSet.p
 			define {left right mask rightStroke} srcs
 			include [refer-glyph left] AS_BASE ALSO_METRICS
-			local ySuffix : fallback para.variantSelector.('y/nonCursive') ''
-			include : if [ySuffix.startsWith 'straightTouching'] [StraightTouchingAyJoin left rightStroke] [AvAyJoinedRight left right rightStroke true]
+			local ySuffix : fallback para.variantSelector.y ''
+			if [ySuffix.startsWith 'cursive']
+			: then : include : refer-glyph right
+			: else : include : if [ySuffix.startsWith 'straightTouching'] [StraightTouchingAyJoin left rightStroke] [AvAyJoinedRight left right rightStroke true ([ySuffix.startsWith 'squareTop'] && ![ySuffix.includes 'Turn'])]
 	derive-multi-part-glyphs-baked 'avBar' 0xA73B {'av/a' 'avBar/v' 'av/aMask' 'avBar/vRight' 'avBar/vMask'}
 		function [srcs gr] : glyph-proc
 			define df : include : DivFrame para.advanceScaleMM 3

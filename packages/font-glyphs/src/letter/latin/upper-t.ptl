@@ -15,7 +15,6 @@ glyph-block Letter-Latin-Upper-T : begin
 	glyph-block-import Letter-Shared-Shapes : LetterBarOverlay SerifFrame UpwardHookShape KomiHookSerifs KomiHookSerif
 	glyph-block-import Letter-Shared-Shapes : CyrDescender RetroflexHook MidHook LeftHook
 	glyph-block-import Letter-Latin-C : CLetterForm CConfig
-	glyph-block-import Letter-Latin-Upper-J : JConfig
 
 	glyph-block-export TLeftX TRightX
 	define [TLeftX df] : df.leftSB + 0.75 * OX
@@ -171,35 +170,6 @@ glyph-block Letter-Latin-Upper-T : begin
 			include : df.markSet.capital
 			include : RetroflexHook.mExt df.middle 0
 
-		foreach {jSuffix {{jBase jDf jDfHook} _}} [Object.entries JConfig] : do
-			create-glyph "TRTail.phonotypic.\(suffix).\(jSuffix)" : glyph-proc
-				local df : include : DivFrame adws
-				include : df.markSet.capital
-				local designDf : DivFrame [if para.isQuasiProportional adws [if doST (7 / 6) 1]]
-				local hookDf : if para.isQuasiProportional jDf : DivFrame [if [jSuffix.startsWith 'bentHook'] 1 (5 / 6)]
-				local hookDepthDf : if para.isQuasiProportional jDfHook hookDf
-				local cornerShift : if [jSuffix.startsWith 'cornerHook'] (0.06 * hookDf.width + [Math.max 0 : Stroke - 0.07 * CAP]) 0
-				local hookExtent : hookDf.rightSB - JBalance2 - 0.75 * hookDf.leftSB - [HSwToV HalfStroke] + 0.01 * hookDf.width + cornerShift
-				local fitWidth : 2 * [Math.max designDf.middle (hookExtent - 0.1 * designDf.width)]
-				local shape : new-glyph : glyph-proc
-					include : TShape designDf CAP doST false nothing fShort
-					eject-contour 'strokeV'
-					local j : new-glyph : glyph-proc
-						if [jSuffix.startsWith 'bentHook']
-							then : include : jBase hookDf hookDepthDf CAP Stroke 1
-							else : if [jSuffix.startsWith 'cornerHook']
-								then : include : jBase hookDf hookDepthDf CAP nothing nothing cornerShift
-								else : include : jBase hookDf hookDepthDf CAP
-						include : FlipAround (currentGlyph.advanceWidth / 2) (CAP / 2) (-1) 1
-					local attach : j.gizmo.unapply j.baseAnchors.jTopSerifAttach
-					local xAttach : j.advanceWidth - attach.x
-					include : intersection [MaskAbove 0]
-						with-transform [ApparentTranslate (designDf.middle - 0.1 * designDf.width - xAttach) 0]
-							begin j
-				include : with-transform [ApparentTranslate (df.middle - designDf.middle) 0]
-					with-transform [ScaleAround designDf.middle 0 (df.width / fitWidth) 1] shape
-				set-width df.width
-
 		create-glyph "smcpT.\(suffix)" : glyph-proc
 			local df : include : DivFrame adws
 			include : df.markSet.e
@@ -323,7 +293,6 @@ glyph-block Letter-Latin-Upper-T : begin
 	select-variant 'THookLeft' 0x1AC (follow -- 'T')
 	select-variant 'THookLeft.phonotypic' (follow -- 'T')
 	select-variant 'TRTail' 0x1AE (follow -- 'T/rTailBase')
-	select-multi-dimensional-variant 'TRTail.phonotypic' (follows -- {'T/rTailBase' 'J/rTailBase'})
 
 	CreateTurnedLetter 'turnT' 0xA7B1 'T' HalfAdvance (CAP / 2)
 
@@ -349,6 +318,7 @@ glyph-block Letter-Latin-Upper-T : begin
 	select-variant 'cyrl/twe/upper' (follow -- 'T/rTailBase')
 	derive-composites 'cyrl/Twe' 0xA68C 'cyrl/Twe/upper' 'cyrl/Twe/middle'
 	derive-composites 'cyrl/twe' 0xA68D 'cyrl/twe/upper' 'cyrl/twe/middle'
+	alias 'TRTail.phonotypic' null 'cyrl/Twe'
 
 	CreateSelectorVariants 'cyrl/Tsse' 0xA690 [Object.keys TConfig] (follow -- 'T')
 	CreateSelectorVariants 'cyrl/tsse' 0xA691 [Object.keys TConfig] (follow -- 'T')

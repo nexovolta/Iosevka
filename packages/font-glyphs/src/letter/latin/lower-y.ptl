@@ -486,83 +486,86 @@ glyph-block Letter-Latin-Lower-Y : begin
 			set xPathBot : df.leftSB + Stroke * [Math.hypot dxSlash dySlash] / dySlash
 		return : mix df.leftSB xPathBot 0.5
 
-	define [SquareTopYShape slabKind bottomShape top bot omitSerifs] : glyph-proc
+	glyph-block-export SquareTopYShape
+	define [SquareTopYShape slabKind bottomShape top bot omitSerifs _df _sw] : glyph-proc
 		local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
 		local yVertex : if (bot < 0) 0 : mix bot top 0.4
-		local yHook : bot + HalfStroke
-		local df : DivFrame 1
+		local df : fallback _df : DivFrame 1
+		local sw : fallback _sw Stroke
+		local halfSw : sw / 2
+		local yHook : bot + halfSw
 		local yJoinLocal : VSquareTopYJoin (top - yVertex)
 		local yJoinG : yVertex + yJoinLocal
 		match bottomShape
 			[Just BS-TURN] : begin
 				include : with-transform [ApparentTranslate 0 yVertex]
-					VSquareTopShape df (top - yVertex) Stroke
-				include : difference
+					VSquareTopShape df (top - yVertex) sw
+				include : tagged 'rightHalf' : difference
 					union
 						dispiro
-							widths.center Stroke
-							flat Middle yVertex [heading Downward]
-							flat Middle yHook [heading Downward]
-						HSerif.lb Middle bot [Math.max LongJut : 0.45 * (Middle - SB)] Stroke Stroke
+							widths.center sw
+							flat df.middle yVertex [heading Downward]
+							flat df.middle yHook [heading Downward]
+						HSerif.lb df.middle bot [Math.max LongJut : 0.45 * (df.middle - df.leftSB)] sw sw
 					MaskAbove yVertex
 			[Just BS-LOOP] : begin
 				include : with-transform [ApparentTranslate 0 yVertex]
-					VSquareTopShape df (top - yVertex) Stroke
-				include : difference
+					VSquareTopShape df (top - yVertex) sw
+				include : tagged 'rightHalf' : difference
 					dispiro
-						widths.center Stroke
-						flat Middle yVertex [heading Downward]
-						curl Middle (yHook + [Math.max Stroke : 0.4 * (yVertex - yHook)]) [heading Downward]
+						widths.center sw
+						flat df.middle yVertex [heading Downward]
+						curl df.middle (yHook + [Math.max sw : 0.4 * (yVertex - yHook)]) [heading Downward]
 						arcvh
-						g4 [Arch.adjust-x.bot : mix Middle SB 0.55] yHook
+						g4 [Arch.adjust-x.bot : mix df.middle df.leftSB 0.55] yHook
 						archv
-						g4 (SB + OX) [mix yHook yVertex 0.55]
+						g4 (df.leftSB + OX) [mix yHook yVertex 0.55]
 						arcvh
-						flat [Arch.adjust-x.top : mix Middle SB 0.35] (yVertex - HalfStroke) [heading Rightward]
-						curl Middle (yVertex - HalfStroke) [heading Rightward]
+						flat [Arch.adjust-x.top : mix df.middle df.leftSB 0.35] (yVertex - halfSw) [heading Rightward]
+						curl df.middle (yVertex - halfSw) [heading Rightward]
 					MaskAbove yVertex
 			__ : if (bot < yVertex) : begin
-				local vxEndL : df.middle - VCornerHalfWidth
+				local vxEndL : df.middle - VCornerHalfWidth * (sw / Stroke)
 				local dySlash : yJoinG - bot
-				local xPathBot : df.leftSB + [HSwToV Stroke]
+				local xPathBot : df.leftSB + [HSwToV sw]
 				for [local n 0] (n < 5) [inc n] : begin
 					local dxSlash : df.rightSB - xPathBot
-					set xPathBot : df.leftSB + Stroke * [Math.hypot dxSlash dySlash] / dySlash
+					set xPathBot : df.leftSB + sw * [Math.hypot dxSlash dySlash] / dySlash
 				local yLeftEnd : mix yVertex bot 0.3
 				local xLeftEnd : mix df.leftSB vxEndL ((yLeftEnd - yJoinG) / (yVertex - yJoinG))
-				local ySlashEnd : bot - 2 * Stroke
+				local ySlashEnd : bot - 2 * sw
 				local xSlashEnd : mix df.rightSB xPathBot ((ySlashEnd - yJoinG) / (bot - yJoinG))
 				define [RightSlash] : dispiro
-					widths.rhs Stroke
+					widths.rhs sw
 					corner df.rightSB yJoinG
 					corner xSlashEnd ySlashEnd
 				include : tagged 'rightHalf' : union
 					dispiro
-						widths.rhs Stroke
+						widths.rhs sw
 						corner df.rightSB top [heading Downward]
 						corner df.rightSB yJoinG [heading Downward]
 					intersection [MaskAbove bot] : RightSlash
 				include : tagged 'leftHalf' : difference
 					union
 						dispiro
-							widths.lhs Stroke
+							widths.lhs sw
 							corner df.leftSB top [heading Downward]
 							corner df.leftSB yJoinG [heading Downward]
 						dispiro
-							widths.lhs Stroke
+							widths.lhs sw
 							corner df.leftSB yJoinG
 							corner xLeftEnd yLeftEnd
 					union
 						RightSlash
 						spiro-outline
 							corner df.rightSB yJoinG
-							corner (df.width + 2 * Stroke) yJoinG
-							corner (df.width + 2 * Stroke) ySlashEnd
+							corner (df.width + 2 * sw) yJoinG
+							corner (df.width + 2 * sw) ySlashEnd
 							corner xSlashEnd ySlashEnd
-				if (doSlabBottom && !omitSerifs) : include : HSerif.mb [mix df.leftSB xPathBot 0.5] bot MidJutCenter
-		if (doSlabTop && !omitSerifs) : include : VSerifs df false top
-		if (doSlabMotion && !omitSerifs) : include : VMotionSerifs df false top
-		if (doSlabTopRightMotion && !omitSerifs) : include : let [sf : SerifFrame.fromDf [DivFrame 1] top 0] sf.rt.inner
+				if (doSlabBottom && !omitSerifs) : include : tagged 'rightHalf' : HSerif.mb [mix df.leftSB xPathBot 0.5] bot MidJutCenter sw
+		if (doSlabTop && !omitSerifs) : include : VSerifs df false top sw
+		if (doSlabMotion && !omitSerifs) : include : VMotionSerifs df false top sw
+		if (doSlabTopRightMotion && !omitSerifs) : include : let [sf : SerifFrame.fromDf df top 0 (swRef -- sw) (swSerif -- sw)] sf.rt.inner
 
 	define [SquareBottomLambdaShape slabKind bottomShape] : begin
 		local {doSlabTop doSlabBottom} slabKind
@@ -918,78 +921,99 @@ glyph-block Letter-Latin-Lower-Y : begin
 	alias "latn/lambdaStroke.curlyTailedTurn" null "latn/lambdaStrokeTailed.curlyTurn"
 	alias "latn/lambdaStroke.curlyTailedTurnSerifless" null "latn/lambdaStrokeTailed.curlyTurnSerifless"
 
+	glyph-block-export CursiveYShape CursiveYConfig
 	define CursiveYShape : namespace
-		export : define [Arc top bottom fFlatHump] : begin
+		export : define [Arc top bottom fFlatHump _df _sw] : begin
+			local df : fallback _df : DivFrame 1
+			local sw : fallback _sw Stroke
 			if fFlatHump : return : uBowl.toothlessCorner
 				top -- top
 				bottom -- bottom
-				left -- SB
-				right -- RightSB
+				left -- df.leftSB
+				right -- df.rightSB
+				stroke -- sw
+				ada -- [if _df df.smallArchDepthA SmallArchDepthA]
+				adb -- [if _df df.smallArchDepthB SmallArchDepthB]
 				rise -- 0
 			return : uBowl.shape
 				top -- top
 				bottom -- bottom
-				left -- SB
-				right -- (RightSB - [HSwToV Stroke])
+				left -- df.leftSB
+				right -- (df.rightSB - [HSwToV sw])
+				stroke -- sw
+				fine -- [if _df df.shoulderFine ShoulderFine]
+				ada -- [if _df df.smallArchDepthA SmallArchDepthA]
+				adb -- [if _df df.smallArchDepthB SmallArchDepthB]
 
-		export : define [Hook y0 bottom] : dispiro
-			widths.rhs
-			flat RightSB y0 [heading Downward]
-			curl RightSB (bottom + SmallArchDepthA)
-			HookEnd bottom
-			g4 SB (bottom + SHook)
-
-		export : define [FlatHook y0 bottom] : begin
-			local hd : FlatHookDepth [DivFrame 1] (9 / 8)
-			local xTerminal : Math.min (RightSB - hd.x - TINY) : mix SB RightSB (1 / 5)
+		export : define [Hook y0 bottom bodyBottom _df _sw] : begin
+			local df : fallback _df : DivFrame 1
+			local sw : fallback _sw Stroke
 			return : dispiro
-				widths.rhs
-				flat RightSB y0 [heading Downward]
-				curl RightSB (bottom + hd.y)
+				widths.rhs sw
+				flat df.rightSB y0 [heading Downward]
+				curl df.rightSB (bottom + [if _df df.smallArchDepthA SmallArchDepthA])
+				HookEnd bottom
+				g4 df.leftSB (bottom + SHook)
+
+		export : define [FlatHook y0 bottom bodyBottom _df _sw] : begin
+			local df : fallback _df : DivFrame 1
+			local sw : fallback _sw Stroke
+			local hd : FlatHookDepth df (9 / 8)
+			local xTerminal : Math.min (df.rightSB - hd.x - TINY) : mix df.leftSB df.rightSB (1 / 5)
+			return : dispiro
+				widths.rhs sw
+				flat df.rightSB y0 [heading Downward]
+				curl df.rightSB (bottom + hd.y)
 				arcvh
-				flat (RightSB - hd.x) bottom
+				flat (df.rightSB - hd.x) bottom
 				curl xTerminal bottom
 
-		export : define [CornerHook y0 bottom bodyBottom] : begin
-			local hd : FlatHookDepth [DivFrame 1] (9 / 8)
-			local xTerminal : Math.min (RightSB - hd.x - TINY - [HSwToV Stroke]) : mix SB RightSB (1 / 5)
-			if para.isItalic : set xTerminal : Math.min xTerminal : Math.max SB (xTerminal - 0.1 * (RightSB - SB))
-			local depth : CornerHookDepthShortened [CornerHookDepthFitted hd.y Stroke (bodyBottom - bottom)] Stroke
+		export : define [CornerHook y0 bottom bodyBottom _df _sw] : begin
+			local df : fallback _df : DivFrame 1
+			local sw : fallback _sw Stroke
+			local hd : FlatHookDepth df (9 / 8)
+			local xTerminal : Math.min (df.rightSB - hd.x - TINY - [HSwToV sw]) : mix df.leftSB df.rightSB (1 / 5)
+			if para.isItalic : set xTerminal : Math.min xTerminal : Math.max df.leftSB (xTerminal - 0.1 * (df.rightSB - df.leftSB))
+			local depth : CornerHookDepthShortened [CornerHookDepthFitted hd.y sw (bodyBottom - bottom)] sw
 			if para.isItalic : begin
-				local xStub : xTerminal + [CornerHookOffset Stroke] - [CornerHookOutset Stroke]
+				local xStub : xTerminal + [CornerHookOffset sw] - [CornerHookOutset sw]
 				return : union
 					dispiro
-						widths.rhs
-						flat RightSB y0 [heading Downward]
-						curl RightSB (bottom + hd.y)
+						widths.rhs sw
+						flat df.rightSB y0 [heading Downward]
+						curl df.rightSB (bottom + hd.y)
 						arcvh
-						flat (RightSB - hd.x) bottom
+						flat (df.rightSB - hd.x) bottom
 						flat xStub bottom [heading Leftward]
-					VBar.l xStub bottom (bottom + depth) Stroke
+					VBar.l xStub bottom (bottom + depth) sw
 			return : dispiro
-				widths.rhs
-				flat RightSB y0 [heading Downward]
-				curl RightSB (bottom + hd.y)
+				widths.rhs sw
+				flat df.rightSB y0 [heading Downward]
+				curl df.rightSB (bottom + hd.y)
 				arcvh
-				flat (RightSB - hd.x) bottom
-				CornerHookEnd xTerminal bottom depth Stroke (-1) 1
+				flat (df.rightSB - hd.x) bottom
+				CornerHookEnd xTerminal bottom depth sw (-1) 1
 
-		define [Cut y0 bottom diagonal] : begin
+		define [Cut y0 bottom diagonal _df _sw] : begin
+			local df : fallback _df : DivFrame 1
+			local sw : fallback _sw Stroke
 			local shape : dispiro
-				widths.rhs Stroke
-				flat RightSB y0 [heading Downward]
-				curl RightSB (bottom + SmallArchDepthA)
+				widths.rhs sw
+				flat df.rightSB y0 [heading Downward]
+				curl df.rightSB (bottom + [if _df df.smallArchDepthA SmallArchDepthA])
 				if diagonal
-					DeltaCutEnd [mix SB RightSB 0.5] SB (bottom + O) (bottom + 0.2 * SHook) Stroke
-					list [HookEnd bottom] [g4 (SB - [VerticalCutExtension SHook Stroke]) (bottom + SHook)]
-			return : if diagonal shape [CutArcTerminal shape SB y0 bottom Stroke true false]
+					DeltaCutEnd [mix df.leftSB df.rightSB 0.5] df.leftSB (bottom + O) (bottom + 0.2 * SHook) sw
+					list [HookEnd bottom] [g4 (df.leftSB - [VerticalCutExtension SHook sw]) (bottom + SHook)]
+			return : if diagonal shape [CutArcTerminal shape df.leftSB y0 bottom sw true false]
 
-		export : define [VerticalCut y0 bottom] : Cut y0 bottom false
-		export : define [DiagonalCut y0 bottom] : Cut y0 bottom true
+		export : define [VerticalCut y0 bottom bodyBottom df sw] : Cut y0 bottom false df sw
+		export : define [DiagonalCut y0 bottom bodyBottom df sw] : Cut y0 bottom true df sw
 
-		export : define [Serifs top slabKind] : glyph-proc
+		export : define [Serifs top slabKind _df _sw] : glyph-proc
 			local {doSlabTop doSlabBottom doSlabMotion doSlabTopRightMotion} slabKind
-			local sf : SerifFrame.fromDf [DivFrame 1] top 0
+			local df : fallback _df : DivFrame 1
+			local sw : fallback _sw Stroke
+			local sf : SerifFrame.fromDf df top 0 (swRef -- sw) (swSerif -- sw)
 			if doSlabTop : begin
 				include sf.lt.outer
 				if (!doSlabMotion) : include sf.rt.inner
