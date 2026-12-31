@@ -11,8 +11,9 @@ glyph-block Letter-Latin-Upper-R : begin
 	glyph-block-import Mark-Adjustment : LeaningAnchor
 	glyph-block-import Letter-Shared : CreateTurnedLetter ThreeQuarterDf
 	glyph-block-import Letter-Shared-Metrics : BowlXDepth
-	glyph-block-import Letter-Shared-Shapes : RightwardTailedBar RetroflexHook PalatalHook
+	glyph-block-import Letter-Shared-Shapes : RightwardTailedBar RetroflexHook PalatalHook CyrTopLeftBar
 	glyph-block-import Letter-Latin-Upper-P : PShape RevPShape PBarPosY PRotundaShape BBPShape PShapeOutline
+	glyph-block-import Letter-Latin-Upper-P-Shared : PShapeOutlineKnots
 
 	define [RLegTerminalX fStraightLeg right sw] : right - [if fStraightLeg 2 0] * OX
 	define [RevRLegTerminalX fStraightLeg left sw] : left + [if fStraightLeg 2 0] * OX
@@ -144,29 +145,68 @@ glyph-block Letter-Latin-Upper-R : begin
 		local-parameter : sw -- Stroke
 		local-parameter : legBottom -- 0
 		local-parameter : bowlShift -- 0
+		local-parameter : preserveBrokenBowl -- false
 
 		local fSlabBot : slab && slab !== PShape.SlabMotion
 		local fBroken : legShape === RLegShape.StraightBroken
-		local right : df.rightSB - O - [if slab 0.125 0] * Jut
 		local charLeft : mix 0 df.leftSB mul
 		local legTop : RLegTop top sw bp
+		local legSw sw
+		if (fBroken && open) : set legSw : Math.min sw [VSwToH : 0.4 * (df.rightSB - df.leftSB)]
+		local baseRight : df.rightSB - O - [if slab 0.125 0] * Jut
+		local relief 0
+		if (fBroken && open) : begin
+			local [object xStem yJoin xEnd] : RLegShape.BrokenJoin legTop legBottom df.middle baseRight charLeft legSlab legSw
+			set relief : Math.max 0 (0.18 * (df.rightSB - df.leftSB) - (xEnd - xStem))
+			if (fSlabBot && legBottom === 0) : begin
+				# Keep the diagonal clear of the base serif rather than trapping a counter.
+				local serifRight : charLeft + [HSwToV : 0.5 * sw] + Jut - [HSwToV : 0.5 * (Stroke - sw)]
+				local fraction : Math.max 0.1 ((yJoin - sw) / yJoin)
+				local clearance : Math.max 2 [HSwToV : 0.05 * sw]
+				set relief : Math.max relief ((serifRight + clearance - xStem) / fraction - (xEnd - xStem))
+		local right : baseRight + relief
+		local actualBowlShift bowlShift
+		if (fBroken && open) : set actualBowlShift : Math.min (0.9 * [HSwToV sw]) (bowlShift + relief + [HSwToV : sw * [clamp 0 0.35 : StrokeWidthBlend 0 0.35 sw]])
 		include : difference
 			if fBroken
 			: then : begin
-				local [object xStem yJoin xEnd] : RLegShape.BrokenJoin legTop legBottom df.middle right charLeft legSlab sw
+				local [object xStem yJoin xEnd] : RLegShape.BrokenJoin legTop legBottom df.middle right charLeft legSlab legSw
+				local legWidth : [HSwToV legSw] * [DiagCor (yJoin - legBottom) (xEnd - xStem) 0 legSw]
+				local maskExt : if actualBowlShift (2 + Width / [Math.max 1 : Math.abs (xEnd - xStem)]) 2
+				local bowl : with-transform [ApparentTranslate actualBowlShift 0] : PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- null) (bp -- bp) (sw -- sw) (withBar -- false)
 				union
 					tagged 'strokeL' : VBar.l charLeft 0 top sw
 					if slab [slab top df sw mul] [no-shape]
-					intersection
-						with-transform [ApparentTranslate bowlShift 0] : PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- null) (bp -- bp) (sw -- sw) (withBar -- false)
-						MaskAboveLine xStem yJoin xEnd legBottom [if bowlShift (2 + Width / [Math.max 1 : Math.abs (xEnd - xStem)]) 2]
+					if (preserveBrokenBowl && !open)
+						begin
+							local yBowl : PBarPosY top sw bp
+							local xCut : [mix xStem xEnd ((yJoin - yBowl) / (yJoin - legBottom))] + 0.5 * legWidth
+							local turnClearance : sw * [clamp 0.125 0.25 : StrokeWidthBlend 0.25 0.125]
+							dispiro
+								widths.rhs sw
+								PShapeOutlineKnots top df mul bp O sw 0 null null xCut (xCut + [HSwToV turnClearance] + TINY)
+						if open
+							begin
+								local yBowl : PBarPosY top sw bp
+								local turnRadius : BowlXDepth top yBowl df.leftSB df.rightSB sw
+								local xTurn : [Arch.adjust-x.bot (df.rightSB - turnRadius) (sw -- sw)] + actualBowlShift
+								local xAtBowl : mix xEnd xStem ((yBowl + sw - legBottom) / (yJoin - legBottom))
+								local openShift : Math.max (legWidth + 0.1 * (df.rightSB - df.leftSB)) (xTurn - xAtBowl + 0.35 * sw)
+								intersection
+									begin bowl
+									union
+										MaskAboveLine (xStem + openShift) yJoin (xEnd + openShift) legBottom maskExt
+										MaskAbove : mix top legTop 0.55
+							intersection
+								begin bowl
+								MaskAboveLine xStem yJoin xEnd legBottom maskExt
 			: else : PShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- slab) (bp -- bp) (sw -- sw)
-			if open
+			if (open && !fBroken)
 				PShape.OpenGap (df -- df) (mul -- mul) (bp -- bp) (top -- top) (bot -- [if fSlabBot sw 0]) (sw -- sw)
 				no-shape
 		include : difference
-			legShape legTop legBottom df.middle right top charLeft legSlab sw
-			if open
+			legShape legTop legBottom df.middle right top charLeft legSlab legSw
+			if (open && !fBroken)
 				PShape.OpenGap (df -- df) (mul -- mul) (bp -- bp) (top -- top) (bot -- 0) (sw -- sw)
 				no-shape
 
@@ -225,26 +265,49 @@ glyph-block Letter-Latin-Upper-R : begin
 
 		local fSlabBot : slab && slab !== RevPShape.SlabMotion
 		local fBroken : legShape === RevRLegShape.StraightBroken
-		local left : df.leftSB + O + [if slab 0.125 0] * Jut
 		local charRight : mix df.width df.rightSB mul
 		local legTop : RLegTop top sw bp
+		local legSw sw
+		if (fBroken && open) : set legSw : Math.min sw [VSwToH : 0.4 * (df.rightSB - df.leftSB)]
+		local baseLeft : df.leftSB + O + [if slab 0.125 0] * Jut
+		local relief 0
+		if (fBroken && open) : begin
+			local [object xStem yJoin xEnd] : RevRLegShape.BrokenJoin legTop 0 baseLeft df.middle charRight legSlab legSw
+			set relief : Math.max 0 (0.18 * (df.rightSB - df.leftSB) - (xStem - xEnd))
+			if fSlabBot : begin
+				local serifLeft : charRight - [HSwToV : 0.5 * sw] - Jut + [HSwToV : 0.5 * (Stroke - sw)]
+				local fraction : Math.max 0.1 ((yJoin - sw) / yJoin)
+				local clearance : Math.max 2 [HSwToV : 0.05 * sw]
+				set relief : Math.max relief ((xStem - serifLeft + clearance) / fraction - (xStem - xEnd))
+		local left : baseLeft - relief
+		local bowlShift 0
+		if (fBroken && open) : set bowlShift : Math.min (0.9 * [HSwToV sw]) (relief + [HSwToV : sw * [clamp 0 0.35 : StrokeWidthBlend 0 0.35 sw]])
 		include : difference
 			if fBroken
 			: then : begin
-				local [object xStem yJoin xEnd] : RevRLegShape.BrokenJoin legTop 0 left df.middle charRight legSlab sw
+				local [object xStem yJoin xEnd] : RevRLegShape.BrokenJoin legTop 0 left df.middle charRight legSlab legSw
+				local yBowl : PBarPosY top sw bp
+				local turnRadius : BowlXDepth top yBowl df.leftSB df.rightSB sw
+				local xTurn : [Arch.adjust-x.bot (df.leftSB + turnRadius) (sw -- sw)] - bowlShift
+				local xAtBowl : mix xEnd xStem ((yBowl + sw) / yJoin)
+				local openShift : Math.max ([HSwToV legSw] * [DiagCor yJoin (xEnd - xStem) 0 legSw] + 0.1 * (df.rightSB - df.leftSB)) (xAtBowl - xTurn + 0.35 * sw)
 				union
 					tagged 'strokeR' : VBar.r charRight 0 top sw
 					if slab [slab top df sw mul] [no-shape]
 					intersection
-						RevPShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- null) (bp -- bp) (sw -- sw) (withBar -- false)
-						MaskAboveLine xStem yJoin xEnd 0 2
+						with-transform [ApparentTranslate (-bowlShift) 0] : RevPShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- null) (bp -- bp) (sw -- sw) (withBar -- false)
+						if open
+							union
+								MaskAboveLine (xStem - openShift) yJoin (xEnd - openShift) 0 2
+								MaskAbove : mix top legTop 0.55
+							MaskAboveLine xStem yJoin xEnd 0 2
 			: else : RevPShape top (df -- df) (mul -- mul) (overshoot -- O) (slab -- slab) (bp -- bp) (sw -- sw)
-			if open
+			if (open && !fBroken)
 				RevPShape.OpenGap (df -- df) (mul -- mul) (bp -- bp) (top -- top) (bot -- [if fSlabBot sw 0]) (sw -- sw)
 				no-shape
 		include : difference
-			legShape legTop 0 left df.middle top charRight legSlab sw
-			if open
+			legShape legTop 0 left df.middle top charRight legSlab legSw
+			if (open && !fBroken)
 				RevPShape.OpenGap (df -- df) (mul -- mul) (bp -- bp) (top -- top) (bot -- 0) (sw -- sw)
 				no-shape
 		if tailed : begin
@@ -342,6 +405,19 @@ glyph-block Letter-Latin-Upper-R : begin
 				[Just PShape.SlabMotion] : PShape.SlabMotion CAP [DivFrame 1] sw 1
 				__ : glyph-proc
 
+		create-glyph "Yr.phonotypic.\(suffix)" : glyph-proc
+			local df : include : DivFrame para.advanceScaleM
+			include : df.markSet.capital
+			local packed : ThreeQuarterDf para.advanceScaleM swCap
+			local sw : packed.adviceThinnerStroke2 2.75 3 CAP
+			local xShift : df.width - packed.width
+			local xStem : xShift + packed.leftSB
+			set-base-anchor 'strike' (xShift + packed.middle) [mix [PBarPosY CAP sw PShape.BarPos] CAP 0.5]
+			include : with-transform [ApparentTranslate xShift 0] : new-glyph : glyph-proc
+				include : RShape legShape CAP (df -- packed) (sw -- sw) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap) (preserveBrokenBowl -- true)
+				eject-contour 'serifLT'
+			include : CyrTopLeftBar df xStem CAP sw (xStem - df.width / 4)
+
 		create-glyph "smcpRLongLeg.\(suffix)" : glyph-proc
 			include : MarkSet.p
 			include : StrikeAnchor XH swXH
@@ -420,6 +496,7 @@ glyph-block Letter-Latin-Upper-R : begin
 	select-variant 'RRTail' 0x2C64
 
 	select-variant 'Yr' 0x1A6 (follow -- 'R')
+	select-variant 'Yr.phonotypic' (follow -- 'R')
 	select-variant 'smcpRLongLeg' 0xAB46 (follow -- 'R')
 
 	select-multi-dimensional-variant 'RRotunda' 0xA75A (follows -- {'RRotunda' 'cyrl/Ze/topSerif'})

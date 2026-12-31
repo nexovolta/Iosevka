@@ -13,7 +13,7 @@ glyph-block Letter-Latin-Lower-R : begin
 	glyph-block-import Mark-Above : MeasureGlyphBounds
 	glyph-block-import Letter-Shared : CreateAccentedComposition CreateTurnedLetter
 	glyph-block-import Letter-Shared-Shapes : CurlyTail FlatHookDepth PalatalHook RetroflexHook FlatEaredStem
-	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut
+	glyph-block-import Letter-Shared-Shapes : StemCutY ApplyDiagCut CyrTopLeftBar
 	glyph-block-import Letter-Arc-Hook : RMode RDim StandardRHook HooklessRHook CornerHookOutset CutArcTerminal DeltaCutStart VerticalCutExtension
 	glyph-block-import Letter-Latin-Lower-I : CasualTop ILTopStageConfig
 	glyph-block-import Letter-Latin-Upper-T : TShape
@@ -353,6 +353,20 @@ glyph-block Letter-Latin-Lower-R : begin
 	foreach {suffix {ear {BaseBody df modeSans modeSerifed} cut {doTS doBS}}} [pairs-of SmallRConfig] : do
 		define mode : if (doTS || doBS) modeSerifed modeSans
 		define Body : if (ear === 'diagonal' || ear === 'flat' || ear === 'semi' || ear === 'tailed') [RTailedEar ear BaseBody] BaseBody
+		define earPrefix : match ear
+			[Just 'earlessCornerHTB'] 'earlessCornerHTB'
+			[Just 'earlessCorner'] 'earlessCorner'
+			[Just 'earlessRounded'] 'earlessRounded'
+			[Just 'diagonal'] 'diagonalTailed'
+			[Just 'flat'] 'flatTailed'
+			[Just 'semi'] 'semiTailed'
+			[Just 'maskedTailed'] 'tailed'
+			__ : if [suffix.startsWith 'earlessRounded'] 'earlessRounded' ''
+		define tail : suffix.slice earPrefix.length
+		define ptmnSuffix : if earPrefix ([tail.0.toLowerCase] + [tail.slice 1]) suffix
+		define ptmnConfig : begin SmallRConfig.(ptmnSuffix)
+		define {unusedEar {PtmnBody unusedDf ptmnModeSans ptmnModeSerifed} unusedCut {unusedTS unusedBS}} ptmnConfig
+		define ptmnMode : if doBS ptmnModeSerifed ptmnModeSans
 
 		create-glyph "r.\(suffix)" : glyph-proc
 			set-width df.width
@@ -362,6 +376,22 @@ glyph-block Letter-Latin-Lower-R : begin
 			include : setMarks XH 0 doTS doBS
 
 			include : Body df mode XH 0 doTS doBS cut
+
+		create-glyph "rWithLeftTie.phonotypic.\(suffix)" : glyph-proc
+			local target : include : DivFrame 1
+			include : target.markSet.e
+			local scale : 3 / 4
+			local xShift : target.width * (1 - scale)
+			define [object rBarLeftX setMarks] : RDim target ptmnMode
+			local xStem : xShift + scale * rBarLeftX
+			include : with-transform [ApparentTranslate xShift 0] : glyph-proc
+				include : with-transform [ApparentScaleX scale] : glyph-proc
+					include : setMarks XH 0 false doBS
+					include : new-glyph : glyph-proc
+						include : PtmnBody target ptmnMode XH 0 false doBS ''
+						eject-contour 'serifLT'
+					include : VBar.l rBarLeftX 0 XH
+			include : CyrTopLeftBar target xStem XH Stroke (xStem - target.width / 4) (xStem + scale * [HSwToV Stroke] + O)
 
 		create-glyph "rLongLeg.\(suffix)" : glyph-proc
 			set-width df.width
@@ -498,6 +528,7 @@ glyph-block Letter-Latin-Lower-R : begin
 					FlipAround df.middle (XH / 2)
 
 	select-variant 'r' 'r'
+	select-variant 'rWithLeftTie.phonotypic' (follow -- 'r')
 	link-reduced-variant 'r/sansSerif' 'r' MathSansSerif
 	select-variant 'turnr' 0x279 (follow -- 'r')
 	select-variant 'turnrLongLeg' 0x27A (follow -- 'r')

@@ -1123,6 +1123,7 @@ Older `unilateral-*` and `bilateral-*` selections for these designs were removed
     <tr><td><code>L</code> with serifs (default for Slab)</td></tr>
     </table></details>
   - Styles for `M`
+    - Crossing centers: `asymmetric`, `reverse-asymmetric`, or `double-v`, followed by `-serifless`, `-motion-serifed`, or `-serifed`. Prefix `slanted-sides-` for slanted sides.
     <details><summary>12 variants</summary>
     <table>
     <tr><td rowspan="2" width="60"><img src="../images/cv-capital-m-hanging-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-capital-m-hanging-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>capital-m = 'hanging-serifless'</code>, <code>cv23 = 1</code></td></tr>
@@ -5534,6 +5535,7 @@ Older `unilateral-*` and `bilateral-*` selections for these designs were removed
     </table></details>
   - Cursive `cyrl-de` choices also select cursive forms for `ԫ`, `ԭ`, `ꙣ`, `ꚁ`, and `ꚉ` in upright fonts.
   - Styles for `м` (Cyrillic Lower Em)
+    - Crossing centers use the same `asymmetric`, `reverse-asymmetric`, and `double-v` names and serif suffixes as `M`. They also support `slanted-sides-`, `-tailed`, and `-leftward-tailed` where those combinations are available.
     <details><summary>12 variants</summary>
     <table>
     <tr><td rowspan="2" width="60"><img src="../images/cv-cyrl-em-hanging-serifless.light.svg#gh-light-mode-only" width=32/><img src="../images/cv-cyrl-em-hanging-serifless.dark.svg#gh-dark-mode-only" width=32/></td><td><code>cyrl-em = 'hanging-serifless'</code>, <code>cv96 = 1</code></td></tr>
@@ -6729,4 +6731,8 @@ unmirrored U shapes, and reversed turned-M forms for ꟽ and ꟺ. The PTMN form 
 ẟ has a dot fused to its upper hook. Barred and superscript small-cap I forms
 (ᵻᶦᶧ) follow the PTMN small-cap I; ᵼ follows the PTMN lowercase iota.
 Its capital Ð has an upper crossed spur and a plain baseline; Ƭ has its
-hook on the right.
+hook on the right. Ʀ and 𝽡 use R/r forms with a Cyrillic-style top-left bar
+instead of their default forms; their R/r bodies occupy three quarters of the
+advance, and the left bars extend one quarter of the advance. The lowercase
+form follows the selected base serif, hook and flat-ear shape; earless and
+tailed-ear selections use the standard ear.

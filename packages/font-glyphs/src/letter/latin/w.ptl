@@ -531,25 +531,24 @@ glyph-block Letter-Latin-W : begin
 
 		include : new-glyph : glyph-proc
 			include : MShape top df (form -- 2) (slabType -- 0) (middleYExt -- (top - wMidHeightExt))
-			include : FlipAround (df.width / 2) (top / 2)
+			include : FlipAround df.middle (top / 2)
 
 		include : WSerifs df top bodyType slabType
 
 	define [WVSHookRightShape df top bodyType slabType midHClass] : glyph-proc
 		include : WVertSides df top bodyType slabType midHClass
 
-		# Eject unnecessary contours
 		eject-contour 'strokeLeftBar'
 		eject-contour 'serifRT'
 
 		define sideSw : df.adviceStroke 3
-		include : dispiro
-			widths.rhs sideSw
-			flat df.rightSB ((top - O) - TailY - HalfStroke) [heading Downward]
-			curl df.rightSB [Math.min (0.8 * top) (((top - O) - TailY - HalfStroke) - TINY)] [heading Downward]
-			straight.down.end df.rightSB 0 [widths.rhs.heading [df.adviceStroke 4] Downward]
-
-		include : VerticalHook.r df.rightSB ((top - O) - TailY - HalfStroke) TailX (-TailY) sideSw
+		include : union
+			dispiro
+				widths.rhs sideSw
+				flat df.rightSB ((top - O) - TailY - HalfStroke) [heading Downward]
+				curl df.rightSB [Math.min [mix 0 top 0.8] (((top - O) - TailY - HalfStroke) - TINY)] [heading Downward]
+				straight.down.end df.rightSB 0 [widths.rhs.heading [df.adviceStroke 4] Downward]
+			VerticalHook.r df.rightSB ((top - O) - TailY - HalfStroke) TailX (-TailY) sideSw
 
 	define [WRounded df top bodyType slabType midHClass] : glyph-proc
 		local wMidHeight : WMidHeight df top bodyType midHClass
@@ -557,7 +556,7 @@ glyph-block Letter-Latin-W : begin
 
 		include : new-glyph : glyph-proc
 			include : EarlessRoundedDoubleArchSmallMShape df top 0 (top - wMidHeightExt) 0
-			include : FlipAround (df.width / 2) (top / 2)
+			include : FlipAround df.middle (top / 2)
 
 		include : WSerifs df top bodyType slabType
 
@@ -567,7 +566,7 @@ glyph-block Letter-Latin-W : begin
 
 		include : new-glyph : glyph-proc
 			include : EarlessRoundedSingleArchSmallMShape df top 0 (top - wMidHeightExt) 0
-			include : FlipAround (df.width / 2) (top / 2)
+			include : FlipAround df.middle (top / 2)
 
 		include : WSerifs df top bodyType slabType
 
@@ -577,7 +576,7 @@ glyph-block Letter-Latin-W : begin
 
 		include : new-glyph : glyph-proc
 			include : EarlessRoundedDoubleArchSmallMShape df top ((0 + O) + TailY + HalfStroke) (top - wMidHeightExt) 0
-			include : FlipAround (df.width / 2) (top / 2)
+			include : FlipAround df.middle (top / 2)
 
 		include : WSerifs df top bodyType slabType
 		eject-contour 'serifRT'
@@ -590,7 +589,7 @@ glyph-block Letter-Latin-W : begin
 
 		include : new-glyph : glyph-proc
 			include : EarlessRoundedSingleArchSmallMShape df top ((0 + O) + TailY + HalfStroke) (top - wMidHeightExt) 0
-			include : FlipAround (df.width / 2) (top / 2)
+			include : FlipAround df.middle (top / 2)
 
 		include : WSerifs df top bodyType slabType
 		eject-contour 'serifRT'

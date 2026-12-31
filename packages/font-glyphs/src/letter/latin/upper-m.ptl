@@ -32,6 +32,9 @@ glyph-block Letter-Latin-Upper-M : begin
 	define MID-ALMOST 2
 	define MID-YSTEM 3
 	define MID-YSTEM-ALMOST 4
+	define MID-ASYMMETRIC 5
+	define MID-REVERSE-ASYMMETRIC 6
+	define MID-DOUBLE-V 7
 
 	define SLAB-NONE 0
 	define SLAB-AUTO 1
@@ -40,7 +43,7 @@ glyph-block Letter-Latin-Upper-M : begin
 	define SLAB-FULL 4
 
 	glyph-block-export MShape
-	define [MShape] : with-params [top df form slabType slanted [kMidHang df.adws] [middleYExt nothing] [tailed false] [leftTailed false]] : glyph-proc
+	define [MShape] : with-params [top df form slabType slanted [kMidHang df.adws] [middleYExt nothing] [tailed false] [leftTailed false] [midKind MID-HANGING]] : glyph-proc
 		local sidesSlope : if slanted 0.04 0.00
 		local xLeftTop : df.leftSB + (top - 0) * sidesSlope
 		local xRightTop : df.rightSB - (top - 0) * sidesSlope
@@ -80,31 +83,76 @@ glyph-block Letter-Latin-Upper-M : begin
 			[Just FORM-ALMOST-FLAT] 1.50
 			__ 1.00
 		local swMiddleShrink : kMidBotStrokeShrink * swMiddle
+		local xMidLeftTop : xLeftTop + kMidShift * [HSwToV swSideTop]
+		local xMidRightTop : xRightTop - kMidShift * [HSwToV swSideTop]
+		local xMidLeftBot : df.middle - [HSwToV : 0.5 * swMiddleShrink]
+		local xMidRightBot : df.middle + [HSwToV : 0.5 * swMiddleShrink]
+		local yMidBot middleY
 
+		local pInkTrap 0.2
 		include : tagged 'strokeLeftBar' : if leftTailed
 			LegShape
 				ztop -- [Point.fromXY Point.Type.Corner xLeftTop top]
 				zbot -- [Point.fromXY Point.Type.Corner [mix df.leftSB 0 : if SLAB 1.00 0.75] 0]
-				xmid -- [mix df.leftSB xLeftTop 0.2]
+				xmid -- [mix df.leftSB xLeftTop pInkTrap]
 				sw -- swSideBot
 				fine -- swSideTop
-				smid -- [mix swSideBot swSideTop : clamp 0.00 0.25 : ([mix top (0 + swSideBot / 2 + TailY) 0.75] - [mix 0 top 0.2]) / (0.8 * (top - 0))]
+				smid -- [mix swSideBot swSideTop : clamp 0 1 : ([mix top (0 + swSideBot / 2 + TailY) 0.75] - [mix 0 top pInkTrap]) / ((1 - pInkTrap) * (top - 0))]
 			dispiro
-				flat df.leftSB [if (form === FORM-SAN-SMALL) Descender 0] [widths.heading 0 swSideBot Upward]
-				curl [mix df.leftSB xLeftTop 0.2] (top * 0.2) [heading Upward]
-				straight.up.end xLeftTop top [widths.heading 0 swSideTop Upward]
+				flat df.leftSB [if (form === FORM-SAN-SMALL) Descender 0] [widths.rhs.heading swSideBot Upward]
+				curl [mix df.leftSB xLeftTop pInkTrap] [mix 0 top pInkTrap] [heading Upward]
+				straight.up.end xLeftTop top [widths.rhs.heading swSideTop Upward]
 		if tailed : include : tagged 'strokeRightBar' : RightwardTailedBar df.rightSB 0 top swSideBot
 		if (!tailed) : include : tagged 'strokeRightBar' : dispiro
-			flat df.rightSB 0 [widths.heading swSideBot 0 Upward]
-			curl [mix df.rightSB xRightTop 0.2] (top * 0.2) [heading Upward]
-			straight.up.end xRightTop top [widths.heading swSideTop 0 Upward]
-		include : dispiro
-			flat (xLeftTop + kMidShift * [HSwToV swSideTop]) top [widths.lhs.heading swMiddle Downward]
-			curl (df.middle - [HSwToV : 0.5 * swMiddleShrink]) middleY [widths.lhs.heading swMiddleShrink Downward]
-		include : dispiro
-			flat (xRightTop - kMidShift * [HSwToV swSideTop]) top [widths.rhs.heading swMiddle Downward]
-			curl (df.middle + [HSwToV : 0.5 * swMiddleShrink]) middleY [widths.rhs.heading swMiddleShrink Downward]
-		if (middleYExt !== nothing) : include : VBar.m df.middle middleYExt middleY swMiddleShrink
+			flat df.rightSB 0 [widths.lhs.heading swSideBot Upward]
+			curl [mix df.rightSB xRightTop pInkTrap] [mix 0 top pInkTrap] [heading Upward]
+			straight.up.end xRightTop top [widths.lhs.heading swSideTop Upward]
+		if (midKind >= MID-ASYMMETRIC)
+			then : begin
+				local xLeft : xLeftTop + [HSwToV : 0.5 * swSideTop]
+				local xRight : xRightTop - [HSwToV : 0.5 * swSideTop]
+				local sw : AdviceStroke 3.625 : Math.sqrt df.adws
+				local pBase : if (midKind === MID-DOUBLE-V) 0.315 0.3
+				local p : clamp pBase 0.46 : StrokeWidthBlend pBase 0.46 sw
+				local xBotLeft : mix xLeft xRight p
+				local xBotRight : mix xRight xLeft p
+				set xMidLeftTop xLeft
+				set xMidRightTop xRight
+				set xMidLeftBot xBotRight
+				set xMidRightBot xBotLeft
+				set yMidBot 0
+				local swInner : sw * [DiagCorDs top (xBotRight - xLeft) sw]
+				local outerMask : spiro-outline
+					corner xLeftTop top
+					corner xRightTop top
+					corner df.rightSB 0
+					corner df.leftSB 0
+				local leftToRight : intersection outerMask : dispiro
+					flat xLeft top [widths.center.heading swInner Downward]
+					curl xBotRight 0 [widths.center.heading swInner Downward]
+				local rightToLeft : intersection outerMask : dispiro
+					flat xRight top [widths.center.heading swInner Downward]
+					curl xBotLeft 0 [widths.center.heading swInner Downward]
+				local clipRight : spiro-outline
+					corner xRight top
+					corner xBotLeft 0
+					corner df.width 0
+					corner df.width top
+				local clipLeft : spiro-outline
+					corner xLeft top
+					corner xBotRight 0
+					corner 0 0
+					corner 0 top
+				include : difference leftToRight : if (midKind === MID-ASYMMETRIC) clipRight [no-shape]
+				include : difference rightToLeft : if (midKind === MID-REVERSE-ASYMMETRIC) clipLeft [no-shape]
+			else : begin
+				include : dispiro
+					flat xMidLeftTop top [widths.lhs.heading swMiddle Downward]
+					curl xMidLeftBot middleY [widths.lhs.heading swMiddleShrink Downward]
+				include : dispiro
+					flat xMidRightTop top [widths.rhs.heading swMiddle Downward]
+					curl xMidRightBot middleY [widths.rhs.heading swMiddleShrink Downward]
+				if (middleYExt !== nothing) : include : VBar.m df.middle middleYExt middleY swMiddleShrink
 
 		local sfT : SerifFrame top 0 xLeftTop xRightTop
 			swRef -- swSideBot
@@ -124,23 +172,15 @@ glyph-block Letter-Latin-Upper-M : begin
 				if leftTailed [no-shape] : if para.isItalic sfB.lb.outer sfB.lb.full
 				if tailed [no-shape] : if para.isItalic sfB.rb.outer sfB.rb.full
 
-		return : object swSideBot swSideTop swMiddleShrink xLeftTop xRightTop kMidShift middleY
+		return : object swSideBot swSideTop swMiddleShrink xLeftTop xRightTop kMidShift middleY xMidLeftTop xMidRightTop xMidLeftBot xMidRightBot yMidBot
 
-	define [CyrSoftEmShape] : with-params [top df form slabType slanted vSlab [middleYExt nothing] [leftTailed false]] : glyph-proc
+	define [CyrSoftEmShape] : with-params [top df form slabType slanted vSlab [middleYExt nothing] [leftTailed false] [kMidHang df.adws] [midKind MID-HANGING]] : glyph-proc
 		local subDf : df.slice 4 3
 		local sidesSlope : if slanted 0.04 0
 		local xRightTop : subDf.rightSB - top * sidesSlope
 		local xTopBarRightEnd : mix df.width df.rightSB : if vSlab 0.25 0.375
 
-		local swSideBot : match form
-			[Just FORM-SAN-SMALL] : AdviceStroke 2.5 subDf.adws
-			[Just FORM-SAN] : AdviceStroke 2.5 subDf.adws
-			[Just FORM-TURN-W] : AdviceStroke 2.5 subDf.adws
-			[Just FORM-HANGING] : AdviceStroke 2.5 subDf.adws
-			[Just FORM-YSTEM] : AdviceStroke 2.5 subDf.adws
-			__ : AdviceStroke 2.75 subDf.adws
-
-		include : MShape top subDf form slabType slanted (kMidHang -- df.adws) (middleYExt -- middleYExt) (leftTailed -- leftTailed)
+		local [object swSideBot] : include : MShape top subDf form slabType slanted (kMidHang -- kMidHang) (middleYExt -- middleYExt) (leftTailed -- leftTailed) (midKind -- midKind)
 
 		include : HBar.t xRightTop xTopBarRightEnd top swSideBot
 		if vSlab : begin
@@ -161,6 +201,9 @@ glyph-block Letter-Latin-Upper-M : begin
 				almostFlatBottom MID-ALMOST
 				yShaped MID-YSTEM
 				yShapedAlmostFlat MID-YSTEM-ALMOST
+				asymmetric MID-ASYMMETRIC
+				reverseAsymmetric MID-REVERSE-ASYMMETRIC
+				doubleV MID-DOUBLE-V
 			object # serifs
 				serifless SLAB-NONE
 				motionSerifed SLAB-MOTION
@@ -184,6 +227,9 @@ glyph-block Letter-Latin-Upper-M : begin
 			[Just MID-YSTEM-ALMOST] FORM-YSTEM
 			[Just MID-ALMOST] FORM-ALMOST-FLAT
 			[Just MID-FLAT] FORM-FLAT
+			[Just MID-ASYMMETRIC] FORM-FLAT
+			[Just MID-REVERSE-ASYMMETRIC] FORM-FLAT
+			[Just MID-DOUBLE-V] FORM-FLAT
 			__ FORM-HANGING
 
 	define [MMiddleYExtOf bodyKind midKind] : match midKind
@@ -203,34 +249,41 @@ glyph-block Letter-Latin-Upper-M : begin
 		create-glyph "M.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleM 3
 			include : df.markSet.capital
-			include : MShape CAP df form slab slanted (middleYExt -- middleYExt)
+			include : MShape CAP df form slab slanted (middleYExt -- middleYExt) (midKind -- midKind)
 
 		create-glyph "MStrike.phonotypic.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleM 3
 			include : df.markSet.capital
-			local dims : include : MShape CAP df form slab slanted (middleYExt -- middleYExt)
-			local yBar : mix dims.middleY CAP 0.5
-			local xLeft : mix (df.middle - [HSwToV : 0.5 * dims.swMiddleShrink]) (dims.xLeftTop + dims.kMidShift * [HSwToV dims.swSideTop]) 0.5
-			local xRight : mix (df.middle + [HSwToV : 0.5 * dims.swMiddleShrink]) (dims.xRightTop - dims.kMidShift * [HSwToV dims.swSideTop]) 0.5
-			include : HOverlayBar xLeft xRight yBar OverlayStroke
+			local dims : include : MShape CAP df form slab slanted (middleYExt -- middleYExt) (midKind -- midKind)
+			local yBar : mix dims.middleY CAP : clamp 0.65 0.8 : StrokeWidthBlend 0.65 0.8
+			local yBarTop : yBar + OverlayStroke / 2
+			local yBarBot : yBar - OverlayStroke / 2
+			local pTop : (yBarTop - dims.yMidBot) / (CAP - dims.yMidBot)
+			local pBot : (yBarBot - dims.yMidBot) / (CAP - dims.yMidBot)
+			# Follow the diagonals along both edges of the bar.
+			include : spiro-outline
+				corner [mix dims.xMidLeftBot dims.xMidLeftTop pTop] yBarTop
+				corner [mix dims.xMidRightBot dims.xMidRightTop pTop] yBarTop
+				corner [mix dims.xMidRightBot dims.xMidRightTop pBot] yBarBot
+				corner [mix dims.xMidLeftBot dims.xMidLeftTop pBot] yBarBot
 
 		create-glyph "Meng.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleM 3
 			include : df.markSet.capDesc
-			local ret_M : include : MShape CAP df form slab slanted (middleYExt -- middleYExt)
+			local ret_M : include : MShape CAP df form slab slanted (middleYExt -- middleYExt) (midKind -- midKind)
 			eject-contour 'serifRB'
 			include : EngHook df.rightSB 0 Descender (sw -- ret_M.swSideBot)
 
 		create-glyph "smcpM.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleT 3
 			include : df.markSet.e
-			include : MShape XH df form slab slanted (middleYExt -- middleYExt)
+			include : MShape XH df form slab slanted (middleYExt -- middleYExt) (midKind -- midKind)
 
 		create-glyph "smcpMWithDescender.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleT 3
 			include : df.markSet.p
 			include : LeaningAnchor.Below.VBar.l df.leftSB
-			include : MShape XH df form slab slanted (middleYExt -- middleYExt)
+			include : MShape XH df form slab slanted (middleYExt -- middleYExt) (midKind -- midKind)
 
 		define cyrSoftEmDf : DivFrame [mix 1 para.advanceScaleM 2] 4
 
@@ -243,12 +296,12 @@ glyph-block Letter-Latin-Upper-M : begin
 			create-glyph "cyrl/EmSoft.\(suffix).\(suffixGhe)" : glyph-proc
 				set-width 0
 				set-mark-anchor 'cvDecompose' 0 0
-				include : CyrSoftEmShape CAP cyrSoftEmDf form slab slanted cyrSoftEmVSlab (middleYExt -- middleYExt)
+				include : CyrSoftEmShape CAP cyrSoftEmDf form slab slanted cyrSoftEmVSlab (middleYExt -- middleYExt) (kMidHang -- para.advanceScaleM) (midKind -- midKind)
 
 			create-glyph "cyrl/emSoft.\(suffix).\(suffixGhe)" : glyph-proc
 				set-width 0
 				set-mark-anchor 'cvDecompose' 0 0
-				include : CyrSoftEmShape XH cyrSoftemDf form slab slanted cyrSoftEmVSlab (middleYExt -- middleYExt)
+				include : CyrSoftEmShape XH cyrSoftemDf form slab slanted cyrSoftEmVSlab (middleYExt -- middleYExt) (kMidHang -- para.advanceScaleT) (midKind -- midKind)
 
 		select-variant "cyrl/EmSoft.\(suffix)" (follow -- 'cyrl/EnGhe/Ghe')
 		select-variant "cyrl/emSoft.\(suffix)" (follow -- 'cyrl/enghe/ghe')
@@ -267,12 +320,15 @@ glyph-block Letter-Latin-Upper-M : begin
 			almostFlatBottom MID-ALMOST
 			yShaped MID-YSTEM
 			yShapedAlmostFlat MID-YSTEM-ALMOST
+			asymmetric MID-ASYMMETRIC
+			reverseAsymmetric MID-REVERSE-ASYMMETRIC
+			doubleV MID-DOUBLE-V
 		object # tail
 			'' 0
 			tailed 1
 		object # left tail
 			'' false
-			leftwardTail true
+			leftwardTailed true
 		object # serifs
 			serifless SLAB-NONE
 			motionSerifed SLAB-MOTION
@@ -285,7 +341,7 @@ glyph-block Letter-Latin-Upper-M : begin
 			create-glyph "cyrl/em.\(suffix)" : glyph-proc
 				local df : include : DivFrame para.advanceScaleT 3
 				include : df.markSet.e
-				include : MShape XH df form slab slanted (middleYExt -- middleYExt) (tailed -- tailed) (leftTailed -- leftTailed)
+				include : MShape XH df form slab slanted (middleYExt -- middleYExt) (tailed -- tailed) (leftTailed -- leftTailed) (midKind -- midKind)
 
 			if (leftTailed && !tailed) : begin
 				softEmSelectors.push suffix
@@ -295,7 +351,7 @@ glyph-block Letter-Latin-Upper-M : begin
 					create-glyph "cyrl/emSoft.\(suffix).\(suffixGhe)" : glyph-proc
 						set-width 0
 						set-mark-anchor 'cvDecompose' 0 0
-						include : CyrSoftEmShape XH cyrSoftemDf form slab slanted cyrSoftEmVSlab (middleYExt -- middleYExt) (leftTailed -- true)
+						include : CyrSoftEmShape XH cyrSoftemDf form slab slanted cyrSoftEmVSlab (middleYExt -- middleYExt) (leftTailed -- true) (kMidHang -- para.advanceScaleT) (midKind -- midKind)
 				select-variant "cyrl/emSoft.\(suffix)" (follow -- 'cyrl/enghe/ghe')
 
 	select-variant 'M' 'M'
