@@ -348,7 +348,6 @@ glyph-block Letter-Cyrillic-Ze : begin
 			local yBar : midy + 0.5 * stroke
 			local middle : mix left right 0.5
 			local xVertex : mix left right 0.075
-			# Leave room for the shared hook at heavy weights.
 			local yVertex : top - [Math.max DToothlessRise (1.1 * stroke)]
 			local xBar : mix left right 0.65
 			local upper : dispiro
@@ -365,7 +364,6 @@ glyph-block Letter-Cyrillic-Ze : begin
 				g2 xVertex yVertex [widths.lhs stroke]
 			return : union
 				if (slabTop === CUT-VERTICAL) [CutArcTerminal upper right top bot stroke false true] upper
-				# Overlap the hook so the diagonal does not leave a seam.
 				intersection [MaskBelow (yVertex + [Math.max 1 (0.04 * stroke)])] : ExtLineLhsToRhs xVertex yVertex xBar yBar [VSwToH stroke]
 
 		export : define [TresilloShape] : union [TresilloUpperShape] [LowerShapeT true]

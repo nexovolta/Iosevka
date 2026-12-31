@@ -1,6 +1,8 @@
 $$include '../../meta/macros.ptl'
 
 import [mix fallback SuffixCfg] from '@iosevka/util'
+import [SimplifyGeometry] from '@iosevka/geometry'
+import [BezToContoursSink] from '@iosevka/geometry/curve-util'
 import [MathSansSerif] from '@iosevka/glyph/relation'
 
 glyph-module
@@ -8,13 +10,13 @@ glyph-module
 glyph-block Letter-Latin-W : begin
 	glyph-block-import CommonShapes
 	glyph-block-import Common-Derivatives
-	glyph-block-import Mark-Above : CenterInkInFrame
-	glyph-block-import Letter-Shared : CreateTurnedLetter
+	glyph-block-import Mark-Above : CenterInkInFrame MeasureGlyphBoundsInY
+	glyph-block-import Letter-Shared : CreateTurnedLetter ShortenDigraphRightSerif
 	glyph-block-import Letter-Latin-V : VSquareTopYJoin VSquareTopHw VExtendedRtInner VExtendedRtFull VExtendedLtFull NuBaseShape NuBaseSerifedShape NuBaseSerifedLeftSerif NuBaseLeftShape NuBaseRightShape
 	glyph-block-import Letter-Shared-Shapes : SerifFrame VerticalHook
 	glyph-block-import Letter-Latin-Lower-M : EarlessRoundedDoubleArchSmallMShape EarlessRoundedSingleArchSmallMShape
 	glyph-block-import Letter-Latin-Upper-M : MShape
-	glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig TouchingYShape TouchingYConfig ShapeHorizontalHits
+	glyph-block-import Letter-Latin-Lower-Y : NonCursiveYShapeT NonCursiveYConfig TouchingYShape TouchingYConfig CursiveYShape ShapeHorizontalHits
 	glyph-block-import Letter-Latin-Lower-H : HDigraphBody HDigraphConfig BakedHDigraphSuffix
 
 	glyph-block-export FORM-CURLY FORM-STRAIGHT FORM-VERTICAL FORM-CURSIVE
@@ -344,6 +346,15 @@ glyph-block Letter-Latin-W : begin
 		MaskAbove 0
 		MaskBelow top
 
+	define [WSquareBottomRightStroke df top bodyType sw xRight yRight] : intersection
+		dispiro
+			widths.rhs sw
+			if (bodyType === FORM-CURLY)
+				list [flat df.rightSB yRight [heading Downward]] [curl df.rightSB (yRight * 0.75) [heading Downward]] [g4 xRight 0]
+				list [flat df.rightSB yRight] [curl xRight 0]
+		MaskAbove 0
+		MaskBelow yRight
+
 	define [WSquareBottomImpl df top bodyType slabType midHClass yRight fHook] : glyph-proc
 		local dim : WDim df top bodyType slabType midHClass
 		local sw : WSquareBottomStroke df dim
@@ -360,14 +371,7 @@ glyph-block Letter-Latin-W : begin
 		local xRight : mix df.leftSB df.rightSB [if para.isQuasiProportional 0.84 0.82]
 		include : union
 			WSquareBottomLeftStroke df top bodyType sw xLeft
-			intersection
-				dispiro
-					widths.rhs sw
-					if (bodyType === FORM-CURLY)
-						list [flat df.rightSB yRight [heading Downward]] [curl df.rightSB (yRight * 0.75) [heading Downward]] [g4 xRight 0]
-						list [flat df.rightSB yRight] [curl xRight 0]
-				MaskAbove 0
-				MaskBelow yRight
+			tagged 'strokeUp2' : WSquareBottomRightStroke df top bodyType sw xRight yRight
 			HBar.b xLeft xRight 0 baseSw
 			spiro-outline
 				corner (df.middle - [HSwToV : 0.35 * fine]) 0
@@ -721,6 +725,280 @@ glyph-block Letter-Latin-W : begin
 			g4 (rightDf.middle + 0.375 * sw) 0
 		include : VerticalHook.r df.rightSB hookY TailX (-TailY) (sw -- sw)
 
+	define [WyRightInterval shape y _leftHint] : begin
+		local hits : ShapeHorizontalHits shape y
+		if (hits.length < 2) : throw : new Error "Cannot measure WY right stroke at \(y)"
+		local leftIndex : hits.length - 2
+		if (_leftHint === nothing)
+		: then : while (leftIndex > 0 && [Math.abs (hits.(leftIndex) - hits.(hits.length - 1))] < 0.1) : set leftIndex : leftIndex - 1
+		: else : foreach i [range 0 (hits.length / 2)] : begin
+			local candidate : 2 * i
+			if ([Math.abs (hits.(candidate) - _leftHint)] < [Math.abs (hits.(leftIndex) - _leftHint)]) : set leftIndex candidate
+		return : object [left hits.(leftIndex)] [right hits.(hits.length - 1)]
+
+	define [WyVerticalInterval shape y leftHint] : begin
+		local hits : ShapeHorizontalHits shape y
+		if (hits.length < 2) : throw : new Error "Cannot measure WY vertical stroke at \(y)"
+		local right hits.(hits.length - 1)
+		local left nothing
+		foreach hit [items-of hits] : if (hit < right - 0.1)
+			if (left === nothing || [Math.abs (hit - leftHint)] < [Math.abs (left - leftHint)]) : set left hit
+		if (left === nothing) : throw : new Error "Cannot measure WY vertical stroke at \(y)"
+		return : object left right
+
+	define [WyCursiveShape original implT df top bodyType slabType midHClass tailSelector] : glyph-proc
+		local isSquareBottom : implT === WSquareBottomShape
+		local isSquareTop : implT === WSquareTopShape || implT === WSquareTopReverseAsymmetricShape
+		local isStraightVertical : implT === WVertSides
+		local isRounded : implT === WRounded || implT === WRoundedSingleArch || implT === WCursiveImpl
+		local isArchTail : isRounded || isStraightVertical
+		local isCasual : implT === WCasualShape
+		local baselineJoin : !isArchTail && !isCasual && !isSquareTop
+		local joinY : if (isArchTail || isCasual) (0.25 * top) 1
+		local withoutRight : new-glyph : glyph-proc
+			include original
+			if isStraightVertical : eject-contour 'strokeLeftBar'
+			if (!isArchTail) : eject-contour 'strokeUp2'
+		local leg : if isArchTail original : if isSquareBottom
+			then : new-glyph : glyph-proc
+				local dim : WDim df top bodyType slabType midHClass
+				local sw : WSquareBottomStroke df dim
+				local xRight : mix df.leftSB df.rightSB [if para.isQuasiProportional 0.84 0.82]
+				include : WSquareBottomRightStroke df top bodyType sw xRight top
+			else : new-glyph : glyph-proc
+				include original
+				eject-contour 'strokeDown1'
+				eject-contour 'strokeUp1'
+				eject-contour 'strokeDown2'
+				eject-contour 'strokeExtension'
+				eject-contour 'serifLT'
+				eject-contour 'serifRT'
+		local probe : if (isSquareBottom || isSquareTop || isCasual) leg : new-glyph : glyph-proc
+			include original
+			set currentGlyph.geometry : new SimplifyGeometry currentGlyph.geometry currentGlyph.gizmo true
+		local atJoin : WyRightInterval probe joinY
+		local step : Math.max 0.5 : Math.min (top * 0.01) (Stroke * 0.05)
+		local atNext : WyRightInterval probe (joinY + step) atJoin.left
+		local atNext2 : WyRightInterval probe (joinY + 2 * step) atJoin.left
+		if isStraightVertical : begin
+			local sample : WyRightInterval probe (0.7 * top)
+			set atJoin : WyVerticalInterval original joinY sample.left
+			set atNext : WyVerticalInterval original (joinY + step) atJoin.left
+			set atNext2 : WyVerticalInterval original (joinY + 2 * step) atNext.left
+		local leftSlope : (4 * atNext.left - 3 * atJoin.left - atNext2.left) / (2 * step)
+		local rightSlope : (4 * atNext.right - 3 * atJoin.right - atNext2.right) / (2 * step)
+		if isSquareBottom : begin
+			# The clipped terminal is narrower than the leg immediately above it.
+			local sampleY : Math.max (3 * step) (0.3 * top)
+			local sample : WyRightInterval probe sampleY
+			local next : WyRightInterval probe (sampleY + step) sample.left
+			local next2 : WyRightInterval probe (sampleY + 2 * step) sample.left
+			set atJoin : object [left (atJoin.right - (sample.right - sample.left))] [right atJoin.right]
+			set leftSlope : (4 * next.left - 3 * sample.left - next2.left) / (2 * step)
+			set rightSlope : (4 * next.right - 3 * sample.right - next2.right) / (2 * step)
+		local bridgeHeight : if baselineJoin (0.55 * (joinY - Descender)) : Math.min (0.18 * top) (0.3 * (joinY - Descender))
+		local bridgeEnd : joinY - bridgeHeight
+		local sw : if isStraightVertical df.mvs : VSwToH (atJoin.right - atJoin.left)
+		local hook : if [tailSelector.includes 'FlatHook'] CursiveYShape.FlatHook : if [tailSelector.includes 'CornerHook'] CursiveYShape.CornerHook : if [tailSelector.includes 'VerticalCut'] CursiveYShape.VerticalCut : if [tailSelector.includes 'DiagonalCut'] CursiveYShape.DiagonalCut CursiveYShape.Hook
+		local straightW : (implT === WShapeImpl || implT === WReverseAsymmetricShape) && (bodyType === FORM-STRAIGHT || bodyType === FORM-ASYMMETRIC || bodyType === FORM-DOUBLE-V || bodyType === FORM-VERTICAL)
+		local standardHook : hook === CursiveYShape.Hook
+		local leftLimit : if standardHook [mix df.leftSB df.rightSB 0.10] df.leftSB
+		local baseHook : new-glyph : if (hook === CursiveYShape.CornerHook)
+			hook top Descender 0 df sw (0.12 * Descender)
+			hook top Descender 0 df sw
+		local baseInterval : WyRightInterval baseHook bridgeEnd
+		local baseRight baseInterval.right
+		local hookAbove : WyRightInterval baseHook (bridgeEnd + step) baseInterval.left
+		local hookBelow : WyRightInterval baseHook (bridgeEnd - step) baseInterval.left
+		local baseSlope : (hookAbove.right - hookBelow.right) / (2 * step)
+		# Match the average endpoint slope so the bridge does not flatten before the hook.
+		local anchorRight : if baselineJoin (atJoin.right - 0.5 * bridgeHeight * (rightSlope + baseSlope)) (atJoin.right - bridgeHeight * rightSlope)
+		local scale 1
+		if (standardHook || !straightW) : begin
+			local bounds nothing
+			local measured : new-glyph : glyph-proc
+				include baseHook
+				set bounds : include : MeasureGlyphBoundsInY (Descender - 2 * Stroke) bridgeEnd
+			if (!bounds) : throw : new Error "Cannot measure WY hook of \(currentGlyph.identifier)"
+			local limit : leftLimit + 2
+			local hookWidth : baseRight - bounds.xMin
+			if (anchorRight - hookWidth < limit) : begin
+				# Solve the same tangent fit with the hook scaled to the left limit.
+				if baselineJoin : begin
+					local factor : 0.5 * bridgeHeight * baseSlope / hookWidth
+					set anchorRight : (atJoin.right - 0.5 * bridgeHeight * rightSlope + factor * limit) / (1 + factor)
+				if (anchorRight <= limit) : throw : new Error "Cannot fit WY hook of \(currentGlyph.identifier) \(tailSelector)"
+				set scale : (anchorRight - limit) / hookWidth
+		local yLeg : new-glyph : with-transform [ApparentTranslate (anchorRight - scale * baseRight) 0] : with-transform [ApparentScaleX scale] baseHook
+		local cutMask : if isRounded
+			intersection [MaskAbove joinY] [MaskRight (atJoin.left - 0.1 * (atJoin.right - atJoin.left))]
+			no-shape
+		local wBody : new-glyph : glyph-proc
+			include : difference withoutRight cutMask
+			eject-contour 'serifRT'
+		begin
+			if ([ShapeHorizontalHits yLeg bridgeEnd].length < 2) : throw : new Error "Cannot measure WY hook of \(currentGlyph.identifier) \(tailSelector) at \(bridgeEnd)"
+			if ([ShapeHorizontalHits yLeg (bridgeEnd + step)].length < 2 || [ShapeHorizontalHits yLeg (bridgeEnd - step)].length < 2) : throw : new Error "Cannot sample WY hook of \(currentGlyph.identifier) \(tailSelector) at \(bridgeEnd) step \(step)"
+			local hookAtEnd : WyRightInterval yLeg bridgeEnd
+			local hookAbove : WyRightInterval yLeg (bridgeEnd + step) hookAtEnd.left
+			local hookBelow : WyRightInterval yLeg (bridgeEnd - step) hookAtEnd.left
+			local hookLeftSlope : (hookAbove.left - hookBelow.left) / (2 * step)
+			local hookRightSlope : (hookAbove.right - hookBelow.right) / (2 * step)
+			local control : bridgeHeight / 3
+			local bridge : new-glyph : glyph-proc
+				local cs : new BezToContoursSink currentGlyph.gizmo
+				cs.moveTo atJoin.left joinY
+				cs.lineTo atJoin.right joinY
+				cs.cubicTo (atJoin.right - rightSlope * control) (joinY - control) (hookAtEnd.right + hookRightSlope * control) (bridgeEnd + control) hookAtEnd.right bridgeEnd
+				cs.lineTo hookAtEnd.left bridgeEnd
+				cs.cubicTo (hookAtEnd.left + hookLeftSlope * control) (bridgeEnd + control) (atJoin.left - leftSlope * control) (joinY - control) atJoin.left joinY
+				cs.endShape
+				currentGlyph.includeContours cs.contours
+			local contactShape : no-shape
+			if isSquareTop : begin
+				local bodyAtJoin : WyRightInterval wBody joinY
+				local contact : Math.max 1 : 0.03 * sw
+				set contactShape : spiro-outline
+					corner ([Math.min bodyAtJoin.right atJoin.left] - contact) 0
+					corner ([Math.max bodyAtJoin.right atJoin.left] + contact) 0
+					corner ([Math.max bodyAtJoin.right atJoin.left] + contact) (joinY + contact)
+					corner ([Math.min bodyAtJoin.right atJoin.left] - contact) (joinY + contact)
+			include : union wBody [intersection leg [MaskAbove (joinY - 1)]] bridge [intersection yLeg [MaskBelow bridgeEnd]] contactShape [intersection original [MaskAbove [Math.max joinY (top - 2 * Stroke)]]]
+
+	define [WyShape implT df top bodyType slabType midHClass tailSelector] : glyph-proc
+		local isCasual : implT === WCasualShape
+		local isSquareBottom : implT === WSquareBottomShape
+		local isSquareTop : implT === WSquareTopShape || implT === WSquareTopReverseAsymmetricShape
+		local isRounded : implT === WRounded || implT === WRoundedSingleArch || implT === WCursiveImpl
+		local isStraightVertical : implT === WVertSides
+		local isVertical : isStraightVertical || isRounded
+		local useCursiveHook : tailSelector.startsWith 'cursive'
+		local bend : [tailSelector.includes 'Bend'] || [tailSelector.startsWith 'cursive']
+		local roundBend : bend && (bodyType === FORM-CURLY || bodyType === FORM-CURLY-ASYMMETRIC || bodyType === FORM-CURSIVE || isCasual)
+		local original : new-glyph : implT df top bodyType slabType midHClass
+		local withoutRightSerif : new-glyph : glyph-proc
+			include original
+			eject-contour 'serifRT'
+		local serifBounds nothing
+		local rightSerif : new-glyph : glyph-proc
+			include : difference original withoutRightSerif
+			set serifBounds : include : MeasureGlyphBoundsInY (top - 2 * Stroke) (top + 2 * Stroke)
+		local serifTrim : no-shape
+		if serifBounds : begin
+			local stem : WyRightInterval withoutRightSerif (0.7 * top)
+			local keepLimit : mix serifBounds.xMin stem.left 0.5
+			set serifTrim : intersection
+				difference rightSerif [ShortenDigraphRightSerif rightSerif df.rightSB df.mvs]
+				MaskLeft keepLimit
+		if useCursiveHook : begin
+			include : difference [WyCursiveShape original implT df top bodyType slabType midHClass tailSelector] serifTrim
+			return nothing
+		local body : new-glyph : glyph-proc
+			include original
+			if isCasual : eject-contour 'strokeUp2'
+			if isStraightVertical : eject-contour 'strokeLeftBar'
+
+		local joinY : if (isCasual || isSquareBottom) (top * 0.25) : if isVertical (top * 0.5) 1
+		local leg : if isSquareBottom
+			then : new-glyph : glyph-proc
+				local dim : WDim df top bodyType slabType midHClass
+				local sw : WSquareBottomStroke df dim
+				local xRight : mix df.leftSB df.rightSB [if para.isQuasiProportional 0.84 0.82]
+				include : WSquareBottomRightStroke df top bodyType sw xRight top
+			else : if isVertical original : new-glyph : glyph-proc
+				include original
+				eject-contour 'strokeDown1'
+				eject-contour 'strokeUp1'
+				eject-contour 'strokeDown2'
+				eject-contour 'strokeExtension'
+				eject-contour 'serifLT'
+				eject-contour 'serifRT'
+		local probe : if (isSquareBottom || isSquareTop || isCasual) leg : new-glyph : glyph-proc
+			include original
+			set currentGlyph.geometry : new SimplifyGeometry currentGlyph.geometry currentGlyph.gizmo true
+		local step : Math.max 1 : Math.min (top * 0.02) (Stroke * 0.1)
+		local a : WyRightInterval probe joinY
+		local b : WyRightInterval probe (joinY + step) a.left
+		local c : WyRightInterval probe (joinY + 2 * step) a.left
+		if isStraightVertical : begin
+			local sample : WyRightInterval probe (0.7 * top)
+			set a : WyVerticalInterval original joinY sample.left
+			set b : WyVerticalInterval original (joinY + step) a.left
+			set c : WyVerticalInterval original (joinY + 2 * step) b.left
+		local legA : WyRightInterval leg joinY
+		local legB : WyRightInterval leg (joinY + step) legA.left
+		local leftSlope : (4 * b.left - 3 * a.left - c.left) / (2 * step)
+		local rightSlope : (4 * b.right - 3 * a.right - c.right) / (2 * step)
+		local curvature : (c.right - 2 * b.right + a.right) / (step * step)
+		local isCurlyLeg : (implT === WShapeImpl || implT === WReverseAsymmetricShape) && (bodyType === FORM-CURLY || bodyType === FORM-CURLY-ASYMMETRIC)
+		local legWidth : if isCurlyLeg (a.right - a.left) (legA.right - legA.left)
+		local taper : if isCurlyLeg (((b.right - b.left) - legWidth) / step) (((legB.right - legB.left) - legWidth) / step)
+		local height : joinY - Descender
+		local legTargetWidth : Math.max ([if isCurlyLeg 0.85 0.65] * legWidth) : Math.min (1.15 * legWidth) (legWidth - 0.4 * taper * height)
+		local targetWidth : if isStraightVertical [HSwToV df.mvs] : if isSquareTop [mix legTargetWidth (a.right - a.left) 0.35] legTargetWidth
+		local thickness : VSwToH targetWidth
+		local hookHeight : if bend [Math.min (height - 1) : Math.max (0.16 * height) (1.2 * thickness)] 0
+		local endY : Descender + hookHeight
+		local dy : joinY - endY
+		local bendDelta : Math.max ((-0.2) * legWidth) : Math.min (0.2 * legWidth) (0.5 * curvature * dy * dy)
+		local endRight : a.right - rightSlope * dy + bendDelta
+		local endSlope : rightSlope - 2 * bendDelta / [Math.max 1 dy]
+		if isVertical : begin
+			local straightY : [tailSelector.startsWith 'straight'] || [tailSelector.startsWith 'squareTop']
+			local casualY : tailSelector.startsWith 'casual'
+			local yShape : NonCursiveYShapeT straightY 0 {false false false false} 0 df.width df.leftSB df.mvs casualY
+			local yLeg : new-glyph : yShape.SmallYWholeRightHalfShape top Descender true
+			local yBase : WyRightInterval yLeg (-1)
+			local ySampleY : 0.75 * Descender
+			local ySample : WyRightInterval yLeg ySampleY yBase.left
+			local yScale : targetWidth / (yBase.right - yBase.left)
+			local ySlope : yScale * (ySample.right - yBase.right) / (ySampleY + 1)
+			set endRight : endRight + ySlope * [Math.min 0 endY]
+			set endSlope : endSlope + ySlope
+		local endLeft : endRight - targetWidth
+		local topControl : Math.min (0.22 * dy) ((0.2 * (a.right - a.left)) / [Math.max 0.01 : Math.abs (rightSlope - leftSlope)])
+		local bottomControl : 0.25 * dy
+		local cs : new BezToContoursSink currentGlyph.gizmo
+		cs.moveTo a.left joinY
+		cs.lineTo a.right joinY
+		cs.cubicTo (a.right - rightSlope * topControl) (joinY - topControl) (endRight + endSlope * bottomControl) (endY + bottomControl) endRight endY
+		if bend
+		: then : begin
+			local bottomInk : Math.min (0.8 * hookHeight) (1.1 * thickness)
+			local hookWidth : Math.max (1.2 * targetWidth) (0.15 * df.width)
+			local terminal : endRight - hookWidth - [HSwToV : Math.max thickness (0.08 * top)]
+			if roundBend
+			: then : begin
+				cs.cubicTo (endRight - endSlope * 0.552 * hookHeight) (endY - 0.552 * hookHeight) (endRight - 0.448 * hookWidth) Descender (endRight - hookWidth) Descender
+				cs.lineTo terminal Descender
+				cs.lineTo terminal (Descender + bottomInk)
+				cs.lineTo (endRight - hookWidth) (Descender + bottomInk)
+				cs.cubicTo (endRight - hookWidth + 0.552 * (hookWidth - targetWidth)) (Descender + bottomInk) (endLeft - endSlope * 0.552 * (hookHeight - bottomInk)) (endY - 0.552 * (hookHeight - bottomInk)) endLeft endY
+			: else : begin
+				cs.lineTo endRight Descender
+				cs.lineTo terminal Descender
+				cs.lineTo terminal (Descender + bottomInk)
+				cs.lineTo endLeft (Descender + bottomInk)
+				cs.lineTo endLeft endY
+		: else : cs.lineTo endLeft endY
+		cs.cubicTo (endLeft + endSlope * bottomControl) (endY + bottomControl) (a.left - leftSlope * topControl) (joinY - topControl) a.left joinY
+		cs.endShape
+		if isStraightVertical
+		: then : begin
+			local outsideLeg : new-glyph : glyph-proc
+				local mask : new BezToContoursSink currentGlyph.gizmo
+				mask.moveTo a.right joinY
+				mask.cubicTo (a.right - rightSlope * topControl) (joinY - topControl) (endRight + endSlope * bottomControl) (endY + bottomControl) endRight endY
+				mask.lineTo (df.rightSB + df.width) endY
+				mask.lineTo (df.rightSB + df.width) joinY
+				mask.endShape
+				currentGlyph.includeContours mask.contours
+			include : difference body [union serifTrim outsideLeg]
+			include : difference [intersection original [MaskAbove joinY]] serifTrim
+		: else : include : difference body serifTrim
+		if isCasual : include : intersection leg [MaskAbove joinY]
+		currentGlyph.includeContours cs.contours
+
 	define WConfig : SuffixCfg.weave
 		# Body
 		object
@@ -792,6 +1070,16 @@ glyph-block Letter-Latin-W : begin
 					__ SERIFS-ALL
 
 	foreach {suffix {{implT hookRightImplT bodyType midHClass adwsUpper adwsLower} slabType}} [pairs-of WConfig] : do
+		create-glyph "VY.\(suffix)" : glyph-proc
+			local df : include : DivFrame adwsUpper 3
+			include : df.markSet.p
+			include : WyShape implT df CAP bodyType slabType midHClass para.variantSelector.'cyrl/U'
+
+		create-glyph "vy.\(suffix)" : glyph-proc
+			local df : include : DivFrame adwsLower 3
+			include : df.markSet.p
+			include : WyShape implT df XH bodyType slabType midHClass para.variantSelector.y
+
 		create-glyph "W.\(suffix)" : glyph-proc
 			local df : include : DivFrame adwsUpper 3
 			include : df.markSet.capital
@@ -905,32 +1193,8 @@ glyph-block Letter-Latin-W : begin
 			include : CenterInkInFrame L.df
 
 	select-variant 'latn/wh' 0x1DF65 (follow -- 'w')
-	# VY
-	foreach {suffix {{straightBar fSquareTop fCasual} bottomShape slabKind}} [Object.entries NonCursiveYConfig] : do
-		if (!fSquareTop) : begin
-			create-glyph "VY.\(suffix)" : glyph-proc
-				local df : include : DivFrame adwsLower 3
-				include : df.markSet.p
-				include : VYShape df CAP straightBar bottomShape slabKind fCasual
-
-			create-glyph "vy.\(suffix)" : glyph-proc
-				local df : include : DivFrame adwsLower 3
-				include : df.markSet.p
-				include : VYShape df XH straightBar bottomShape slabKind fCasual
-
-	foreach {suffix {curly bend slabKind}} [Object.entries TouchingYConfig] : do
-		create-glyph "VY.\(suffix)" : glyph-proc
-			local df : include : DivFrame adwsLower 3
-			include : df.markSet.p
-			include : VYShape df CAP (!curly) 0 slabKind false : object curly bend
-
-		create-glyph "vy.\(suffix)" : glyph-proc
-			local df : include : DivFrame adwsLower 3
-			include : df.markSet.p
-			include : VYShape df XH (!curly) 0 slabKind false : object curly bend
-
-	select-variant 'VY' 0xA760 (follow -- 'y/nonCursive')
-	select-variant 'vy' 0xA761 (follow -- 'y/nonCursive')
+	select-variant 'VY' 0xA760 (follow -- 'W')
+	select-variant 'vy' 0xA761 (follow -- 'w')
 
 	select-variant 'W' 'W'
 	link-reduced-variant 'W/sansSerif' 'W' MathSansSerif

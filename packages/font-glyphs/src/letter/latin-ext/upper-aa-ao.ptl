@@ -1,6 +1,6 @@
 $$include '../../meta/macros.ptl'
 
-import [mix linreg clamp fallback SuffixCfg] from '@iosevka/util'
+import [mix linreg fallback SuffixCfg] from '@iosevka/util'
 import [maskOffBits] from '@iosevka/util/mask-bit'
 
 glyph-module
@@ -10,16 +10,13 @@ glyph-block Letter-Latin-Upper-AA-AO : begin
 	glyph-block-import Common-Derivatives
 	glyph-block-import Mark-Above : MeasureGlyphBounds
 	glyph-block-import Letter-Latin-Lower-AE-OE : SubDfAndShift ClipAVBarAtA
+	glyph-block-import Letter-Shared : ShortenDigraphRightSerif
 
 	define [CenterDigraphInFrame df] : glyph-proc
 		local b : include : MeasureGlyphBounds
 		if (!b) : return nothing
 		local xShift : df.middle - [mix b.xMin b.xMax 0.5]
 		if ([Math.abs xShift] > 1e-6) : currentGlyph.applyTransform [ApparentTranslate xShift 0] true
-
-	define [ShortenDigraphRightSerif shape right sw] : intersection
-		begin shape
-		MaskRight : right - [HSwToV sw] - Jut * [clamp 0.2 0.5 : StrokeWidthBlend 0.5 0.2]
 
 	do 'A glyphs'
 		glyph-block-import Letter-Latin-Upper-A : AShape AConfig

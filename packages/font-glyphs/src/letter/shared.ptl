@@ -15,6 +15,11 @@ glyph-block Letter-Shared : begin
 	glyph-block-import Mark-Above : MeasureGlyphBounds MeasureGlyphBoundsInY
 	glyph-block-import Letter-Accent-Builder : TransformGlyphCompositionSequence
 
+	glyph-block-export ShortenDigraphRightSerif
+	define [ShortenDigraphRightSerif shape right sw] : intersection
+		begin shape
+		MaskRight : right - [HSwToV sw] - Jut * [clamp 0.2 0.5 : StrokeWidthBlend 0.5 0.2]
+
 	# for certain Latin Ext-D and G letters
 	# keep mvs and squeeze only when the source letter is wider
 	glyph-block-export ThreeQuarterDf
@@ -274,7 +279,7 @@ glyph-block Letter-Shared-Shapes : begin
 		flat (x + [HSwToV : 0.5 * sw]) high [heading Downward]
 		DiagTail.L (x + [HSwToV : 0.5 * sw]) low (0.875 * Hook - 0.375 * sw) sw
 
-	# Outer side of the stem keeps yEnd; inner side is shortened by `cut`.
+	# Outer side of the stem keeps yEnd; inner side is shortened by `cut`
 	glyph-block-export DiagCutOuterTerminal
 	define [DiagCutOuterTerminal] : with-params [side end x yEnd [sw Stroke] [cut HalfStroke]] : begin
 		local xInner : if (side === 'l') (x + [HSwToV sw]) (x - [HSwToV sw])
@@ -1406,7 +1411,7 @@ glyph-block Letter-Shared-Shapes : begin
 			Rect [mix box.t box.b 0.5] box.b (leftCenter - Jut + SerifShiftS) (rightCenter + Jut)
 
 	glyph-block-export LegShape
-	define [LegShape] : with-params [ztop zbot xmid [sw Stroke] [fine nothing]] : glyph-proc
+	define [LegShape] : with-params [ztop zbot xmid [sw Stroke] [fine nothing] [smid nothing]] : glyph-proc
 		if (fine === nothing)
 			then : include : dispiro
 				widths.lhs sw
@@ -1416,9 +1421,9 @@ glyph-block Letter-Shared-Shapes : begin
 				straight.left.end zbot.x (zbot.y + sw) [heading Leftward]
 			else : include : dispiro
 				flat ztop.x ztop.y [widths.lhs.heading fine Downward]
-				curl xmid [mix ztop.y (zbot.y + sw / 2 + TailY) 0.75] [widths.lhs.heading sw Downward]
+				curl xmid [mix ztop.y (zbot.y + sw / 2 + TailY) 0.75] [widths.lhs.heading [fallback smid [mix fine sw 0.75]] Downward]
 				alsoThruThem {{0.2 0.76} {0.3 0.85} {0.5 0.94}}
-				straight.left.end (zbot.x - [Math.max 0 : TanSlope * sw]) (zbot.y + sw)
+				straight.left.end (zbot.x + [Math.min 0 : TanSlope * sw]) zbot.y [widths.rhs sw]
 
 	glyph-block-export UpwardHookShape
 	define [UpwardHookShape] : with-params [left right ybegin yend [bottom 0] [ada ArchDepthA] [adb ArchDepthB] [sw Stroke]] : glyph-proc
@@ -1537,7 +1542,7 @@ glyph-block Letter-Shared-Shapes : begin
 				xLinkStroke xLink x yAttach sw refSw
 				VBar.m x yAttach (y + extension) sw
 
-		# Diagonal tail descender for cyrillic letters
+		# Diagonal tail descender for Cyrillic letters
 		glyph-block-export CyrTailDescender
 		define CyrTailDescender : Descenders : function [x y xLink yAttach yOverflow sw refSw] : glyph-proc
 			local extension : (-LongVJut) + QuarterStroke
@@ -1549,7 +1554,7 @@ glyph-block Letter-Shared-Shapes : begin
 					MaskAbove (y + extension)
 					ExtLineCenter (x + [mix 0 Descender 0.24]) (y + (Descender + 0.5 * sw)) x y sw 16
 
-		# Rounded-bend tail knots: continue the letter-body dispiro (same construction as #3299).
+		# Rounded-bend tail knots: continue the letter-body dispiro (same construction as #3299)
 		glyph-block-export RoundedBendTailBot RoundedTailStraightKnots RoundedTailDiagonalKnots RoundedTailReverseKnots
 		define [RoundedBendTailBot] : (-LongVJut) + QuarterStroke
 		define [RoundedTailBendX] : [Math.max [HSwToV Stroke] (0.5 * Hook)] + [Math.max TightBendInnerRadius [HSwToV : 0.25 * Stroke]]

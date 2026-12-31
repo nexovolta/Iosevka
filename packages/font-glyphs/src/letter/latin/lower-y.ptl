@@ -391,7 +391,6 @@ glyph-block Letter-Latin-Lower-Y : begin
 			if (doSlabTop && !omitSerifs) : include : let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] : composite-proc [VExtendedLtFull sf] [VExtendedRtFull sf]
 			if (doSlabTopLeft && !omitSerifs) : include : VExtendedLtFull : SerifFrame.fromDf [DivFrame 1] top bottom
 			if (doSlabMotion && !omitSerifs) : include : if (fCasual || loopNuLeft) [NuBaseSerifedLeftSerif casualDf top sw] [VMotionSerifs [DivFrame 1] false top]
-			# Shorten the inward serif to keep the reflected italic lambda open.
 			if (doSlabTopRightMotion && !omitSerifs) : include : if (fCasual && shortRightSerif)
 				let [sf : SerifFrame.fromDf [DivFrame 1] top bottom] : HSerif.mtAsymmetric (sf.right - [HSwToV : 0.5 * sf.swRef]) sf.top sf.jut 0 sf.swSerif
 				VTopRightMotionSerifs [DivFrame 1] false top
@@ -723,7 +722,6 @@ glyph-block Letter-Latin-Lower-Y : begin
 		local end : TouchingYEnd top bottom hw df
 		local balanceSlope : if (_r !== nothing && !casual) 0 [TouchingYBalanceSlope top bottom df curly bend loop sw]
 		local balanceAngle : [Math.atan balanceSlope] * 180 / Math.PI
-		# Keep the casual right serif fixed while steepening its leg.
 		local balanceOrigin : if casual top baseJoin
 		local topOffset : balanceSlope * (top - balanceOrigin)
 		local rightTop : right + topOffset
@@ -797,7 +795,6 @@ glyph-block Letter-Latin-Lower-Y : begin
 		local body : FlipAsLambda Ascender 0 : with-transform [ApparentTranslate 0 (-Descender)]
 			TouchingYShape top bottom curly bend slabKind nothing false false true
 		local leftOffset 0
-		# Fit the full serif to the italic foot rather than leaving a protruding corner.
 		if (curly === 2 && doSlabTop) : begin
 			local sf : SerifFrame.fromDf [DivFrame 1] Ascender 0
 			local bodyHits : ShapeHorizontalHits [new-glyph body] 1
@@ -952,7 +949,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 				widths.rhs sw
 				flat df.rightSB y0 [heading Downward]
 				curl df.rightSB (bottom + [if _df df.smallArchDepthA SmallArchDepthA])
-				HookEnd bottom
+				HookEnd bottom (sw -- sw)
 				g4 df.leftSB (bottom + SHook)
 
 		export : define [FlatHook y0 bottom bodyBottom _df _sw] : begin
@@ -968,13 +965,14 @@ glyph-block Letter-Latin-Lower-Y : begin
 				flat (df.rightSB - hd.x) bottom
 				curl xTerminal bottom
 
-		export : define [CornerHook y0 bottom bodyBottom _df _sw] : begin
+		export : define [CornerHook y0 bottom bodyBottom _df _sw _maxHookY] : begin
 			local df : fallback _df : DivFrame 1
 			local sw : fallback _sw Stroke
 			local hd : FlatHookDepth df (9 / 8)
 			local xTerminal : Math.min (df.rightSB - hd.x - TINY - [HSwToV sw]) : mix df.leftSB df.rightSB (1 / 5)
 			if para.isItalic : set xTerminal : Math.min xTerminal : Math.max df.leftSB (xTerminal - 0.1 * (df.rightSB - df.leftSB))
 			local depth : CornerHookDepthShortened [CornerHookDepthFitted hd.y sw (bodyBottom - bottom)] sw
+			if (_maxHookY !== nothing) : set depth : Math.min depth : Math.max 0 (_maxHookY - bottom)
 			if para.isItalic : begin
 				local xStub : xTerminal + [CornerHookOffset sw] - [CornerHookOutset sw]
 				return : union
@@ -1003,7 +1001,7 @@ glyph-block Letter-Latin-Lower-Y : begin
 				curl df.rightSB (bottom + [if _df df.smallArchDepthA SmallArchDepthA])
 				if diagonal
 					DeltaCutEnd [mix df.leftSB df.rightSB 0.5] df.leftSB (bottom + O) (bottom + 0.2 * SHook) sw
-					list [HookEnd bottom] [g4 (df.leftSB - [VerticalCutExtension SHook sw]) (bottom + SHook)]
+					list [HookEnd bottom (sw -- sw)] [g4 (df.leftSB - [VerticalCutExtension SHook sw]) (bottom + SHook)]
 			return : if diagonal shape [CutArcTerminal shape df.leftSB y0 bottom sw true false]
 
 		export : define [VerticalCut y0 bottom bodyBottom df sw] : Cut y0 bottom false df sw
@@ -1067,7 +1065,6 @@ glyph-block Letter-Latin-Lower-Y : begin
 
 		create-glyph "yBelowdot/base.\(suffix)" : glyph-proc
 			include [refer-glyph "y.\(suffix)"] AS_BASE ALSO_METRICS
-			# Reserve the first below-mark stack for the composite's dot.
 			set-base-anchor 'leaningBelow' Middle (Descender - AccentStackOffset)
 			DependentSelector.set currentGlyph 'cursive'
 
@@ -1158,7 +1155,6 @@ glyph-block Letter-Latin-Lower-Y : begin
 	derive-glyphs 'turnyBelt' 0x1DF06 'yBelt/base' : function [src sel] : glyph-proc
 		include : MarkSet.b
 		local base : new-glyph : with-transform [FlipAround Middle (XH / 2)] : refer-glyph src
-		# Keep the belt and its counter within the turned descender.
 		local fine : Math.min [AdviceStroke 4.5] ((-Descender - 0.1 * XH - 2) * 0.45)
 		local radius : Math.min [Math.max (0.05 * XH) (0.65 * fine)] ((-Descender - 0.1 * XH - 0.55 * fine - 1) / 2)
 		local y : XH + radius + 0.04 * XH
