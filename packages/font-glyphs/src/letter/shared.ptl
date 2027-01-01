@@ -233,11 +233,12 @@ glyph-block Letter-Shared-Shapes : begin
 	glyph-block-import Mark-Adjustment : ExtendAboveBaseAnchors ExtendBelowBaseAnchors
 
 	glyph-block-export CyrTopLeftBar
-	define [CyrTopLeftBar df xStem top sw _xLeft _xRight] : glyph-proc
-		local xLeft : fallback _xLeft : mix 0 df.leftSB : if SLAB 0.250 0.375
+	define [CyrTopLeftBar df xStem top sw _xLeft _xRight _fSlab] : glyph-proc
+		local fSlab : fallback _fSlab SLAB
+		local xLeft : fallback _xLeft : mix 0 df.leftSB : if fSlab 0.250 0.375
 		local xRight : fallback _xRight : xStem + [HSwToV sw] + O
 		include : HBar.t xLeft xRight top sw
-		if SLAB : begin
+		if fSlab : begin
 			local swVJut : Math.min (VJutStroke * (sw / Stroke)) : VSwToH : 0.625 * (xStem - xLeft)
 			include : VSerif.dl xLeft top VJut swVJut
 

@@ -1148,7 +1148,7 @@ glyph-block Letter-Latin-K : begin
 			: then : include [remove-holes : new-glyph Shape] AS_BASE
 			: else : include Shape
 
-		define [BashkirKaShape df top] : glyph-proc
+		define [BashkirKaShape df top fBarSlab] : glyph-proc
 			local sw : df.adviceThinnerStroke 2.75
 			local xBarLeft : Math.max (df.rightSB - (RightSB - SB)) : if SLAB
 				[mix df.leftSB df.rightSB 0.35] - [HSwToV : 0.50 * sw]
@@ -1159,17 +1159,27 @@ glyph-block Letter-Latin-K : begin
 			if slabLT : include : UpperKLTSerif top sw xBarLeft slabLT
 			if slabLB : include : UpperKLBSerif top sw xBarLeft slabLB
 
-			include : CyrTopLeftBar df xBarLeft top sw
+			include : CyrTopLeftBar df xBarLeft top sw nothing nothing fBarSlab
 
 		create-glyph "cyrl/KaBashkir.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleT 2
 			include : df.markSet.capital
-			include : BashkirKaShape df CAP
+			include : BashkirKaShape df CAP SLAB
 
 		create-glyph "cyrl/kaBashkir.\(suffix)" : glyph-proc
 			local df : include : DivFrame para.advanceScaleT 2
 			include : df.markSet.e
-			include : BashkirKaShape df XH
+			include : BashkirKaShape df XH SLAB
+
+		foreach {barSuffix barSlab} [items-of {{'style' SLAB} {'serifless' false} {'serifed' true}}] : do
+			create-glyph "cyrl/KaBashkir.\(suffix).\(barSuffix)" : glyph-proc
+				local df : include : DivFrame para.advanceScaleT 2
+				include : df.markSet.capital
+				include : BashkirKaShape df CAP barSlab
+			create-glyph "cyrl/kaBashkir.\(suffix).\(barSuffix)" : glyph-proc
+				local df : include : DivFrame para.advanceScaleT 2
+				include : df.markSet.e
+				include : BashkirKaShape df XH barSlab
 
 	define LowerKConfig : SuffixCfg.weave
 		object # body
@@ -1322,7 +1332,7 @@ glyph-block Letter-Latin-K : begin
 	select-variant 'cyrl/KaDescender' 0x49A (shapeFrom -- 'KDescender')
 	select-variant 'cyrl/KaVBar' 0x49C (shapeFrom -- 'KVBar') (follow -- 'cyrl/Ka')
 	select-variant 'cyrl/KaStroke' 0x49E (shapeFrom -- 'KStroke') (follow -- 'cyrl/Ka')
-	select-variant 'cyrl/KaBashkir' 0x4A0
+	select-multi-dimensional-variant 'cyrl/KaBashkir' 0x4A0 (follows -- {'cyrl/KaBashkir' 'cyrl/Yer/topBarSerif'})
 	select-variant 'cyrl/KaHook' 0x4C3 (shapeFrom -- 'KKaHook') (follow -- 'cyrl/KaHook')
 
 	select-variant 'k' 'k'
@@ -1344,7 +1354,7 @@ glyph-block Letter-Latin-K : begin
 	select-variant 'cyrl/kaDescender' 0x49B (shapeFrom -- 'smcpKDescender')
 	select-variant 'cyrl/kaVBar' 0x49D (shapeFrom -- 'smcpKVBar') (follow -- 'cyrl/ka')
 	select-variant 'cyrl/kaStroke' 0x49F (shapeFrom -- 'kStroke') (follow -- 'cyrl/ka')
-	select-variant 'cyrl/kaBashkir' 0x4A1
+	select-multi-dimensional-variant 'cyrl/kaBashkir' 0x4A1 (follows -- {'cyrl/kaBashkir' 'cyrl/yer/topBarSerif'})
 	select-variant 'cyrl/kaHook' 0x4C4 (shapeFrom -- 'smcpKKaHook') (follow -- 'cyrl/kaHook')
 
 	define [DeriveKSlash target unicode source selector] : derive-multi-part-glyphs target unicode {source 'legSlashOver' 'legSlashOverShort'} : lambda [srcs gr] : glyph-proc

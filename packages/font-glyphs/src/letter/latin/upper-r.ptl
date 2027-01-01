@@ -405,7 +405,7 @@ glyph-block Letter-Latin-Upper-R : begin
 				[Just PShape.SlabMotion] : PShape.SlabMotion CAP [DivFrame 1] sw 1
 				__ : glyph-proc
 
-		create-glyph "Yr.phonotypic.\(suffix)" : glyph-proc
+		define [PtmnYrShape fBarSlab] : glyph-proc
 			local df : include : DivFrame para.advanceScaleM
 			include : df.markSet.capital
 			local packed : ThreeQuarterDf para.advanceScaleM swCap
@@ -416,7 +416,11 @@ glyph-block Letter-Latin-Upper-R : begin
 			include : with-transform [ApparentTranslate xShift 0] : new-glyph : glyph-proc
 				include : RShape legShape CAP (df -- packed) (sw -- sw) (slab -- slabs) (legSlab -- doLegSlab) (open -- fGap) (preserveBrokenBowl -- true)
 				eject-contour 'serifLT'
-			include : CyrTopLeftBar df xStem CAP sw (xStem - df.width / 4)
+			include : CyrTopLeftBar df xStem CAP sw (xStem - df.width / 4) nothing fBarSlab
+
+		create-glyph "Yr.phonotypic.\(suffix)" : PtmnYrShape SLAB
+		foreach {barSuffix barSlab} [items-of {{'style' SLAB} {'serifless' false} {'serifed' true}}] : do
+			create-glyph "Yr.phonotypic.\(suffix).\(barSuffix)" : PtmnYrShape barSlab
 
 		create-glyph "smcpRLongLeg.\(suffix)" : glyph-proc
 			include : MarkSet.p
@@ -496,7 +500,7 @@ glyph-block Letter-Latin-Upper-R : begin
 	select-variant 'RRTail' 0x2C64
 
 	select-variant 'Yr' 0x1A6 (follow -- 'R')
-	select-variant 'Yr.phonotypic' (follow -- 'R')
+	select-multi-dimensional-variant 'Yr.phonotypic' (follows -- {'R' 'cyrl/Yer/topBarSerif'})
 	select-variant 'smcpRLongLeg' 0xAB46 (follow -- 'R')
 
 	select-multi-dimensional-variant 'RRotunda' 0xA75A (follows -- {'RRotunda' 'cyrl/Ze/topSerif'})

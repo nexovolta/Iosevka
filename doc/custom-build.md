@@ -252,6 +252,10 @@ example `c = 'top-serifed-bottom-rounded'`. Matching terminals use one name,
 such as `serifed` or `flat-hooked`; body and neck modifiers remain in the name.
 Older `unilateral-*` and `bilateral-*` selections for these designs were removed.
 
+The leftward top bars of Bashkir `Ҡ`/`ҡ` and phonotypic `Ʀ`/`𝽡` follow
+the top serif of the corresponding capital or lowercase Cyrillic hard sign,
+controlled independently by `cyrl-capital-yeri` and `cyrl-yeri`.
+
 <!-- BEGIN Section-Stylistic-Sets -->
 <!-- THIS SECTION IS AUTOMATICALLY GENERATED. DO NOT EDIT. -->
 
